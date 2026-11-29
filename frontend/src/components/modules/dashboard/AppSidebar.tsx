@@ -7,7 +7,6 @@ import {
   SidebarFooter,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
@@ -25,18 +24,13 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              className="justify-center cursor-pointer hover:bg-transparent active:bg-transparent data-[slot=sidebar-menu-button]:p-1.5! mt-5 mb-3"
-              render={
-                <a href="#">
-                  <img
-                    src="/logo/logo.png"
-                    alt="District 13"
-                    className="h-8 w-auto object-contain"
-                  />
-                </a>
-              }
-            />
+            <a href="#" className="flex items-center justify-center my-2">
+              <img
+                src="/logo/logo.png"
+                alt="District 13"
+                className="h-9.25 w-auto object-contain"
+              />
+            </a>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
