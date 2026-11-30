@@ -1,21 +1,19 @@
-"use client";
-
-import * as React from "react";
-import { format } from "date-fns";
-import { id as idLocale } from "date-fns/locale";
-import { type DateRange } from "react-day-picker";
-
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { cn } from "cn";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Separator } from "@/components/ui/separator";
-import { IconDownload } from "@tabler/icons-react";
+
+import { cn } from "cn";
+import * as React from "react";
+import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { id as idLocale } from "date-fns/locale";
+import { type DateRange } from "react-day-picker";
+import { IconDownload } from "@tabler/icons-react";
+import { Calendar } from "@/components/ui/calendar";
+import { Separator } from "@/components/ui/separator";
 import { getPresetRanges } from "../data/overviewData";
 
 const presetLabelsId: Record<string, string> = {

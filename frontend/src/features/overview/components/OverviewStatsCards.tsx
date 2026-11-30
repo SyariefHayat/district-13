@@ -8,7 +8,6 @@ import {
   IconTrendingUp,
 } from "@tabler/icons-react";
 
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardDescription,
@@ -16,45 +15,24 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { type KpiItem } from "../data/overviewData";
 
-const defaultKpis: KpiItem[] = [
-  {
-    label: "Sales",
-    value: "Rp 12.450.000",
-    trend: "+8.4%",
-    trendDescription: "vs kemarin",
-    trendPositive: true,
-  },
-  {
-    label: "Net Profit",
-    value: "Rp 3.240.000",
-    trend: "+6.2%",
-    trendDescription: "vs kemarin",
-    trendPositive: true,
-  },
-  {
-    label: "Transactions",
-    value: "186",
-    trend: "+12.0%",
-    trendDescription: "vs kemarin",
-    trendPositive: true,
-  },
-  {
-    label: "Avg Transaction",
-    value: "Rp 67.000",
-    trend: "+3.1%",
-    trendDescription: "vs kemarin",
-    trendPositive: true,
-  },
-];
+const KPI_LABELS = [
+  "Sales",
+  "Net Profit",
+  "Transactions",
+  "Avg Transaction",
+] as const;
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Sales: IconShoppingCart,
@@ -80,13 +58,26 @@ interface OverviewStatsCardsProps {
 }
 
 export function OverviewStatsCards({
-  kpis = defaultKpis,
+  kpis = [],
   isLoading,
 }: OverviewStatsCardsProps) {
+  const items: KpiItem[] =
+    kpis.length > 0
+      ? kpis
+      : isLoading
+        ? KPI_LABELS.map((label) => ({
+            label,
+            value: "",
+            trend: "",
+            trendDescription: "",
+            trendPositive: true,
+          }))
+        : [];
+
   return (
     <TooltipProvider>
       <div className="grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-none dark:*:data-[slot=card]:bg-card">
-        {kpis.map((kpi) => {
+        {items.map((kpi) => {
           const Icon = iconMap[kpi.label] ?? IconShoppingCart;
           const tooltipText =
             tooltipMap[kpi.label] ??

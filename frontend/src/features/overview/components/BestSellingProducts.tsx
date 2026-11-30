@@ -1,6 +1,3 @@
-"use client";
-
-import * as React from "react";
 import {
   IconChevronLeft,
   IconChevronRight,
@@ -9,6 +6,24 @@ import {
   IconSelector,
   IconShirt,
 } from "@tabler/icons-react";
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
 import {
   columnFilteringFeature,
   columnVisibilityFeature,
@@ -25,26 +40,12 @@ import {
   type ColumnVisibilityState,
   type SortingState,
 } from "@tanstack/react-table";
-import { z } from "zod";
 
+import { z } from "zod";
+import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const productSchema = z.object({
   id: z.string().optional(),
@@ -56,189 +57,6 @@ const productSchema = z.object({
 });
 
 export type Product = z.infer<typeof productSchema>;
-
-const bestSellingProducts: Product[] = [
-  {
-    id: "1",
-    product: "Sports Shoes",
-    sold: 316000,
-    sales: 10,
-    image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=100&auto=format&fit=crop&q=80",
-    category: "Footwear",
-  },
-  {
-    id: "2",
-    product: "Black T-Shirt",
-    sold: 274000,
-    sales: 20,
-    image:
-      "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=100&auto=format&fit=crop&q=80",
-    category: "Clothing",
-  },
-  {
-    id: "3",
-    product: "Jeans",
-    sold: 195000,
-    sales: 15,
-    image:
-      "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=100&auto=format&fit=crop&q=80",
-    category: "Clothing",
-  },
-  {
-    id: "4",
-    product: "Red Sneakers",
-    sold: 402000,
-    sales: 40,
-    image:
-      "https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?w=100&auto=format&fit=crop&q=80",
-    category: "Footwear",
-  },
-  {
-    id: "5",
-    product: "Red Scarf",
-    sold: 280000,
-    sales: 37,
-    image:
-      "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?w=100&auto=format&fit=crop&q=80",
-    category: "Accessories",
-  },
-  {
-    id: "6",
-    product: "Kitchen Accessory",
-    sold: 150000,
-    sales: 18,
-    image:
-      "https://images.unsplash.com/photo-1584269600464-37b1b58a9fe7?w=100&auto=format&fit=crop&q=80",
-    category: "Kitchen",
-  },
-  {
-    id: "7",
-    product: "Bicycle",
-    sold: 316000,
-    sales: 25,
-    image:
-      "https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=100&auto=format&fit=crop&q=80",
-    category: "Sports",
-  },
-  {
-    id: "8",
-    product: "Sports Shoes",
-    sold: 290000,
-    sales: 12,
-    image:
-      "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=100&auto=format&fit=crop&q=80",
-    category: "Footwear",
-  },
-  {
-    id: "9",
-    product: "Leather Jacket",
-    sold: 450000,
-    sales: 14,
-    image:
-      "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=100&auto=format&fit=crop&q=80",
-    category: "Clothing",
-  },
-  {
-    id: "10",
-    product: "Running Cap",
-    sold: 85000,
-    sales: 30,
-    image:
-      "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=100&auto=format&fit=crop&q=80",
-    category: "Accessories",
-  },
-  {
-    id: "11",
-    product: "Classic Watch",
-    sold: 520000,
-    sales: 8,
-    image:
-      "https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=100&auto=format&fit=crop&q=80",
-    category: "Accessories",
-  },
-  {
-    id: "12",
-    product: "Denim Jacket",
-    sold: 210000,
-    sales: 22,
-    image:
-      "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=100&auto=format&fit=crop&q=80",
-    category: "Clothing",
-  },
-  {
-    id: "13",
-    product: "Wireless Earbuds",
-    sold: 175000,
-    sales: 50,
-    image:
-      "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=100&auto=format&fit=crop&q=80",
-    category: "Electronics",
-  },
-  {
-    id: "14",
-    product: "Canvas Backpack",
-    sold: 130000,
-    sales: 35,
-    image:
-      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=100&auto=format&fit=crop&q=80",
-    category: "Accessories",
-  },
-  {
-    id: "15",
-    product: "Sunglasses",
-    sold: 95000,
-    sales: 28,
-    image:
-      "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=100&auto=format&fit=crop&q=80",
-    category: "Accessories",
-  },
-  {
-    id: "16",
-    product: "Winter Beanie",
-    sold: 45000,
-    sales: 42,
-    image:
-      "https://images.unsplash.com/photo-1576871337622-98d48d1cf531?w=100&auto=format&fit=crop&q=80",
-    category: "Clothing",
-  },
-  {
-    id: "17",
-    product: "Smart Fitness Band",
-    sold: 110000,
-    sales: 19,
-    image:
-      "https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?w=100&auto=format&fit=crop&q=80",
-    category: "Electronics",
-  },
-  {
-    id: "18",
-    product: "Silk Tie",
-    sold: 65000,
-    sales: 16,
-    image:
-      "https://images.unsplash.com/photo-1589756823695-278bc923f962?w=100&auto=format&fit=crop&q=80",
-    category: "Accessories",
-  },
-  {
-    id: "19",
-    product: "Casual Hoodie",
-    sold: 230000,
-    sales: 27,
-    image:
-      "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=100&auto=format&fit=crop&q=80",
-    category: "Clothing",
-  },
-  {
-    id: "20",
-    product: "Travel Duffel Bag",
-    sold: 340000,
-    sales: 11,
-    image:
-      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=100&auto=format&fit=crop&q=80",
-    category: "Accessories",
-  },
-];
 
 const features = tableFeatures({
   columnFilteringFeature,
@@ -362,7 +180,7 @@ interface BestSellingProductsProps {
 }
 
 export function BestSellingProducts({
-  data = bestSellingProducts,
+  data = [],
   isLoading,
 }: BestSellingProductsProps = {}) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -466,11 +284,15 @@ export function BestSellingProducts({
           </Table>
         </div>
         <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>
-            {totalRows === 0
-              ? "0 produk"
-              : `${startRow} - ${endRow} dari ${totalRows} produk`}
-          </span>
+          {isLoading ? (
+            <Skeleton className="h-4 w-28" />
+          ) : (
+            <span>
+              {totalRows === 0
+                ? "0 produk"
+                : `${startRow} - ${endRow} dari ${totalRows} produk`}
+            </span>
+          )}
           <div className="flex items-center gap-1">
             <Button
               variant="outline"

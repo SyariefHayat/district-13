@@ -1,13 +1,12 @@
 import * as React from "react";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { Outlet, ScrollRestoration, useLocation } from "react-router";
 import { useAuth } from "@/context/auth-context";
-
 import { AppSidebar } from "../modules/dashboard/AppSidebar";
 import { SiteHeader } from "../modules/dashboard/SiteHeader";
+import { Outlet, ScrollRestoration, useLocation } from "react-router";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 export default function DashboardLayout() {
-  const { user, logout } = useAuth();
+  const { user, isLoading, logout } = useAuth();
   const { pathname } = useLocation();
 
   React.useEffect(() => {
@@ -29,6 +28,7 @@ export default function DashboardLayout() {
       <AppSidebar />
       <SidebarInset>
         <SiteHeader
+          isLoading={isLoading}
           user={{
             name: user?.username ?? "Account",
             role: user?.role ?? "CASHIER",

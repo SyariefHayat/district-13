@@ -20,12 +20,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { dashboardMenu } from "@/constants/dashboard-menu";
 
 import { NavUser } from "./NavUser";
 import { ModeToggle } from "./ModeToggle";
 
 type SiteHeaderProps = {
+  isLoading?: boolean;
   user: {
     name: string;
     role: string;
@@ -33,7 +35,7 @@ type SiteHeaderProps = {
   };
 };
 
-export function SiteHeader({ user }: SiteHeaderProps) {
+export function SiteHeader({ user, isLoading }: SiteHeaderProps) {
   const { pathname } = useLocation();
   const directItem = dashboardMenu.find(
     (item) => "url" in item && item.url === pathname
@@ -117,7 +119,11 @@ export function SiteHeader({ user }: SiteHeaderProps) {
             orientation="vertical"
             className="h-5 shrink-0 my-auto mr-2"
           />
-          <NavUser user={user} />
+          {isLoading ? (
+            <Skeleton className="size-8 rounded-full" />
+          ) : (
+            <NavUser user={user} />
+          )}
         </div>
       </div>
     </header>

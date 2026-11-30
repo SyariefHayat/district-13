@@ -1,7 +1,3 @@
-"use client";
-
-import { Bar, BarChart, CartesianGrid, Cell, XAxis } from "recharts";
-
 import {
   Card,
   CardContent,
@@ -9,14 +5,24 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
-import { type ChartDataPoint, formatIDR } from "../data/overviewData";
+
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Bar,
+  BarChart,
+  type BarShapeProps,
+  CartesianGrid,
+  Rectangle,
+  XAxis,
+} from "recharts";
+import { type ChartDataPoint, formatIDR } from "../data/overviewData";
 
 const defaultData: ChartDataPoint[] = [];
 
@@ -32,6 +38,21 @@ interface ChartBarInteractiveProps {
   totalSales?: number;
   description?: string;
   isLoading?: boolean;
+}
+
+function CustomBarShape(props: BarShapeProps) {
+  const point = props.payload as ChartDataPoint | undefined;
+  return (
+    <Rectangle
+      x={props.x}
+      y={props.y}
+      width={props.width}
+      height={props.height}
+      radius={props.radius}
+      fill="var(--color-sales)"
+      fillOpacity={point?.isHighlighted ? 1 : 0.35}
+    />
+  );
 }
 
 export function ChartBarInteractive({
@@ -83,57 +104,77 @@ export function ChartBarInteractive({
         </div>
       </CardHeader>
       <CardContent className="px-2 sm:p-6">
-        <ChartContainer
-          config={chartConfig}
-          className="aspect-auto h-[250px] w-full"
-        >
-          <BarChart
-            accessibilityLayer
-            data={data}
-            margin={{ left: 12, right: 12 }}
+        {isLoading ? (
+          <div className="flex h-62.5 w-full items-end gap-2 px-3 pt-4">
+            {[
+              "h-24",
+              "h-36",
+              "h-20",
+              "h-44",
+              "h-32",
+              "h-52",
+              "h-28",
+              "h-40",
+              "h-48",
+              "h-24",
+              "h-36",
+              "h-44",
+            ].map((heightClass, idx) => (
+              <Skeleton
+                key={`chart-skeleton-${idx}`}
+                className={`flex-1 rounded-t-sm ${heightClass}`}
+              />
+            ))}
+          </div>
+        ) : (
+          <ChartContainer
+            config={chartConfig}
+            className="aspect-auto h-62.5 w-full"
           >
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="label"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              minTickGap={28}
-              tickFormatter={formatXAxisTick}
-            />
-            <ChartTooltip
-              content={
-                <ChartTooltipContent
-                  labelFormatter={formatTooltipLabel}
-                  formatter={(value, _name, item) => {
-                    const point = item?.payload as ChartDataPoint | undefined;
-                    return (
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-semibold">
-                          {formatIDR(Number(value))}
-                        </span>
-                        {point?.isHighlighted && (
-                          <span className="text-[10px] text-primary font-medium">
-                            (Dipilih)
+            <BarChart
+              accessibilityLayer
+              data={data}
+              margin={{ left: 12, right: 12 }}
+            >
+              <CartesianGrid vertical={false} />
+              <XAxis
+                dataKey="label"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                minTickGap={28}
+                tickFormatter={formatXAxisTick}
+              />
+              <ChartTooltip
+                content={
+                  <ChartTooltipContent
+                    labelFormatter={formatTooltipLabel}
+                    formatter={(value, _name, item) => {
+                      const point = item?.payload as ChartDataPoint | undefined;
+                      return (
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-semibold">
+                            {formatIDR(Number(value))}
                           </span>
-                        )}
-                      </div>
-                    );
-                  }}
-                />
-              }
-            />
-            <Bar dataKey="sales" radius={[4, 4, 0, 0]}>
-              {data.map((entry, index) => (
-                <Cell
-                  key={`cell-${entry.label}-${index}`}
-                  fill="var(--color-sales)"
-                  fillOpacity={entry.isHighlighted ? 1 : 0.35}
-                />
-              ))}
-            </Bar>
-          </BarChart>
-        </ChartContainer>
+                          {point?.isHighlighted && (
+                            <span className="text-[10px] text-primary font-medium">
+                              (Dipilih)
+                            </span>
+                          )}
+                        </div>
+                      );
+                    }}
+                  />
+                }
+              />
+              <Bar
+                dataKey="sales"
+                radius={[4, 4, 0, 0]}
+                shape={CustomBarShape}
+              />
+            </BarChart>
+          </ChartContainer>
+        )}
       </CardContent>
     </Card>
   );
