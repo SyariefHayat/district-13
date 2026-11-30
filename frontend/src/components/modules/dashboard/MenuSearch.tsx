@@ -1,8 +1,3 @@
-import { useEffect, useState } from "react";
-import { IconSearch } from "@tabler/icons-react";
-import { useNavigate } from "react-router";
-
-import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandDialog,
@@ -12,8 +7,14 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { dashboardMenu } from "@/constants/dashboard-menu";
+
+import { SearchIcon } from "lucide-react";
+import { Kbd } from "@/components/ui/kbd";
+import { useNavigate } from "react-router";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
+import { dashboardMenu } from "@/constants/dashboard-menu";
 
 export function MenuSearch() {
   const [open, setOpen] = useState(false);
@@ -53,13 +54,13 @@ export function MenuSearch() {
         variant="outline"
         aria-label="Cari menu (⌘K)"
         onClick={() => setOpen(true)}
-        className="h-9 w-full justify-start gap-2 px-2 font-normal text-muted-foreground"
+        className="h-9 w-full justify-start gap-2 border-input bg-transparent px-2 font-normal text-neutral-light-500 hover:bg-transparent hover:text-neutral-light-500 focus-visible:border-neutral-light-100 focus-visible:ring-3 focus-visible:ring-neutral-light-100/50 dark:bg-input/30 dark:hover:bg-input/30"
       >
-        <IconSearch className="size-4" />
+        <SearchIcon className="size-4" />
         <span className="flex-1 text-left">Cari menu...</span>
-        <kbd className="pointer-events-none inline-flex h-5 items-center gap-0.5 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
-          ⌘K
-        </kbd>
+        <Kbd className="border border-neutral-light-400 bg-neutral-light-200 text-neutral-light-800 dark:border-neutral-dark-700 dark:bg-neutral-dark-900 dark:text-neutral-dark-400">
+          ⌘ K
+        </Kbd>
       </Button>
 
       <CommandDialog
@@ -67,12 +68,21 @@ export function MenuSearch() {
         onOpenChange={setOpen}
         title="Cari menu"
         description="Cari dan buka halaman dashboard"
+        className="top-1/2 -translate-y-1/2 ring-neutral-light-400 dark:ring-neutral-dark-700"
       >
-        <Command>
-          <CommandInput placeholder="Ketik nama menu..." />
+        <Command className="bg-neutral-light-100 text-neutral-dark-900 dark:bg-neutral-dark-800 dark:text-neutral-light-100">
+          <CommandInput
+            placeholder="Ketik nama menu..."
+            className="text-neutral-dark-900 placeholder:text-neutral-light-800 dark:text-neutral-light-100 dark:placeholder:text-neutral-dark-400"
+          />
           <CommandList>
-            <CommandEmpty>Menu tidak ditemukan.</CommandEmpty>
-            <CommandGroup heading="Navigasi">
+            <CommandEmpty className="text-neutral-light-800 dark:text-neutral-dark-400">
+              Menu tidak ditemukan.
+            </CommandEmpty>
+            <CommandGroup
+              heading="Navigasi"
+              className="text-neutral-dark-900 **:[[cmdk-group-heading]]:text-neutral-light-800 dark:text-neutral-light-100 dark:**:[[cmdk-group-heading]]:text-neutral-dark-400"
+            >
               {visibleMenuItems.flatMap((item) => {
                 const links = "items" in item ? item.items : [item];
                 const MenuIcon = item.icon;
@@ -81,6 +91,7 @@ export function MenuSearch() {
                   <CommandItem
                     key={link.title}
                     value={link.title}
+                    className="data-selected:bg-neutral-light-300 data-selected:text-neutral-dark-900 dark:data-selected:bg-neutral-dark-700 dark:data-selected:text-neutral-light-100"
                     onSelect={() => {
                       navigate(link.url);
                       setOpen(false);
