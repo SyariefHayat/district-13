@@ -10,7 +10,15 @@ import {
 } from "@/components/ui/tooltip";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const days = [
+  { key: "Mon", label: "Sen" },
+  { key: "Tue", label: "Sel" },
+  { key: "Wed", label: "Rab" },
+  { key: "Thu", label: "Kam" },
+  { key: "Fri", label: "Jum" },
+  { key: "Sat", label: "Sab" },
+  { key: "Sun", label: "Min" },
+];
 
 // Map PostgreSQL DOW (0=Sun, 1=Mon, ..., 6=Sat) to column index (0=Mon..6=Sun)
 const dowToCol: Record<number, number> = {
@@ -24,9 +32,7 @@ const dowToCol: Record<number, number> = {
 };
 
 function formatHourLabel(h: number): string {
-  const ampm = h >= 12 ? "pm" : "am";
-  const displayH = h % 12 === 0 ? 12 : h % 12;
-  return `${displayH} ${ampm}`;
+  return `${String(h).padStart(2, "0")}.00`;
 }
 
 export interface HeatmapEntry {
@@ -86,50 +92,50 @@ function getCellBackground(
     return {
       style: {},
       className:
-        "bg-zinc-200/60 dark:bg-zinc-800/70 border-border/20 dark:border-zinc-700/30",
+        "bg-neutral-light-300 border-neutral-light-400/60 dark:bg-neutral-dark-900/55 dark:border-neutral-dark-700/40",
     };
   }
 
   const [t1, t2, t3, t4] = t;
 
   if (orders >= t4) {
-    // Level 4: Solid bright coral-orange (Peak)
+    // Level 4: Solid bright primary-500 (Peak)
     return {
       style: {
-        backgroundColor: "#ff5e3a",
-        boxShadow: "0 0 10px rgba(255, 94, 58, 0.45)",
+        boxShadow:
+          "0 0 10px color-mix(in srgb, var(--color-primary-500) 45%, transparent)",
       },
-      className: "border-orange-400/40",
+      className: "bg-primary-500 border-primary-400/50",
     };
   }
   if (orders >= t3) {
-    // Level 3: Solid warm reddish-orange
+    // Level 3: Solid primary-600
     return {
       style: {
-        backgroundColor: "#d8432a",
-        boxShadow: "0 0 6px rgba(216, 67, 42, 0.3)",
+        boxShadow:
+          "0 0 6px color-mix(in srgb, var(--color-primary-600) 35%, transparent)",
       },
-      className: "border-red-500/30",
+      className: "bg-primary-600 border-primary-500/40",
     };
   }
   if (orders >= t2) {
-    // Level 2: Hatched medium reddish-orange
+    // Level 2: Hatched primary-700 / primary-900
     return {
       style: {
         backgroundImage:
-          "repeating-linear-gradient(45deg, rgba(185, 28, 28, 0.85), rgba(185, 28, 28, 0.85) 2.5px, rgba(45, 15, 15, 0.9) 2.5px, rgba(45, 15, 15, 0.9) 5px)",
+          "repeating-linear-gradient(45deg, var(--color-primary-700), var(--color-primary-700) 2.5px, var(--color-primary-900) 2.5px, var(--color-primary-900) 5px)",
       },
-      className: "border-red-800/40",
+      className: "border-primary-700/50",
     };
   }
   if (orders >= t1) {
-    // Level 1: Hatched dark maroon
+    // Level 1: Hatched primary-800 / primary-900
     return {
       style: {
         backgroundImage:
-          "repeating-linear-gradient(45deg, rgba(120, 24, 20, 0.8), rgba(120, 24, 20, 0.8) 2.5px, rgba(32, 24, 24, 0.95) 2.5px, rgba(32, 24, 24, 0.95) 5px)",
+          "repeating-linear-gradient(45deg, var(--color-primary-800), var(--color-primary-800) 2.5px, var(--color-primary-900) 2.5px, var(--color-primary-900) 5px)",
       },
-      className: "border-red-950/40",
+      className: "border-primary-800/50",
     };
   }
 
@@ -137,9 +143,9 @@ function getCellBackground(
   return {
     style: {
       backgroundImage:
-        "repeating-linear-gradient(45deg, rgba(120, 24, 20, 0.8), rgba(120, 24, 20, 0.8) 2.5px, rgba(32, 24, 24, 0.95) 2.5px, rgba(32, 24, 24, 0.95) 5px)",
+        "repeating-linear-gradient(45deg, var(--color-primary-800), var(--color-primary-800) 2.5px, var(--color-primary-900) 2.5px, var(--color-primary-900) 5px)",
     },
-    className: "border-red-950/40",
+    className: "border-primary-800/50",
   };
 }
 
@@ -198,9 +204,14 @@ export function BusyHour({
   const thresholds = React.useMemo(() => getThresholds(maxOrders), [maxOrders]);
 
   const legendItems = React.useMemo(() => {
-    const colors = ["#4c1a16", "#7c2419", "#d8432a", "#ff5e3a"];
+    const colors = [
+      "var(--color-primary-900)",
+      "var(--color-primary-700)",
+      "var(--color-primary-600)",
+      "var(--color-primary-500)",
+    ];
     return thresholds.map((t, idx) => ({
-      label: `${t.toLocaleString()}>`,
+      label: `${t.toLocaleString("id-ID")}>`,
       color: colors[idx],
     }));
   }, [thresholds]);
@@ -209,7 +220,7 @@ export function BusyHour({
     <Card className="gap-0 py-0 md:col-span-2 xl:col-span-2">
       <CardHeader className="flex flex-col gap-2 border-b py-4 sm:flex-row sm:items-center sm:justify-between">
         <CardTitle className="text-base font-semibold">
-          Orders by time
+          Pesanan per Jam
         </CardTitle>
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           {legendItems.map((item) => (
@@ -233,7 +244,7 @@ export function BusyHour({
                 <div className="grid grid-cols-7 gap-2 flex-1">
                   {days.map((day) => (
                     <Skeleton
-                      key={`${time}-${day}`}
+                      key={`${time}-${day.key}`}
                       className="aspect-square w-full rounded-md"
                     />
                   ))}
@@ -259,7 +270,7 @@ export function BusyHour({
                         );
 
                         return (
-                          <Tooltip key={`${time}-${day}`}>
+                          <Tooltip key={`${time}-${day.key}`}>
                             <TooltipTrigger className="aspect-square w-full">
                               <div
                                 style={cellConfig.style}
@@ -268,12 +279,12 @@ export function BusyHour({
                             </TooltipTrigger>
                             <TooltipContent>
                               <span className="font-semibold">
-                                {day}, {time}
+                                {day.label}, {time}
                               </span>
                               :{" "}
                               {orders > 0
-                                ? `${orders.toLocaleString()} ${orders === 1 ? "order" : "orders"}`
-                                : "No orders"}
+                                ? `${orders.toLocaleString("id-ID")} pesanan`
+                                : "Belum ada pesanan"}
                             </TooltipContent>
                           </Tooltip>
                         );
@@ -287,17 +298,17 @@ export function BusyHour({
                   <span className="w-10 sm:w-12 shrink-0" />
                   <div className="grid grid-cols-7 gap-1.5 sm:gap-2 flex-1 text-center text-[11px] sm:text-xs text-muted-foreground font-medium">
                     {days.map((day) => {
-                      const isHighlighted = highlightDay === day;
+                      const isHighlighted = highlightDay === day.key;
                       return (
                         <span
-                          key={day}
+                          key={day.key}
                           className={
                             isHighlighted
                               ? "font-bold text-foreground underline decoration-primary decoration-2 underline-offset-4"
                               : ""
                           }
                         >
-                          {day}
+                          {day.label}
                         </span>
                       );
                     })}

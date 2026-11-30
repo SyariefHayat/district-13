@@ -274,7 +274,7 @@ function ProductThumbnail({ name, src }: { name: string; src?: string }) {
 
 const columns = columnHelper.columns([
   columnHelper.accessor("product", {
-    header: () => <span className="font-medium text-foreground">Product</span>,
+    header: () => <span className="font-medium text-foreground">Produk</span>,
     cell: ({ row }) => (
       <div className="flex items-center gap-3 py-1">
         <ProductThumbnail
@@ -295,17 +295,13 @@ const columns = columnHelper.columns([
         className="-ml-3 h-8 gap-1 px-3 text-xs font-medium hover:bg-transparent hover:text-foreground"
         onClick={column.getToggleSortingHandler()}
       >
-        Sold
+        Terjual
         <IconSelector className="size-3.5 text-muted-foreground" />
       </Button>
     ),
     cell: ({ row }) => (
-      <div className="font-semibold text-foreground tabular-nums">
-        {new Intl.NumberFormat("id-ID", {
-          style: "currency",
-          currency: "IDR",
-          maximumFractionDigits: 0,
-        }).format(row.original.sold)}
+      <div className="text-muted-foreground tabular-nums">
+        {row.original.sold.toLocaleString("id-ID")}
       </div>
     ),
   }),
@@ -317,13 +313,17 @@ const columns = columnHelper.columns([
         className="-ml-3 h-8 gap-1 px-3 text-xs font-medium hover:bg-transparent hover:text-foreground"
         onClick={column.getToggleSortingHandler()}
       >
-        Sales
+        Penjualan
         <IconSelector className="size-3.5 text-muted-foreground" />
       </Button>
     ),
     cell: ({ row }) => (
-      <div className="text-muted-foreground tabular-nums">
-        {row.original.sales}
+      <div className="font-semibold text-foreground tabular-nums">
+        {new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          maximumFractionDigits: 0,
+        }).format(row.original.sales)}
       </div>
     ),
   }),
@@ -340,15 +340,15 @@ const columns = columnHelper.columns([
                 className="size-8 text-muted-foreground hover:text-foreground data-[state=open]:bg-muted"
               >
                 <IconDots className="size-4" />
-                <span className="sr-only">Open menu</span>
+                <span className="sr-only">Buka menu</span>
               </Button>
             }
           />
           <DropdownMenuContent align="end" className="w-36">
-            <DropdownMenuItem>View details</DropdownMenuItem>
-            <DropdownMenuItem>Edit product</DropdownMenuItem>
+            <DropdownMenuItem>Lihat detail</DropdownMenuItem>
+            <DropdownMenuItem>Ubah produk</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>
+            <DropdownMenuItem variant="destructive">Hapus</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -403,11 +403,11 @@ export function BestSellingProducts({
   return (
     <Card className="gap-0 py-0 md:col-span-2">
       <CardHeader className="flex flex-row items-center justify-between border-b py-4">
-        <CardTitle className="text-base">Best Selling Products</CardTitle>
+        <CardTitle className="text-base">Produk Terlaris</CardTitle>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm">
             <IconDownload className="size-4" />
-            <span className="hidden sm:inline">Export</span>
+            <span className="hidden sm:inline">Ekspor</span>
           </Button>
         </div>
       </CardHeader>
@@ -458,7 +458,7 @@ export function BestSellingProducts({
                     colSpan={columns.length}
                     className="h-24 text-center text-muted-foreground"
                   >
-                    No products found.
+                    Tidak ada produk ditemukan.
                   </TableCell>
                 </TableRow>
               )}
@@ -468,8 +468,8 @@ export function BestSellingProducts({
         <div className="flex items-center justify-between text-sm text-muted-foreground">
           <span>
             {totalRows === 0
-              ? "0 products"
-              : `${startRow} - ${endRow} of ${totalRows} products`}
+              ? "0 produk"
+              : `${startRow} - ${endRow} dari ${totalRows} produk`}
           </span>
           <div className="flex items-center gap-1">
             <Button
@@ -478,7 +478,7 @@ export function BestSellingProducts({
               className="size-8"
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
-              aria-label="Previous page"
+              aria-label="Halaman sebelumnya"
             >
               <IconChevronLeft className="size-4" />
             </Button>
@@ -488,7 +488,7 @@ export function BestSellingProducts({
               className="size-8"
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
-              aria-label="Next page"
+              aria-label="Halaman berikutnya"
             >
               <IconChevronRight className="size-4" />
             </Button>

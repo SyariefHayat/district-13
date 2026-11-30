@@ -22,8 +22,8 @@ const defaultData: ChartDataPoint[] = [];
 
 const chartConfig = {
   sales: {
-    label: "Sales",
-    color: "var(--chart-1)",
+    label: "Penjualan",
+    color: "var(--color-primary-500)",
   },
 } satisfies ChartConfig;
 
@@ -37,7 +37,7 @@ interface ChartBarInteractiveProps {
 export function ChartBarInteractive({
   data = defaultData,
   totalSales,
-  description = "Daily sales trend (last 30 days)",
+  description = "Tren penjualan harian (30 hari terakhir)",
   isLoading,
 }: ChartBarInteractiveProps) {
   const displayTotal =
@@ -47,7 +47,7 @@ export function ChartBarInteractive({
       .reduce((sum, item) => sum + item.sales, 0);
 
   const formatXAxisTick = (value: string) => {
-    return new Date(`${value}T00:00:00`).toLocaleDateString("en-US", {
+    return new Date(`${value}T00:00:00`).toLocaleDateString("id-ID", {
       month: "short",
       day: "numeric",
     });
@@ -55,7 +55,7 @@ export function ChartBarInteractive({
 
   const formatTooltipLabel = (value: unknown) => {
     const val = String(value);
-    const dateStr = new Date(`${val}T00:00:00`).toLocaleDateString("en-US", {
+    const dateStr = new Date(`${val}T00:00:00`).toLocaleDateString("id-ID", {
       weekday: "short",
       month: "short",
       day: "numeric",
@@ -68,11 +68,11 @@ export function ChartBarInteractive({
     <Card className="py-0">
       <CardHeader className="flex flex-col items-stretch border-b p-0! sm:flex-row">
         <div className="flex flex-1 flex-col justify-center gap-1 px-6 pt-4 pb-3 sm:py-0!">
-          <CardTitle>Sales Performance</CardTitle>
+          <CardTitle>Performa Penjualan</CardTitle>
           <CardDescription>{description}</CardDescription>
         </div>
         <div className="flex flex-col justify-center gap-1 border-t px-6 py-4 sm:border-t-0 sm:border-l sm:px-8 sm:py-6">
-          <span className="text-xs text-muted-foreground">Total Sales</span>
+          <span className="text-xs text-muted-foreground">Total Penjualan</span>
           <span className="text-lg leading-none font-bold sm:text-3xl">
             {isLoading ? (
               <Skeleton className="h-8 w-40" />
@@ -114,7 +114,7 @@ export function ChartBarInteractive({
                         </span>
                         {point?.isHighlighted && (
                           <span className="text-[10px] text-primary font-medium">
-                            (Selected)
+                            (Dipilih)
                           </span>
                         )}
                       </div>

@@ -53,7 +53,7 @@ export function SiteHeader({ user }: SiteHeaderProps) {
   return (
     <header className="flex h-(--header-height) shrink-0 items-center border-b">
       <div className="flex w-full min-w-0 items-center gap-3 px-3 sm:px-4 lg:px-6">
-        <SidebarTrigger className="shrink-0" />
+        <SidebarTrigger className="size-auto shrink-0 cursor-pointer border-0 bg-transparent p-0 hover:bg-transparent dark:hover:bg-transparent" />
         <Separator orientation="vertical" className="h-5 shrink-0 my-auto" />
 
         <Breadcrumb className="min-w-0">

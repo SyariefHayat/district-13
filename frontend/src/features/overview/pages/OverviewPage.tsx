@@ -10,6 +10,7 @@ import {
   startOfDay,
   subDays,
 } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
 import { type DateRange } from "react-day-picker";
 
 import { useAuth } from "@/context/auth-context";
@@ -52,38 +53,49 @@ function OwnerAdminOverview() {
     );
 
     // Dynamic comparison text
-    let comparisonText = "vs previous period";
+    let comparisonText = "vs periode sebelumnya";
     if (isToday) {
-      comparisonText = "vs yesterday";
+      comparisonText = "vs kemarin";
     } else if (isYesterday) {
-      comparisonText = "vs day before";
+      comparisonText = "vs hari sebelumnya";
     } else if (preset === "This Week" || preset === "Last 7 Days") {
-      comparisonText = "vs last week";
+      comparisonText = "vs minggu lalu";
     } else if (preset === "Last 28 Days" || preset === "This Month") {
-      comparisonText = "vs last month";
+      comparisonText = "vs bulan lalu";
     } else if (preset === "Last Month") {
-      comparisonText = "vs 2 months ago";
+      comparisonText = "vs 2 bulan lalu";
     } else if (preset === "This Year") {
-      comparisonText = "vs last year";
+      comparisonText = "vs tahun lalu";
     } else if (isSingleDay) {
-      comparisonText = "vs previous day";
+      comparisonText = "vs hari sebelumnya";
     } else {
-      comparisonText = `vs prior ${daysDiff} days`;
+      comparisonText = `vs ${daysDiff} hari sebelumnya`;
     }
 
     // Chart description
-    let periodLabel = preset;
+    const presetLabelsId: Record<string, string> = {
+      Today: "Hari Ini",
+      Yesterday: "Kemarin",
+      "This Week": "Minggu Ini",
+      "Last 7 Days": "7 Hari Terakhir",
+      "Last 28 Days": "28 Hari Terakhir",
+      "This Month": "Bulan Ini",
+      "Last Month": "Bulan Lalu",
+      "This Year": "Tahun Ini",
+    };
+
+    let periodLabel = presetLabelsId[preset] ?? preset;
     if (preset === "Custom") {
       periodLabel = isSingleDay
-        ? format(from, "MMM dd, yyyy")
-        : `${format(from, "MMM dd")} - ${format(to, "MMM dd")}`;
+        ? format(from, "dd MMM yyyy", { locale: idLocale })
+        : `${format(from, "dd MMM", { locale: idLocale })} - ${format(to, "dd MMM", { locale: idLocale })}`;
     }
 
     let chartDescription = "";
     if (daysDiff < 28) {
-      chartDescription = `Daily trend (last 30 days) • ${periodLabel} highlighted`;
+      chartDescription = `Tren harian (30 hari terakhir) - ${periodLabel} disorot`;
     } else {
-      chartDescription = `Daily sales for ${periodLabel}`;
+      chartDescription = `Penjualan harian untuk ${periodLabel}`;
     }
 
     if (!data) {

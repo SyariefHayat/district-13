@@ -2,10 +2,12 @@
 
 import * as React from "react";
 import { format } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
 import { type DateRange } from "react-day-picker";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { cn } from "cn";
 import {
   Popover,
   PopoverContent,
@@ -15,6 +17,20 @@ import { Separator } from "@/components/ui/separator";
 import { IconDownload } from "@tabler/icons-react";
 import { CalendarIcon } from "lucide-react";
 import { getPresetRanges } from "../data/overviewData";
+
+const presetLabelsId: Record<string, string> = {
+  Today: "Hari Ini",
+  Yesterday: "Kemarin",
+  "This Week": "Minggu Ini",
+  "Last 7 Days": "7 Hari Terakhir",
+  "Last 28 Days": "28 Hari Terakhir",
+  "This Month": "Bulan Ini",
+  "Last Month": "Bulan Lalu",
+  "This Year": "Tahun Ini",
+  Custom: "Rentang Kustom",
+};
+
+const shortWeekdaysId = ["Mg", "Sn", "Sl", "Rb", "Km", "Jm", "Sb"];
 
 interface OverviewHeaderProps {
   date: DateRange | undefined;
@@ -46,37 +62,37 @@ export function OverviewHeader({
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between px-4 md:px-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-lg font-semibold leading-tight text-slate-900 dark:text-slate-100 sm:text-xl">
-          Overview
+          Ringkasan
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 sm:text-base">
           {preset === "Today"
-            ? "Welcome back! Here’s what’s happening with your store today."
-            : `Viewing store performance for ${preset.toLowerCase()}.`}
+            ? "Selamat datang kembali! Berikut ringkasan aktivitas toko Anda hari ini."
+            : `Menampilkan performa toko untuk ${(presetLabelsId[preset] ?? preset).toLowerCase()}.`}
         </p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="w-56 sm:w-60">
+        <div className="w-full sm:w-auto">
           <Popover>
             <PopoverTrigger
               render={
                 <Button
                   variant="outline"
                   id="date-picker-range"
-                  className="w-full justify-start px-2.5 font-normal text-xs sm:text-sm"
+                  className="w-full justify-start px-2.5 font-normal text-xs whitespace-nowrap sm:w-auto sm:min-w-60 sm:text-sm"
                 >
                   <CalendarIcon data-icon="inline-start" className="size-4" />
                   {date?.from ? (
                     date.to ? (
                       <>
-                        {format(date.from, "LLL dd, y")} -{" "}
-                        {format(date.to, "LLL dd, y")}
+                        {format(date.from, "dd MMM y", { locale: idLocale })} -{" "}
+                        {format(date.to, "dd MMM y", { locale: idLocale })}
                       </>
                     ) : (
-                      format(date.from, "LLL dd, y")
+                      format(date.from, "dd MMM y", { locale: idLocale })
                     )
                   ) : (
-                    <span>Pick a date</span>
+                    <span>Pilih tanggal</span>
                   )}
                 </Button>
               }
@@ -88,18 +104,26 @@ export function OverviewHeader({
                     <Button
                       key={item.label}
                       type="button"
-                      variant={preset === item.label ? "secondary" : "ghost"}
+                      variant="ghost"
                       size="sm"
-                      className="justify-start font-normal text-xs"
+                      className={cn(
+                        "justify-start font-normal text-xs",
+                        preset === item.label &&
+                          "bg-accent text-accent-foreground hover:bg-accent"
+                      )}
                       onClick={() => handleSelectPreset(item.label, item.range)}
                     >
-                      {item.label}
+                      {presetLabelsId[item.label] ?? item.label}
                     </Button>
                   ))}
                 </div>
                 <Separator orientation="vertical" className="mx-2" />
                 <Calendar
                   mode="range"
+                  locale={idLocale}
+                  formatters={{
+                    formatWeekdayName: (day) => shortWeekdaysId[day.getDay()],
+                  }}
                   defaultMonth={date?.from}
                   selected={date}
                   onSelect={handleCustomDateSelect}
@@ -110,7 +134,7 @@ export function OverviewHeader({
           </Popover>
         </div>
 
-        <Button variant="outline" size="default">
+        <Button size="default" className="text-sm">
           <IconDownload data-icon="inline-start" className="size-4" />{" "}
           <span>Export</span>
         </Button>
