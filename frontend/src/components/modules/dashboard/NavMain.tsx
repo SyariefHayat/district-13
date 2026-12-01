@@ -1,9 +1,3 @@
-"use client";
-
-import { useState } from "react";
-import { IconChevronRight } from "@tabler/icons-react";
-import { useLocation } from "react-router";
-
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -15,10 +9,13 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
-import { dashboardMenu } from "@/constants/dashboard-menu";
-import { useAuth } from "@/context/auth-context";
 
+import { useState } from "react";
 import { MenuSearch } from "./MenuSearch";
+import { Link, useLocation } from "react-router";
+import { useAuth } from "@/context/auth-context";
+import { IconChevronRight } from "@tabler/icons-react";
+import { dashboardMenu } from "@/constants/dashboard-menu";
 
 export function NavMain() {
   const [openMenus, setOpenMenus] = useState<string[]>([]);
@@ -64,7 +61,7 @@ export function NavMain() {
                   onClick={
                     "items" in item ? () => toggleMenu(item.title) : undefined
                   }
-                  render={"url" in item ? <a href={item.url} /> : undefined}
+                  render={"url" in item ? <Link to={item.url} /> : undefined}
                 >
                   <item.icon />
                   <span>{item.title}</span>
@@ -82,7 +79,7 @@ export function NavMain() {
                       <SidebarMenuSubItem key={subItem.title}>
                         <SidebarMenuSubButton
                           isActive={pathname === subItem.url}
-                          render={<a href={subItem.url} />}
+                          render={<Link to={subItem.url} />}
                         >
                           <span>{subItem.title}</span>
                         </SidebarMenuSubButton>

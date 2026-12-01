@@ -1,6 +1,3 @@
-import * as React from "react";
-import { type Icon } from "@tabler/icons-react";
-
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -8,6 +5,10 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+
+import * as React from "react";
+import { Link } from "react-router";
+import { type Icon } from "@tabler/icons-react";
 
 export function NavSecondary({
   items,
@@ -27,10 +28,10 @@ export function NavSecondary({
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton
                 render={
-                  <a href={item.url}>
+                  <Link to={item.url}>
                     <item.icon />
                     <span>{item.title}</span>
-                  </a>
+                  </Link>
                 }
               />
             </SidebarMenuItem>

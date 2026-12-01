@@ -84,17 +84,17 @@ export function OverviewStatsCards({
             "Metrik ringkasan berdasarkan transaksi selesai pada periode yang dipilih.";
           return (
             <Card key={kpi.label} className="@container/card">
-              <CardHeader>
-                <CardDescription className="flex items-center gap-2">
-                  <Icon className="size-4" />
-                  <span>{kpi.label}</span>
+              <CardHeader className="min-w-0">
+                <CardDescription className="flex min-w-0 items-center gap-2">
+                  <Icon className="size-4 shrink-0" />
+                  <span className="truncate">{kpi.label}</span>
                   <Tooltip>
                     <TooltipTrigger
                       render={
                         <button
                           type="button"
                           aria-label={`Informasi ${kpi.label}`}
-                          className="ml-auto inline-flex cursor-help items-center text-muted-foreground/70 transition-colors hover:text-foreground"
+                          className="ml-auto inline-flex shrink-0 cursor-help items-center text-muted-foreground/70 transition-colors hover:text-foreground"
                         >
                           <IconInfoCircle className="size-4" />
                         </button>
@@ -105,11 +105,14 @@ export function OverviewStatsCards({
                     </TooltipContent>
                   </Tooltip>
                 </CardDescription>
-                <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
+                <CardTitle
+                  title={isLoading ? undefined : kpi.value}
+                  className="truncate text-2xl font-semibold tabular-nums @[250px]/card:text-3xl"
+                >
                   {isLoading ? <Skeleton className="h-8 w-36" /> : kpi.value}
                 </CardTitle>
               </CardHeader>
-              <CardFooter className="text-sm text-muted-foreground">
+              <CardFooter className="min-w-0 items-center gap-2 text-sm text-muted-foreground">
                 {isLoading ? (
                   <Skeleton className="h-5 w-32" />
                 ) : (
@@ -118,8 +121,8 @@ export function OverviewStatsCards({
                       variant="outline"
                       className={
                         kpi.trendPositive
-                          ? "border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-                          : "border-rose-500/30 text-rose-600 dark:text-rose-400"
+                          ? "shrink-0 whitespace-nowrap border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+                          : "shrink-0 whitespace-nowrap border-rose-500/30 text-rose-600 dark:text-rose-400"
                       }
                     >
                       {kpi.trendPositive ? (
@@ -130,7 +133,12 @@ export function OverviewStatsCards({
                       {kpi.trend}
                     </Badge>
                     {kpi.trendDescription && (
-                      <span className="ml-2">{kpi.trendDescription}</span>
+                      <span
+                        title={kpi.trendDescription}
+                        className="min-w-0 truncate"
+                      >
+                        {kpi.trendDescription}
+                      </span>
                     )}
                   </>
                 )}

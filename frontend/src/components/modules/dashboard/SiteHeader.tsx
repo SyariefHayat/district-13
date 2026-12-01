@@ -1,15 +1,11 @@
-import { IconBell } from "@tabler/icons-react";
-import { useLocation } from "react-router";
-
-import { Button } from "@/components/ui/button";
 import {
   Breadcrumb,
   BreadcrumbItem,
-  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,13 +14,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Separator } from "@/components/ui/separator";
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import { Skeleton } from "@/components/ui/skeleton";
-import { dashboardMenu } from "@/constants/dashboard-menu";
 
 import { NavUser } from "./NavUser";
 import { ModeToggle } from "./ModeToggle";
+import { IconBell } from "@tabler/icons-react";
+import { Button } from "@/components/ui/button";
+import { Link, useLocation } from "react-router";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Separator } from "@/components/ui/separator";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { dashboardMenu } from "@/constants/dashboard-menu";
 
 type SiteHeaderProps = {
   isLoading?: boolean;
@@ -61,7 +60,13 @@ export function SiteHeader({ user, isLoading }: SiteHeaderProps) {
         <Breadcrumb className="min-w-0">
           <BreadcrumbList className="flex-nowrap">
             <BreadcrumbItem className="shrink-0">
-              <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
+              <Link
+                to="/dashboard"
+                data-slot="breadcrumb-link"
+                className="transition-colors hover:text-foreground"
+              >
+                Dashboard
+              </Link>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             {nestedItem && "items" in nestedItem && (
