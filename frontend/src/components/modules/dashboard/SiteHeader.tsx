@@ -15,15 +15,23 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+
 import { NavUser } from "./NavUser";
 import { ModeToggle } from "./ModeToggle";
-import { IconBell } from "@tabler/icons-react";
+import { IconBell, IconWifi, IconWifiOff } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "react-router";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { dashboardMenu } from "@/constants/dashboard-menu";
+import { useConnectivity } from "@/context/connectivity-context";
 
 type SiteHeaderProps = {
   isLoading?: boolean;
@@ -36,6 +44,7 @@ type SiteHeaderProps = {
 
 export function SiteHeader({ user, isLoading }: SiteHeaderProps) {
   const { pathname } = useLocation();
+  const { isOnline, checkConnectivity } = useConnectivity();
   const directItem = dashboardMenu.find(
     (item) => "url" in item && item.url === pathname
   );
@@ -86,6 +95,38 @@ export function SiteHeader({ user, isLoading }: SiteHeaderProps) {
         </Breadcrumb>
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => void checkConnectivity()}
+                    aria-label={
+                      isOnline
+                        ? "Terhubung ke server"
+                        : "Koneksi terputus, klik untuk cek ulang"
+                    }
+                    className="shrink-0"
+                  >
+                    {isOnline ? (
+                      <IconWifi className="size-4.5 text-emerald-500" />
+                    ) : (
+                      <IconWifiOff className="size-4.5 text-destructive" />
+                    )}
+                  </Button>
+                }
+              />
+              <TooltipContent side="bottom">
+                {isOnline
+                  ? "Terhubung ke server"
+                  : "Koneksi terputus — klik untuk cek ulang"}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+
           <DropdownMenu>
             <DropdownMenuTrigger
               render={

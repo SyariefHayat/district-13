@@ -40,11 +40,11 @@ interface AttributeDef {
 }
 
 const ATTRIBUTES: AttributeDef[] = [
-  { id: "search", label: "Search", icon: IconSearch },
+  { id: "search", label: "Pencarian", icon: IconSearch },
   { id: "status", label: "Status", icon: IconCircleDot },
-  { id: "category", label: "Category", icon: IconTag },
-  { id: "price", label: "Price", icon: IconCurrencyDollar },
-  { id: "stock", label: "Stock", icon: IconBox },
+  { id: "category", label: "Kategori", icon: IconTag },
+  { id: "price", label: "Harga", icon: IconCurrencyDollar },
+  { id: "stock", label: "Stok", icon: IconBox },
 ];
 
 export interface ProductFilterBarProps {
@@ -156,7 +156,7 @@ export function ProductFilterBar({
                     className="flex items-center justify-center size-7 text-muted-foreground hover:text-foreground hover:bg-muted/60 rounded-r-lg transition-colors cursor-pointer"
                   >
                     <IconDotsVertical className="size-3.5" />
-                    <span className="sr-only">Options</span>
+                    <span className="sr-only">Opsi</span>
                   </button>
                 }
               />
@@ -165,14 +165,14 @@ export function ProductFilterBar({
                   <DropdownMenuItem
                     onClick={() => handleClearFilterValue(filter.id)}
                   >
-                    Clear condition
+                    Hapus kondisi
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem
                   variant="destructive"
                   onClick={() => handleRemoveFilter(filter.id)}
                 >
-                  Remove filter
+                  Hapus filter
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -180,20 +180,20 @@ export function ProductFilterBar({
         );
       })}
 
-      {/* Filters Button with Dropdown (matching Screenshot 2026-10-24 170045.png) */}
+      {/* Filters Button with Dropdown */}
       <Popover open={filterMenuOpen} onOpenChange={setFilterMenuOpen}>
         <PopoverTrigger
           render={
             <Button variant="outline" size="sm" className="gap-2 h-8">
               <IconAdjustmentsHorizontal className="size-4" />
-              <span>Filters</span>
+              <span>Filter</span>
             </Button>
           }
         />
         <PopoverContent align="start" className="w-56 p-1">
           <div className="p-1 pb-1.5 border-b border-border/50">
             <Input
-              placeholder="Search attributes..."
+              placeholder="Cari atribut..."
               value={attributeSearch}
               onChange={(e) => setAttributeSearch(e.target.value)}
               className="h-8 text-xs bg-transparent border-none shadow-none focus-visible:ring-0 px-2"
@@ -217,7 +217,7 @@ export function ProductFilterBar({
             })}
             {filteredAttributes.length === 0 && (
               <div className="py-3 text-center text-xs text-muted-foreground">
-                No attributes found
+                Atribut tidak ditemukan
               </div>
             )}
           </div>
@@ -269,7 +269,7 @@ function ConditionPopover({
                   : "text-muted-foreground"
               }
             >
-              {filter.displayValue || "Select condition"}
+              {filter.displayValue || "Pilih kondisi"}
             </span>
           </button>
         }
@@ -289,11 +289,11 @@ function ConditionPopover({
             className="space-y-2"
           >
             <div className="text-xs font-semibold text-muted-foreground px-1">
-              Search condition
+              Kondisi pencarian
             </div>
             <div className="relative">
               <Input
-                placeholder="Type keywords..."
+                placeholder="Ketik kata kunci..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 className="h-8 text-xs pr-7"
@@ -321,10 +321,10 @@ function ConditionPopover({
                 }}
                 className="h-7 text-xs px-2"
               >
-                Clear
+                Bersihkan
               </Button>
               <Button type="submit" size="sm" className="h-7 text-xs px-2.5">
-                Apply
+                Terapkan
               </Button>
             </div>
           </form>
@@ -333,12 +333,12 @@ function ConditionPopover({
         {filter.id === "status" && (
           <div className="space-y-1">
             <div className="text-xs font-semibold text-muted-foreground px-2 py-1">
-              Select status
+              Pilih status
             </div>
             {[
-              { label: "Active", value: "Active" },
-              { label: "Out of stock", value: "Out of stock" },
-              { label: "Inactive", value: "Inactive" },
+              { label: "Aktif", value: "Active" },
+              { label: "Stok habis", value: "Out of stock" },
+              { label: "Nonaktif", value: "Inactive" },
             ].map((option) => (
               <button
                 key={option.value}
@@ -361,7 +361,7 @@ function ConditionPopover({
         {filter.id === "category" && (
           <div className="space-y-1 max-h-56 overflow-y-auto">
             <div className="text-xs font-semibold text-muted-foreground px-2 py-1">
-              Select category
+              Pilih kategori
             </div>
             {categories.filter((c) => c !== "Semua Kategori").length === 0 ? (
               <div className="px-2 py-2 text-xs text-muted-foreground">
@@ -393,7 +393,7 @@ function ConditionPopover({
         {filter.id === "price" && (
           <div className="space-y-1">
             <div className="text-xs font-semibold text-muted-foreground px-2 py-1">
-              Price range
+              Rentang harga
             </div>
             {[
               { label: "< Rp 50.000", value: "under-50k" },
@@ -421,12 +421,12 @@ function ConditionPopover({
         {filter.id === "stock" && (
           <div className="space-y-1">
             <div className="text-xs font-semibold text-muted-foreground px-2 py-1">
-              Stock availability
+              Ketersediaan stok
             </div>
             {[
-              { label: "In stock (> 0)", value: "in-stock" },
-              { label: "Out of stock (= 0)", value: "out-of-stock" },
-              { label: "Low stock (≤ 10)", value: "low-stock" },
+              { label: "Tersedia (> 0)", value: "in-stock" },
+              { label: "Stok habis (= 0)", value: "out-of-stock" },
+              { label: "Stok menipis (≤ 10)", value: "low-stock" },
             ].map((option) => (
               <button
                 key={option.value}

@@ -238,7 +238,7 @@ export function ProductTable({
                 onCheckedChange={(value) =>
                   table.toggleAllPageRowsSelected(!!value)
                 }
-                aria-label="Select all"
+                aria-label="Pilih semua"
               />
             </div>
           ),
@@ -247,7 +247,7 @@ export function ProductTable({
               <Checkbox
                 checked={row.getIsSelected()}
                 onCheckedChange={(value) => row.toggleSelected(!!value)}
-                aria-label="Select row"
+                aria-label="Pilih baris"
               />
             </div>
           ),
@@ -263,7 +263,7 @@ export function ProductTable({
               className="-ml-3 h-8 gap-1 font-medium hover:bg-transparent text-muted-foreground hover:text-foreground"
               onClick={() => column.toggleSorting()}
             >
-              <span>Product</span>
+              <span>Produk</span>
               <IconArrowsSort className="size-3.5 text-muted-foreground" />
             </Button>
           ),
@@ -301,7 +301,7 @@ export function ProductTable({
               className="-ml-3 h-8 gap-1 font-medium hover:bg-transparent text-muted-foreground hover:text-foreground"
               onClick={() => column.toggleSorting()}
             >
-              <span>Category</span>
+              <span>Kategori</span>
               <IconArrowsSort className="size-3.5 text-muted-foreground" />
             </Button>
           ),
@@ -322,7 +322,7 @@ export function ProductTable({
                     className="-ml-3 h-8 gap-1 font-medium hover:bg-transparent text-muted-foreground hover:text-foreground"
                     onClick={() => column.toggleSorting()}
                   >
-                    <span>Price</span>
+                    <span>Harga</span>
                     <IconArrowsSort className="size-3.5 text-muted-foreground" />
                   </Button>
                 ),
@@ -343,7 +343,7 @@ export function ProductTable({
               className="-ml-3 h-8 gap-1 font-medium hover:bg-transparent text-muted-foreground hover:text-foreground"
               onClick={() => column.toggleSorting()}
             >
-              <span>Sold</span>
+              <span>Terjual</span>
               <IconArrowsSort className="size-3.5 text-muted-foreground" />
             </Button>
           ),
@@ -364,7 +364,7 @@ export function ProductTable({
                     className="-ml-3 h-8 gap-1 font-medium hover:bg-transparent text-muted-foreground hover:text-foreground"
                     onClick={() => column.toggleSorting()}
                   >
-                    <span>Revenue</span>
+                    <span>Pendapatan</span>
                     <IconArrowsSort className="size-3.5 text-muted-foreground" />
                   </Button>
                 ),
@@ -387,7 +387,7 @@ export function ProductTable({
               className="-ml-3 h-8 gap-1 font-medium hover:bg-transparent text-muted-foreground hover:text-foreground"
               onClick={() => column.toggleSorting()}
             >
-              <span>Stock</span>
+              <span>Stok</span>
               <IconArrowsSort className="size-3.5 text-muted-foreground" />
             </Button>
           ),
@@ -418,7 +418,7 @@ export function ProductTable({
                   variant="outline"
                   className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium px-2.5 py-0.5 rounded-full text-xs"
                 >
-                  Active
+                  Aktif
                 </Badge>
               );
             }
@@ -428,7 +428,7 @@ export function ProductTable({
                   variant="outline"
                   className="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium px-2.5 py-0.5 rounded-full text-xs"
                 >
-                  Out of stock
+                  Stok habis
                 </Badge>
               );
             }
@@ -437,7 +437,7 @@ export function ProductTable({
                 variant="outline"
                 className="border-muted text-muted-foreground font-medium px-2.5 py-0.5 rounded-full text-xs"
               >
-                Inactive
+                Nonaktif
               </Badge>
             );
           },
@@ -673,7 +673,7 @@ export function ProductTable({
                 render={
                   <Button variant="outline" size="sm" className="gap-1.5">
                     <IconLayoutColumns className="size-4" />
-                    <span>Columns</span>
+                    <span>Kolom</span>
                   </Button>
                 }
               />
@@ -687,12 +687,12 @@ export function ProductTable({
                   )
                   .map((column) => {
                     const columnLabels: Record<string, string> = {
-                      product: "Product",
-                      category: "Category",
-                      price: "Price",
-                      soldCount: "Sold",
-                      revenue: "Revenue",
-                      stock: "Stock",
+                      product: "Produk",
+                      category: "Kategori",
+                      price: "Harga",
+                      soldCount: "Terjual",
+                      revenue: "Pendapatan",
+                      stock: "Stok",
                       status: "Status",
                     };
                     return (
@@ -814,9 +814,11 @@ export function ProductTable({
                   >
                     <div className="flex flex-col items-center justify-center gap-1.5">
                       <IconPackage className="size-7 text-muted-foreground/50" />
-                      <p className="text-sm font-medium">No products found</p>
+                      <p className="text-sm font-medium">
+                        Produk tidak ditemukan
+                      </p>
                       <p className="text-xs text-muted-foreground">
-                        Try modifying your search or reset filters.
+                        Coba ubah pencarian atau atur ulang filter.
                       </p>
                     </div>
                   </TableCell>
@@ -829,8 +831,8 @@ export function ProductTable({
         {/* Pagination Footer */}
         <div className="flex flex-col gap-4 px-4 py-3 sm:flex-row sm:items-center sm:justify-between border-t">
           <div className="text-sm text-muted-foreground">
-            {table.getFilteredSelectedRowModel().rows.length} of{" "}
-            {table.getFilteredRowModel().rows.length} row(s) selected.
+            {table.getFilteredSelectedRowModel().rows.length} dari{" "}
+            {table.getFilteredRowModel().rows.length} baris dipilih.
           </div>
           <div className="flex items-center gap-4 sm:gap-6 justify-between sm:justify-end">
             <div className="flex items-center gap-2">
@@ -838,7 +840,7 @@ export function ProductTable({
                 htmlFor="rows-per-page"
                 className="text-sm font-medium whitespace-nowrap"
               >
-                Rows per page
+                Baris per halaman
               </Label>
               <Select
                 value={`${table.state.pagination.pageSize}`}
@@ -859,7 +861,7 @@ export function ProductTable({
               </Select>
             </div>
             <div className="flex w-fit items-center justify-center text-sm font-medium whitespace-nowrap">
-              Page {table.state.pagination.pageIndex + 1} of{" "}
+              Halaman {table.state.pagination.pageIndex + 1} dari{" "}
               {table.getPageCount() || 1}
             </div>
             <div className="flex items-center gap-1 sm:gap-2">
@@ -869,7 +871,7 @@ export function ProductTable({
                 onClick={() => table.setPageIndex(0)}
                 disabled={!table.getCanPreviousPage()}
               >
-                <span className="sr-only">Go to first page</span>
+                <span className="sr-only">Ke halaman pertama</span>
                 <IconChevronsLeft className="size-4" />
               </Button>
               <Button
@@ -879,7 +881,7 @@ export function ProductTable({
                 onClick={() => table.previousPage()}
                 disabled={!table.getCanPreviousPage()}
               >
-                <span className="sr-only">Go to previous page</span>
+                <span className="sr-only">Ke halaman sebelumnya</span>
                 <IconChevronLeft className="size-4" />
               </Button>
               <Button
@@ -889,7 +891,7 @@ export function ProductTable({
                 onClick={() => table.nextPage()}
                 disabled={!table.getCanNextPage()}
               >
-                <span className="sr-only">Go to next page</span>
+                <span className="sr-only">Ke halaman berikutnya</span>
                 <IconChevronRight className="size-4" />
               </Button>
               <Button
@@ -898,7 +900,7 @@ export function ProductTable({
                 onClick={() => table.setPageIndex(table.getPageCount() - 1)}
                 disabled={!table.getCanNextPage()}
               >
-                <span className="sr-only">Go to last page</span>
+                <span className="sr-only">Ke halaman terakhir</span>
                 <IconChevronsRight className="size-4" />
               </Button>
             </div>
