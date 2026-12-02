@@ -19,58 +19,26 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatIDR, getPresetImageForCategory } from "../data/productData";
+import {
+  stripSvgRectBackground,
+  type ProductDetailAddon,
+  type ProductDetailData,
+  type ProductDetailVariant,
+} from "../hooks/useProductDetail";
 
-export interface ProductDetailAddon {
-  id: string;
-  name: string;
-  price: string | number;
-  isActive?: boolean;
-}
-
-export interface ProductDetailVariant {
-  id?: string;
-  option?: string;
-  value?: string;
-  price?: number;
-}
-
-export interface ProductDetailData {
-  id?: string;
-  name?: string;
-  seller?: string;
-  publishedDate?: string;
-  sku?: string;
-  barcode?: string;
-  price?: number | string;
-  costPrice?: number | string;
-  ordersCount?: number | string;
-  availableStock?: number | string;
-  warehouseStock?: number | string;
-  displayStock?: number | string;
-  totalRevenue?: number | string;
-  category?: string;
-  categoryId?: string;
-  subCategory?: string;
-  subCategoryId?: string;
-  isActive?: boolean;
-  isAvailable?: boolean;
-  description?: string;
-  image?: string;
-  variants?: ProductDetailVariant[];
-  addons?: ProductDetailAddon[];
-}
+export type { ProductDetailAddon, ProductDetailVariant, ProductDetailData };
 
 export interface ProductDetailProps {
   product?: ProductDetailData;
   className?: string;
 }
 
+/** Pure presentational detail view for a single product. */
 export function ProductDetail({ product, className }: ProductDetailProps) {
   const name = product?.name ?? "Produk";
   const category = product?.category ?? "General";
   const subCategory = product?.subCategory ?? "";
 
-  // Pricing & Metrics
   const rawPrice =
     typeof product?.price === "number"
       ? formatIDR(product.price)
@@ -106,23 +74,53 @@ export function ProductDetail({ product, className }: ProductDetailProps) {
   const addons = product?.addons ?? [];
   const variants = product?.variants ?? [];
 
-  // Single Image with fallback to category preset
   const imageSrc = React.useMemo(() => {
-    if (product?.image) return product.image;
-    return getPresetImageForCategory(category);
+    const raw = product?.image || getPresetImageForCategory(category);
+    return stripSvgRectBackground(raw);
   }, [product?.image, category]);
 
   const [imgError, setImgError] = React.useState(false);
 
+  const statCards = [
+    {
+      label: "Harga Jual",
+      value: rawPrice,
+      icon: IconCurrencyDollar,
+      footer: "Katalog aktif",
+    },
+    {
+      label: "Total Terjual",
+      value: `${ordersCount} pcs`,
+      icon: IconTruck,
+      footer: "Transaksi selesai",
+    },
+    {
+      label: "Stok Total",
+      value: `${availableStock} pcs`,
+      icon: IconStack2,
+      footer: (
+        <span className="flex items-center gap-3">
+          <span>Gudang {warehouseStock}</span>
+          <span>Display {displayStock}</span>
+        </span>
+      ),
+    },
+    {
+      label: "Total Omzet",
+      value: totalRevenue,
+      icon: IconReceiptTax,
+      footer: "Gross product sales",
+    },
+  ];
+
   return (
     <div className={cn("w-full space-y-6 text-foreground", className)}>
-      {/* 2-Column Main Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Sticky Product Image (5 cols) - Just the Image */}
+        {/* Left Column: Sticky Product Image */}
         <div className="lg:col-span-5 lg:sticky lg:top-6 self-start">
-          <div className="w-full aspect-square rounded-2xl bg-card border border-border overflow-hidden flex items-center justify-center p-6 sm:p-8 shadow-xs">
+          <div className="w-full aspect-square rounded-2xl bg-card border border-border overflow-hidden flex items-center justify-center shadow-xs">
             {imgError ? (
-              <div className="flex flex-col items-center justify-center text-muted-foreground gap-2">
+              <div className="flex flex-col items-center justify-center text-muted-foreground gap-2 p-6">
                 <IconStack2 className="size-16 stroke-1 text-muted-foreground/60" />
                 <span className="text-xs">Foto Produk</span>
               </div>
@@ -131,112 +129,57 @@ export function ProductDetail({ product, className }: ProductDetailProps) {
                 src={imageSrc}
                 alt={name}
                 onError={() => setImgError(true)}
-                className="w-full h-full object-contain filter drop-shadow-xl"
+                className="w-full h-full object-cover"
               />
             )}
           </div>
         </div>
 
-        {/* Right Column: ProductStats and DetailProduct Cards (7 cols) */}
+        {/* Right Column: Stats & Detail Cards */}
         <div className="lg:col-span-7 space-y-6">
-          {/* ProductStats Grid (no big container around it) */}
+          {/* 4 KPI Stat Cards */}
           <div className="grid grid-cols-2 gap-3.5">
-            {/* Stat 1: Price */}
-            <Card className="bg-card border-border shadow-xs">
-              <CardHeader className="pb-1.5">
-                <div className="flex items-center justify-between">
-                  <CardDescription className="text-xs font-medium text-muted-foreground">
-                    Harga Jual
-                  </CardDescription>
-                  <div className="size-6 rounded-md bg-muted flex items-center justify-center text-foreground">
-                    <IconCurrencyDollar className="size-3.5" />
-                  </div>
-                </div>
-                <CardTitle className="text-lg sm:text-xl font-bold tracking-tight pt-0.5 text-foreground">
-                  {rawPrice}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0 text-[11px] text-muted-foreground">
-                Katalog aktif
-              </CardContent>
-            </Card>
-
-            {/* Stat 2: Orders Count */}
-            <Card className="bg-card border-border shadow-xs">
-              <CardHeader className="pb-1.5">
-                <div className="flex items-center justify-between">
-                  <CardDescription className="text-xs font-medium text-muted-foreground">
-                    Total Terjual
-                  </CardDescription>
-                  <div className="size-6 rounded-md bg-muted flex items-center justify-center text-foreground">
-                    <IconTruck className="size-3.5" />
-                  </div>
-                </div>
-                <CardTitle className="text-lg sm:text-xl font-bold tracking-tight pt-0.5 text-foreground">
-                  {ordersCount} pcs
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0 text-[11px] text-muted-foreground">
-                Transaksi selesai
-              </CardContent>
-            </Card>
-
-            {/* Stat 3: Available Stock */}
-            <Card className="bg-card border-border shadow-xs">
-              <CardHeader className="pb-1.5">
-                <div className="flex items-center justify-between">
-                  <CardDescription className="text-xs font-medium text-muted-foreground">
-                    Stok Total
-                  </CardDescription>
-                  <div className="size-6 rounded-md bg-muted flex items-center justify-center text-foreground">
-                    <IconStack2 className="size-3.5" />
-                  </div>
-                </div>
-                <CardTitle className="text-lg sm:text-xl font-bold tracking-tight pt-0.5 text-foreground">
-                  {availableStock} pcs
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0 text-[11px] text-muted-foreground flex items-center gap-3">
-                <span>Gudang {warehouseStock}</span>
-                <span>Display {displayStock}</span>
-              </CardContent>
-            </Card>
-
-            {/* Stat 4: Total Revenue */}
-            <Card className="bg-card border-border shadow-xs">
-              <CardHeader className="pb-1.5">
-                <div className="flex items-center justify-between">
-                  <CardDescription className="text-xs font-medium text-muted-foreground">
-                    Total Omzet
-                  </CardDescription>
-                  <div className="size-6 rounded-md bg-muted flex items-center justify-center text-foreground">
-                    <IconReceiptTax className="size-3.5" />
-                  </div>
-                </div>
-                <CardTitle className="text-lg sm:text-xl font-bold tracking-tight pt-0.5 text-foreground">
-                  {totalRevenue}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0 text-[11px] text-muted-foreground">
-                Gross product sales
-              </CardContent>
-            </Card>
+            {statCards.map((stat) => {
+              const IconComp = stat.icon;
+              return (
+                <Card
+                  key={stat.label}
+                  className="bg-card border-border shadow-xs"
+                >
+                  <CardHeader className="pb-1.5">
+                    <div className="flex items-center justify-between">
+                      <CardDescription className="text-sm font-medium text-muted-foreground">
+                        {stat.label}
+                      </CardDescription>
+                      <div className="size-6 rounded-md bg-muted flex items-center justify-center text-foreground">
+                        <IconComp className="size-3.5" />
+                      </div>
+                    </div>
+                    <CardTitle className="text-lg font-bold tracking-tight pt-0.5 text-foreground">
+                      {stat.value}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="pt-0 text-xs text-muted-foreground">
+                    {stat.footer}
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
 
-          {/* DetailProduct Card: Description, Pricing Breakdown, Variants */}
+          {/* Detail Produk Card */}
           <Card className="bg-card border-border shadow-xs">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold text-foreground">
+              <CardTitle className="text-lg font-semibold text-foreground">
                 Detail Produk
               </CardTitle>
-              <CardDescription className="text-xs text-muted-foreground">
+              <CardDescription className="text-sm text-muted-foreground">
                 Spesifikasi dan informasi umum produk
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
-              {/* Description */}
-              <div className="space-y-2">
-                <span className="text-xs md:text-sm font-medium text-foreground">
+              <div className="space-y-2.5">
+                <span className="block text-sm font-medium text-foreground">
                   Deskripsi Produk
                 </span>
                 <p className="text-sm text-muted-foreground leading-relaxed bg-muted/40 p-3.5 rounded-xl border border-border">
@@ -244,10 +187,9 @@ export function ProductDetail({ product, className }: ProductDetailProps) {
                 </p>
               </div>
 
-              {/* Pricing breakdown */}
               {costPrice && (
                 <div className="space-y-2">
-                  <span className="text-xs md:text-sm font-medium text-foreground flex items-center gap-1.5">
+                  <span className="text-sm font-medium text-foreground flex items-center gap-1.5">
                     <IconCash className="size-4 text-emerald-500" />
                     <span>Struktur Finansial</span>
                   </span>
@@ -272,11 +214,11 @@ export function ProductDetail({ product, className }: ProductDetailProps) {
             </CardContent>
           </Card>
 
-          {/* Pilihan Varian Card (Standalone) */}
+          {/* Pilihan Varian Card */}
           <Card className="bg-card border-border shadow-xs">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+                <CardTitle className="text-lg font-semibold text-foreground flex items-center gap-2">
                   <IconAdjustmentsHorizontal className="size-4 text-sky-500" />
                   <span>Pilihan Varian</span>
                 </CardTitle>
@@ -287,13 +229,13 @@ export function ProductDetail({ product, className }: ProductDetailProps) {
                   {variants.length} Varian
                 </Badge>
               </div>
-              <CardDescription className="text-xs text-muted-foreground">
+              <CardDescription className="text-sm text-muted-foreground">
                 Pilihan opsi, ukuran, atau penyajian produk
               </CardDescription>
             </CardHeader>
             <CardContent>
               {variants.length === 0 ? (
-                <div className="text-xs text-muted-foreground py-3 text-center border border-dashed border-border rounded-xl">
+                <div className="text-sm text-muted-foreground py-3 text-center border border-dashed border-border rounded-xl">
                   Tidak ada varian untuk produk ini.
                 </div>
               ) : (
@@ -301,10 +243,10 @@ export function ProductDetail({ product, className }: ProductDetailProps) {
                   {variants.map((v, idx) => (
                     <div
                       key={v.id || idx}
-                      className="flex items-center justify-between p-2.5 rounded-xl bg-muted/40 border border-border text-xs"
+                      className="flex items-center justify-between p-2.5 rounded-xl bg-muted/40 border border-border text-sm"
                     >
                       <div className="flex flex-col gap-0.5">
-                        <span className="text-[11px] text-muted-foreground font-normal">
+                        <span className="text-xs text-muted-foreground font-normal">
                           {v.option}
                         </span>
                         <span className="text-foreground font-medium">
@@ -326,16 +268,16 @@ export function ProductDetail({ product, className }: ProductDetailProps) {
           {/* Rincian Stok & Lokasi Card */}
           <Card className="bg-card border-border shadow-xs">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+              <CardTitle className="text-lg font-semibold text-foreground flex items-center gap-2">
                 <IconBuildingWarehouse className="size-4 text-muted-foreground" />
                 <span>Rincian Stok & Lokasi</span>
               </CardTitle>
-              <CardDescription className="text-xs text-muted-foreground">
+              <CardDescription className="text-sm text-muted-foreground">
                 Pencatatan inventaris multi-lokasi
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-muted/40 border border-border text-xs">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-muted/40 border border-border text-sm">
                 <span className="text-muted-foreground">
                   Stok Etalase / Kasir
                 </span>
@@ -343,13 +285,13 @@ export function ProductDetail({ product, className }: ProductDetailProps) {
                   {displayStock} pcs
                 </span>
               </div>
-              <div className="flex items-center justify-between p-3 rounded-xl bg-muted/40 border border-border text-xs">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-muted/40 border border-border text-sm">
                 <span className="text-muted-foreground">Stok Gudang</span>
                 <span className="font-semibold text-foreground font-mono text-sm">
                   {warehouseStock} pcs
                 </span>
               </div>
-              <div className="flex items-center justify-between p-3 rounded-xl bg-muted/70 border border-border text-xs">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-muted/70 border border-border text-sm">
                 <span className="font-medium text-foreground">
                   Total Stok Keseluruhan
                 </span>
@@ -364,7 +306,7 @@ export function ProductDetail({ product, className }: ProductDetailProps) {
           <Card className="bg-card border-border shadow-xs">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-base font-semibold text-foreground flex items-center gap-2">
+                <CardTitle className="text-lg font-semibold text-foreground flex items-center gap-2">
                   <IconSparkles className="size-4 text-amber-500" />
                   <span>Add-ons Terkait</span>
                 </CardTitle>
@@ -375,13 +317,13 @@ export function ProductDetail({ product, className }: ProductDetailProps) {
                   {addons.length} Terhubung
                 </Badge>
               </div>
-              <CardDescription className="text-xs text-muted-foreground">
+              <CardDescription className="text-sm text-muted-foreground">
                 Pilihan ekstra dan modifikasi dari database
               </CardDescription>
             </CardHeader>
             <CardContent>
               {addons.length === 0 ? (
-                <div className="text-xs text-muted-foreground py-3 text-center border border-dashed border-border rounded-xl">
+                <div className="text-sm text-muted-foreground py-3 text-center border border-dashed border-border rounded-xl">
                   Tidak ada add-on yang dihubungkan ke produk ini.
                 </div>
               ) : (
@@ -389,17 +331,20 @@ export function ProductDetail({ product, className }: ProductDetailProps) {
                   {addons.map((addon) => (
                     <div
                       key={addon.id}
-                      className="flex items-center justify-between p-2.5 rounded-xl bg-muted/40 border border-border text-xs"
+                      className="flex items-center justify-between p-2.5 rounded-xl bg-muted/40 border border-border text-sm"
                     >
                       <div className="flex items-center gap-2">
                         <span className="font-medium text-foreground">
                           {addon.name}
                         </span>
-                        {addon.isActive !== false ? (
-                          <span className="size-1.5 rounded-full bg-emerald-500" />
-                        ) : (
-                          <span className="size-1.5 rounded-full bg-muted-foreground" />
-                        )}
+                        <span
+                          className={cn(
+                            "size-1.5 rounded-full",
+                            addon.isActive !== false
+                              ? "bg-emerald-500"
+                              : "bg-muted-foreground"
+                          )}
+                        />
                       </div>
                       <span className="font-mono text-muted-foreground">
                         +
