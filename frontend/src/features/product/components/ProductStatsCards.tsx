@@ -1,4 +1,3 @@
-import * as React from "react";
 import {
   IconCoin,
   IconInfoCircle,
@@ -6,6 +5,7 @@ import {
   IconFlame,
   IconChartPie,
 } from "@tabler/icons-react";
+
 import {
   Card,
   CardDescription,
@@ -13,12 +13,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+
+import * as React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatProductPrice, type ProductItem } from "../data/productData";
 

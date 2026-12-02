@@ -1,10 +1,10 @@
-import type { Control, FieldErrors } from "react-hook-form";
 import { Controller } from "react-hook-form";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { AddProductFormData } from "../../schemas/productFormSchema";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import type { Control, FieldErrors } from "react-hook-form";
+import type { AddProductFormData } from "../../schemas/productFormSchema";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface DetailProductProps {
   control: Control<AddProductFormData>;
@@ -29,8 +29,14 @@ export function DetailProduct({ control, errors }: DetailProductProps) {
             control={control}
             render={({ field }) => (
               <Input
+                type="text"
+                autoComplete="off"
                 placeholder="Contoh: Kopi Susu Racik, Indomie Goreng + Telur, dll."
-                {...field}
+                className="h-8 text-xs"
+                value={field.value ?? ""}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                ref={field.ref}
               />
             )}
           />
@@ -49,7 +55,13 @@ export function DetailProduct({ control, errors }: DetailProductProps) {
               name="sku"
               control={control}
               render={({ field }) => (
-                <Input placeholder="Contoh: KOP-1001" {...field} />
+                <Input
+                  type="text"
+                  autoComplete="off"
+                  placeholder="Contoh: KOP-1001"
+                  className="h-8 text-xs"
+                  {...field}
+                />
               )}
             />
           </div>
@@ -62,7 +74,13 @@ export function DetailProduct({ control, errors }: DetailProductProps) {
               name="barcode"
               control={control}
               render={({ field }) => (
-                <Input placeholder="Contoh: 899123456789" {...field} />
+                <Input
+                  type="text"
+                  autoComplete="off"
+                  placeholder="Contoh: 899123456789"
+                  className="h-8 text-xs"
+                  {...field}
+                />
               )}
             />
           </div>
@@ -71,7 +89,7 @@ export function DetailProduct({ control, errors }: DetailProductProps) {
         {/* Description */}
         <div className="space-y-2">
           <Label className="text-xs md:text-sm font-medium text-zinc-300">
-            Deskripsi (Opsional)
+            Deskripsi
           </Label>
           <Controller
             name="description"

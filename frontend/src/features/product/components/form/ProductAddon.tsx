@@ -1,12 +1,12 @@
 import * as React from "react";
-import { IconPlus } from "@tabler/icons-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
+import { IconPlus } from "@tabler/icons-react";
+import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export interface BackendAddon {
   id: string;
@@ -127,7 +127,7 @@ export function ProductAddon({
                 value={newAddonName}
                 onChange={(e) => setNewAddonName(e.target.value)}
                 autoFocus
-                className="text-xs md:text-sm"
+                className="h-8 text-xs"
               />
             </div>
 
@@ -149,7 +149,7 @@ export function ProductAddon({
                   const raw = e.target.value.replace(/\D/g, "");
                   setNewAddonPrice(raw);
                 }}
-                className="text-xs md:text-sm"
+                className="h-8 text-xs"
               />
             </div>
 

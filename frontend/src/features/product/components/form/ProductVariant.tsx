@@ -1,17 +1,10 @@
-import * as React from "react";
-import type { Control } from "react-hook-form";
-import { Controller, useFieldArray } from "react-hook-form";
 import {
   IconPlus,
   IconMinus,
   IconTrash,
   IconSettings,
 } from "@tabler/icons-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,6 +15,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+
 import {
   Select,
   SelectContent,
@@ -30,7 +24,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
+import * as React from "react";
+import { Input } from "@/components/ui/input";
+import type { Control } from "react-hook-form";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Controller, useFieldArray } from "react-hook-form";
 import type { AddProductFormData } from "../../schemas/productFormSchema";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const DEFAULT_VARIANT_OPTIONS = [
   "Suhu / Penyajian",
@@ -43,8 +46,6 @@ export const DEFAULT_VARIANT_OPTIONS = [
 ];
 
 export const VARIANT_OPTIONS = DEFAULT_VARIANT_OPTIONS;
-
-const STORAGE_KEY = "district13_variant_options";
 
 function formatRupiah(value?: number): string {
   if (value === undefined || value === null || value === 0) return "";
@@ -66,16 +67,9 @@ export function ProductVariant({ control }: ProductVariantProps) {
     name: "variants",
   });
 
-  const [optionsList, setOptionsList] = React.useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch {}
-    return DEFAULT_VARIANT_OPTIONS;
-  });
+  const [optionsList, setOptionsList] = React.useState<string[]>(
+    DEFAULT_VARIANT_OPTIONS
+  );
 
   const [isManageOptionsOpen, setIsManageOptionsOpen] = React.useState(false);
   const [newOptionInput, setNewOptionInput] = React.useState("");
@@ -86,20 +80,12 @@ export function ProductVariant({ control }: ProductVariantProps) {
   const handleAddOption = (name: string) => {
     const trimmed = name.trim();
     if (!trimmed || optionsList.includes(trimmed)) return;
-    const next = [...optionsList, trimmed];
-    setOptionsList(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {}
+    setOptionsList([...optionsList, trimmed]);
     setNewOptionInput("");
   };
 
   const handleDeleteOption = (target: string) => {
-    const next = optionsList.filter((o) => o !== target);
-    setOptionsList(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {}
+    setOptionsList(optionsList.filter((o) => o !== target));
     setOptionToDelete(null);
   };
 
@@ -132,10 +118,10 @@ export function ProductVariant({ control }: ProductVariantProps) {
           <div className="space-y-3">
             {/* Headers */}
             <div className="flex items-center gap-2 text-xs font-medium text-zinc-300 px-1">
-              <div className="flex-[4] min-w-0">Opsi</div>
-              <div className="flex-[4] min-w-0">Nilai</div>
-              <div className="flex-[3] min-w-0">Harga Tambahan</div>
-              <div className="w-[72px] shrink-0"></div>
+              <div className="flex-4 min-w-0">Opsi</div>
+              <div className="flex-4 min-w-0">Nilai</div>
+              <div className="flex-3 min-w-0">Harga Tambahan</div>
+              <div className="w-18 shrink-0"></div>
             </div>
 
             {/* Rows */}
@@ -163,7 +149,7 @@ export function ProductVariant({ control }: ProductVariantProps) {
               fields.map((fieldItem, index) => (
                 <div key={fieldItem.id} className="flex items-center gap-2">
                   {/* Option Select */}
-                  <div className="flex-[4] min-w-0">
+                  <div className="flex-4 min-w-0">
                     <Controller
                       name={`variants.${index}.option`}
                       control={control}
@@ -197,14 +183,16 @@ export function ProductVariant({ control }: ProductVariantProps) {
                   </div>
 
                   {/* Value Input */}
-                  <div className="flex-[4] min-w-0">
+                  <div className="flex-4 min-w-0">
                     <Controller
                       name={`variants.${index}.value`}
                       control={control}
                       render={({ field }) => (
                         <Input
+                          type="text"
+                          autoComplete="off"
                           placeholder="Contoh: Panas, Dingin / Es, + Telur, dll."
-                          className="text-xs"
+                          className="h-8 text-xs"
                           {...field}
                         />
                       )}
@@ -212,7 +200,7 @@ export function ProductVariant({ control }: ProductVariantProps) {
                   </div>
 
                   {/* Price Input */}
-                  <div className="flex-[3] min-w-0">
+                  <div className="flex-3 min-w-0">
                     <Controller
                       name={`variants.${index}.price`}
                       control={control}
@@ -225,7 +213,7 @@ export function ProductVariant({ control }: ProductVariantProps) {
                           onChange={(e) =>
                             field.onChange(parseRupiah(e.target.value))
                           }
-                          className="text-xs"
+                          className="h-8 text-xs"
                         />
                       )}
                     />
@@ -236,6 +224,7 @@ export function ProductVariant({ control }: ProductVariantProps) {
                     type="button"
                     variant="outline"
                     size="icon"
+                    className="shrink-0"
                     onClick={() =>
                       append({
                         id: `var-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
@@ -253,7 +242,7 @@ export function ProductVariant({ control }: ProductVariantProps) {
                     variant="outline"
                     size="icon"
                     onClick={() => remove(index)}
-                    className="hover:text-red-400"
+                    className="shrink-0 hover:text-red-400"
                     title="Hapus varian"
                   >
                     <IconMinus className="size-4" />
@@ -285,7 +274,7 @@ export function ProductVariant({ control }: ProductVariantProps) {
               value={newOptionInput}
               onChange={(e) => setNewOptionInput(e.target.value)}
               autoFocus
-              className="flex-1"
+              className="h-8 flex-1 text-xs"
             />
             <Button
               type="submit"

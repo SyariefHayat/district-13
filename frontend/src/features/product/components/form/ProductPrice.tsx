@@ -1,10 +1,10 @@
-import type { Control, FieldErrors } from "react-hook-form";
 import { Controller } from "react-hook-form";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import type { Control, FieldErrors } from "react-hook-form";
 import type { AddProductFormData } from "../../schemas/productFormSchema";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface ProductPriceProps {
   control: Control<AddProductFormData>;
@@ -79,6 +79,7 @@ export function ProductPrice({
                 disabled={disabled}
                 value={formatRupiah(field.value)}
                 onChange={(e) => field.onChange(parseRupiah(e.target.value))}
+                className="h-8 text-xs"
               />
             )}
           />
@@ -109,6 +110,7 @@ export function ProductPrice({
                   const clean = e.target.value.replace(/\D/g, "");
                   field.onChange(clean ? parseInt(clean, 10) : undefined);
                 }}
+                className="h-8 text-xs"
               />
             )}
           />
@@ -162,7 +164,7 @@ export function ProductPrice({
           />
 
           {chargeTax && price > 0 && (
-            <div className="rounded-lg border border-zinc-800 bg-[#161619] p-3 text-xs text-zinc-300 space-y-1.5 ml-6">
+            <div className="rounded-lg border border-zinc-800 bg-[#161619] p-3 text-xs text-zinc-300 space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-zinc-400">Harga Jual Pokok:</span>
                 <span>Rp {price.toLocaleString("id-ID")}</span>

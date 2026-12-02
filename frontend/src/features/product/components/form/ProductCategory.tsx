@@ -1,12 +1,3 @@
-import * as React from "react";
-import type { Control } from "react-hook-form";
-import { Controller } from "react-hook-form";
-import { IconPlus, IconTrash } from "@tabler/icons-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,6 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+
 import {
   Select,
   SelectContent,
@@ -25,7 +17,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
+import * as React from "react";
+import { Controller } from "react-hook-form";
+import { Input } from "@/components/ui/input";
+import type { Control } from "react-hook-form";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { IconPlus, IconTrash } from "@tabler/icons-react";
 import type { AddProductFormData } from "../../schemas/productFormSchema";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export interface SubCategoryItem {
   id: string;
@@ -294,7 +296,7 @@ export function ProductCategory({
               value={newCatName}
               onChange={(e) => setNewCatName(e.target.value)}
               autoFocus
-              className="flex-1"
+              className="h-8 flex-1 text-xs"
             />
             <Button
               type="submit"
@@ -325,7 +327,7 @@ export function ProductCategory({
               value={newSubName}
               onChange={(e) => setNewSubName(e.target.value)}
               autoFocus
-              className="flex-1"
+              className="h-8 flex-1 text-xs"
             />
             <Button
               type="submit"

@@ -63,23 +63,30 @@ export const generalItemSvg =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%2327272a'/%3E%3Cpath d='M20 10 9 16l11 6 11-6-11-6zm-11 9 11 6 11-6v3l-11 6-11-6v-3z' fill='%2338bdf8'/%3E%3C/svg%3E";
 
 export const getPresetImageForCategory = (category: string): string => {
-  switch (category) {
-    case "Kopi":
-    case "Coffee":
-    case "Minuman Sachet":
-    case "Non-Coffee":
-    case "Minuman Dingin & Kaleng":
-      return coffeeSvg;
-    case "Makanan":
-    case "Main Course":
-    case "Gorengan & Snack":
-    case "Snacks":
-      return mealSvg;
-    case "Pastry & Bakery":
-      return pastrySvg;
-    default:
-      return generalItemSvg;
+  const normalized = category.trim().toLowerCase();
+  if (
+    normalized.includes("kopi") ||
+    normalized.includes("coffee") ||
+    normalized.includes("minuman")
+  ) {
+    return coffeeSvg;
   }
+  if (
+    normalized.includes("pastry") ||
+    normalized.includes("bakery") ||
+    normalized.includes("roti")
+  ) {
+    return pastrySvg;
+  }
+  if (
+    normalized.includes("makanan") ||
+    normalized.includes("main course") ||
+    normalized.includes("gorengan") ||
+    normalized.includes("snack")
+  ) {
+    return mealSvg;
+  }
+  return generalItemSvg;
 };
 
 export const generateSkuForCategory = (category: string): string => {

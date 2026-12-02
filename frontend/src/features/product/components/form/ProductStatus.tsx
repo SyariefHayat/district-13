@@ -1,6 +1,3 @@
-import type { Control } from "react-hook-form";
-import { Controller } from "react-hook-form";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -9,7 +6,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
+import { Controller } from "react-hook-form";
+import type { Control } from "react-hook-form";
 import type { AddProductFormData } from "../../schemas/productFormSchema";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface ProductStatusProps {
   control: Control<AddProductFormData>;

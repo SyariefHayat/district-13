@@ -1,9 +1,9 @@
 import { useNavigate } from "react-router";
 import { toast } from "@/components/ui/toast";
+import { useProductData } from "../hooks/useProductData";
+import { ProductTable } from "../components/ProductTable";
 import { ProductHeader } from "../components/ProductHeader";
 import { ProductStatsCards } from "../components/ProductStatsCards";
-import { ProductTable } from "../components/ProductTable";
-import { useProductData } from "../hooks/useProductData";
 
 export default function ProductPage() {
   const navigate = useNavigate();
@@ -39,6 +39,7 @@ export default function ProductPage() {
       <ProductHeader onExport={handleExport} />
 
       <ProductStatsCards products={products} isLoading={isLoading} />
+
       <ProductTable
         products={products}
         categories={categories}

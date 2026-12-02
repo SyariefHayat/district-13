@@ -1,4 +1,3 @@
-import * as React from "react";
 import {
   IconArrowsSort,
   IconChevronLeft,
@@ -11,6 +10,7 @@ import {
   IconPackage,
   IconTrash,
 } from "@tabler/icons-react";
+
 import {
   columnFilteringFeature,
   columnVisibilityFeature,
@@ -29,9 +29,6 @@ import {
   type SortingState,
 } from "@tanstack/react-table";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -40,7 +37,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Label } from "@/components/ui/label";
+
 import {
   Select,
   SelectContent,
@@ -48,6 +45,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
 import {
   Table,
   TableBody,
@@ -56,10 +54,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Skeleton } from "@/components/ui/skeleton";
+
+import * as React from "react";
+import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
-import { Spinner } from "@/components/ui/spinner";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
+import { Spinner } from "@/components/ui/spinner";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatProductPrice, type ProductItem } from "../data/productData";
 import { ProductFilterBar, type FilterItem } from "./ProductFilterBar";
 

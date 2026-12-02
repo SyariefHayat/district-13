@@ -1,4 +1,3 @@
-import * as React from "react";
 import {
   IconUpload,
   IconPhoto,
@@ -13,8 +12,10 @@ import {
   IconCookie,
   IconBread,
 } from "@tabler/icons-react";
-import { Button } from "@/components/ui/button";
+
+import * as React from "react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const PRESET_PRODUCT_ICONS = [
@@ -121,7 +122,7 @@ export function ProductImage({ images, onChange }: ProductImageProps) {
           variant="ghost"
           size="xs"
           onClick={() => setShowUrlModal(!showUrlModal)}
-          className="text-xs text-zinc-400 hover:text-white"
+          className="text-xs text-muted-foreground hover:text-foreground"
         >
           Tambah media dari URL
         </Button>
@@ -130,13 +131,13 @@ export function ProductImage({ images, onChange }: ProductImageProps) {
       <CardContent className="space-y-4">
         {/* URL input modal/toggle */}
         {showUrlModal && (
-          <div className="flex items-center gap-2 p-3 bg-zinc-900/80 border border-zinc-800 rounded-lg">
-            <IconLink className="size-4 text-zinc-400 shrink-0" />
+          <div className="flex items-center gap-2 p-3 bg-background border border-border rounded-lg">
+            <IconLink className="size-4 text-muted-foreground shrink-0" />
             <Input
               placeholder="https://contoh.com/gambar.png"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
-              className="h-8 bg-zinc-950 border-zinc-800 text-xs text-zinc-200"
+              className="h-8 text-xs"
             />
             <Button type="button" size="sm" onClick={handleAddUrlImage}>
               Tambah
@@ -147,7 +148,7 @@ export function ProductImage({ images, onChange }: ProductImageProps) {
         {/* Upload Dropzone (Bigger & More Spacious) */}
         <div
           onClick={() => fileInputRef.current?.click()}
-          className="border border-dashed border-zinc-800/90 rounded-xl bg-[#0d0d0f] p-10 md:p-14 min-h-50 flex flex-col items-center justify-center gap-3 text-center cursor-pointer hover:border-zinc-700 transition-colors"
+          className="border border-dashed border-border rounded-xl bg-background/60 p-10 md:p-14 min-h-50 flex flex-col items-center justify-center gap-3 text-center cursor-pointer hover:border-foreground/30 transition-colors"
         >
           <input
             type="file"
@@ -158,15 +159,17 @@ export function ProductImage({ images, onChange }: ProductImageProps) {
             className="hidden"
           />
 
-          <div className="size-14 rounded-xl bg-[#1c1c20] flex items-center justify-center text-zinc-400 shadow-inner">
+          <div className="size-14 rounded-xl bg-accent flex items-center justify-center text-muted-foreground shadow-inner">
             <IconPhoto className="size-7" />
           </div>
 
           <div className="space-y-1">
-            <p className="text-base font-medium text-zinc-200">
+            <p className="text-base font-medium text-foreground">
               Tarik & lepas gambar di sini
             </p>
-            <p className="text-xs text-zinc-500">PNG atau JPG (maks. 5MB)</p>
+            <p className="text-xs text-muted-foreground">
+              PNG atau JPG (maks. 5MB)
+            </p>
           </div>
 
           <Button
@@ -187,7 +190,7 @@ export function ProductImage({ images, onChange }: ProductImageProps) {
         {/* Preset Icon Selection (Pure icons without text descriptions) */}
         {images.length === 0 && (
           <div className="space-y-2 pt-1">
-            <div className="text-xs text-zinc-400 font-medium">
+            <div className="text-xs text-muted-foreground font-medium">
               Atau gunakan ikon cepat:
             </div>
 
@@ -200,7 +203,7 @@ export function ProductImage({ images, onChange }: ProductImageProps) {
                     type="button"
                     onClick={() => onChange([preset.svg])}
                     title={preset.name}
-                    className="size-10 sm:size-11 rounded-lg border border-zinc-800 bg-[#0d0d0f] hover:border-zinc-600 hover:bg-zinc-800/70 transition-all flex items-center justify-center cursor-pointer group"
+                    className="size-10 sm:size-11 rounded-lg border border-border bg-background hover:border-foreground/30 hover:bg-accent transition-all flex items-center justify-center cursor-pointer group"
                   >
                     <IconComp
                       className={`size-5 ${preset.color} group-hover:scale-110 transition-transform`}
@@ -216,7 +219,7 @@ export function ProductImage({ images, onChange }: ProductImageProps) {
         {images.length > 0 && (
           <div className="space-y-2 pt-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-zinc-400">
+              <span className="text-xs text-muted-foreground">
                 Foto / Ikon Terpilih:
               </span>
               <Button
@@ -224,7 +227,7 @@ export function ProductImage({ images, onChange }: ProductImageProps) {
                 variant="ghost"
                 size="xs"
                 onClick={() => onChange([])}
-                className="text-xs text-zinc-500 hover:text-red-400 h-6 px-1.5"
+                className="text-xs text-muted-foreground hover:text-destructive h-6 px-1.5"
               >
                 Ganti gambar
               </Button>
@@ -233,7 +236,7 @@ export function ProductImage({ images, onChange }: ProductImageProps) {
               {images.map((img, idx) => (
                 <div
                   key={idx}
-                  className="group relative size-24 md:size-28 rounded-xl border border-zinc-800 bg-zinc-900 overflow-hidden flex items-center justify-center shadow-md"
+                  className="group relative size-24 md:size-28 rounded-xl border border-border bg-background overflow-hidden flex items-center justify-center shadow-md"
                 >
                   <img
                     src={img}

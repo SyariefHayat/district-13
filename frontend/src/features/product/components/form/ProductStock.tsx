@@ -1,9 +1,9 @@
-import type { Control, FieldErrors } from "react-hook-form";
 import { Controller } from "react-hook-form";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import type { Control, FieldErrors } from "react-hook-form";
 import type { AddProductFormData } from "../../schemas/productFormSchema";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface ProductStockProps {
   control: Control<AddProductFormData>;
@@ -52,6 +52,7 @@ export function ProductStock({
                 placeholder="0"
                 value={formatStock(field.value)}
                 onChange={(e) => field.onChange(parseStock(e.target.value))}
+                className="h-8 text-xs"
               />
             )}
           />
@@ -80,6 +81,7 @@ export function ProductStock({
                 placeholder="0"
                 value={formatStock(field.value)}
                 onChange={(e) => field.onChange(parseStock(e.target.value))}
+                className="h-8 text-xs"
               />
             )}
           />

@@ -1,29 +1,21 @@
-import * as React from "react";
-import { useNavigate, useSearchParams } from "react-router";
-import type { FieldErrors } from "react-hook-form";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { IconChevronLeft, IconChevronDown } from "@tabler/icons-react";
-
-import { toast } from "@/components/ui/toast";
-import { Spinner } from "@/components/ui/spinner";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useAuth } from "@/context/auth-context";
+
 import {
   getPresetImageForCategory,
   generateSkuForCategory,
   type ProductItem,
 } from "../data/productData";
-import type { BackendCategory } from "../hooks/useProductData";
+
 import {
   addProductSchema,
   type AddProductFormData,
 } from "../schemas/productFormSchema";
+
 import {
   DetailProduct,
   ProductImage,
@@ -35,7 +27,18 @@ import {
   ProductAddon,
   type BackendAddon,
 } from "../components/form";
+
+import * as React from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/auth-context";
+import { Spinner } from "@/components/ui/spinner";
+import type { FieldErrors } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useNavigate, useSearchParams } from "react-router";
+import type { BackendCategory } from "../hooks/useProductData";
+import { IconChevronLeft, IconChevronDown } from "@tabler/icons-react";
 
 export interface BackendSubcategory {
   id: string;
@@ -570,7 +573,7 @@ export default function AddProductPage({
       }
 
       setSavingStatus(targetStatus);
-      try {
+      const saveProductPromise = (async () => {
         const catName = selectedCategoryName;
         const primaryImage =
           data.images && data.images.length > 0
@@ -648,7 +651,10 @@ export default function AddProductPage({
           chargeTax: data.chargeTax ?? false,
           inStock: data.inStock ?? true,
           status: targetStatus,
-          images: data.images ?? [],
+          images:
+            data.images && data.images.length > 0
+              ? data.images
+              : [primaryImage],
           variants: validVariants,
         };
         if (validSubCategoryId) {
@@ -778,14 +784,31 @@ export default function AddProductPage({
         if (onProductCreated) {
           onProductCreated(createdItem);
         }
+      })();
 
-        toast.add({
-          title:
-            targetStatus === "published"
-              ? "Produk Berhasil Diterbitkan"
-              : "Draf Berhasil Disimpan",
-          description: `"${data.name.trim()}" telah tersimpan ke database.`,
-          type: "success",
+      try {
+        await toast.promise(saveProductPromise, {
+          loading: {
+            title:
+              targetStatus === "published"
+                ? "Menerbitkan Produk..."
+                : "Menyimpan Draf...",
+            description: `Sedang menyimpan "${data.name.trim()}" ke database.`,
+          },
+          success: {
+            title:
+              targetStatus === "published"
+                ? "Produk Berhasil Diterbitkan"
+                : "Draf Berhasil Disimpan",
+            description: `"${data.name.trim()}" telah tersimpan ke database.`,
+          },
+          error: (err) => ({
+            title: "Gagal Menyimpan Produk",
+            description:
+              err instanceof Error
+                ? err.message
+                : "Terjadi kesalahan sistem saat menyimpan ke database.",
+          }),
         });
 
         if (keepOnPage) {
@@ -824,15 +847,8 @@ export default function AddProductPage({
         } else {
           navigate("/dashboard/products");
         }
-      } catch (err) {
-        toast.add({
-          title: "Gagal Menyimpan Produk",
-          description:
-            err instanceof Error
-              ? err.message
-              : "Terjadi kesalahan sistem saat menyimpan ke database.",
-          type: "error",
-        });
+      } catch {
+        // Error toast is handled by toast.promise
       } finally {
         setSavingStatus(null);
       }
@@ -853,7 +869,7 @@ export default function AddProductPage({
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 p-4 md:p-8 flex justify-center">
+    <div className="flex justify-center p-4 md:p-6 text-foreground">
       <div className="w-full max-w-310 space-y-6">
         {/* Top Header Bar */}
         <div className="flex items-center justify-between pb-2">
@@ -869,7 +885,7 @@ export default function AddProductPage({
               <IconChevronLeft className="size-4" />
             </Button>
             <div>
-              <h1 className="text-xl md:text-2xl font-bold tracking-tight text-white">
+              <h1 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">
                 Tambah Produk
               </h1>
             </div>
@@ -928,13 +944,10 @@ export default function AddProductPage({
                     </Button>
                   }
                 />
-                <DropdownMenuContent
-                  align="end"
-                  className="bg-[#18181b] border-zinc-800 text-zinc-200 min-w-[140px]"
-                >
+                <DropdownMenuContent align="end" className="min-w-35">
                   <DropdownMenuItem
                     onClick={() => submitWithStatus("published", true)}
-                    className="cursor-pointer gap-2 py-2 text-xs md:text-sm hover:bg-zinc-800"
+                    className="cursor-pointer gap-2 py-2 text-xs md:text-sm"
                   >
                     <span>Simpan & lanjut</span>
                   </DropdownMenuItem>
