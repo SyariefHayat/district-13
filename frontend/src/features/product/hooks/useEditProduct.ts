@@ -3,45 +3,19 @@ import { useNavigate, useParams, useSearchParams } from "react-router";
 import type { FieldErrors } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  IconChevronLeft,
-  IconChevronDown,
-  IconCheck,
-} from "@tabler/icons-react";
-
 import { toast } from "@/components/ui/toast";
-import { Spinner } from "@/components/ui/spinner";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/context/auth-context";
 import {
   getPresetImageForCategory,
   generateSkuForCategory,
   type ProductItem,
 } from "../data/productData";
-import type { BackendCategory } from "../hooks/useProductData";
+import type { BackendCategory } from "./useProductData";
 import {
   addProductSchema,
   type AddProductFormData,
 } from "../schemas/productFormSchema";
-import {
-  DetailProduct,
-  ProductImage,
-  ProductVariant,
-  ProductPrice,
-  ProductStock,
-  ProductStatus,
-  ProductCategory,
-  ProductAddon,
-  type BackendAddon,
-} from "../components/form";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import type { BackendAddon } from "../components/form";
 
 export interface BackendSubcategory {
   id: string;
@@ -50,178 +24,14 @@ export interface BackendSubcategory {
   isActive: boolean;
 }
 
-function EditPageSkeleton() {
-  return (
-    <div className="w-full max-w-310 space-y-6">
-      {/* Top Header Bar Skeleton */}
-      <div className="flex items-center justify-between pb-2">
-        <div className="flex items-center gap-3">
-          <Skeleton className="size-9 rounded-lg" />
-          <div className="space-y-1.5">
-            <Skeleton className="h-6 w-36 md:w-48 rounded-md" />
-            <Skeleton className="h-3.5 w-56 md:w-72 rounded-md" />
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-9 w-18 rounded-lg" />
-          <Skeleton className="h-9 w-28 rounded-lg" />
-          <Skeleton className="h-9 w-36 rounded-lg" />
-        </div>
-      </div>
-
-      {/* 2-Column Layout Skeleton */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN: Details, Images, Variants, Addons (8 cols) */}
-        <div className="lg:col-span-8 space-y-6">
-          {/* Detail Product Card Skeleton */}
-          <Card className="border-border shadow-xs">
-            <CardHeader className="pb-3 space-y-2">
-              <Skeleton className="h-5 w-32 rounded-md" />
-            </CardHeader>
-            <CardContent className="space-y-5">
-              {/* Name */}
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-24 rounded" />
-                <Skeleton className="h-10 w-full rounded-lg" />
-              </div>
-              {/* SKU & Barcode */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Skeleton className="h-4 w-16 rounded" />
-                  <Skeleton className="h-10 w-full rounded-lg" />
-                </div>
-                <div className="space-y-2">
-                  <Skeleton className="h-4 w-16 rounded" />
-                  <Skeleton className="h-10 w-full rounded-lg" />
-                </div>
-              </div>
-              {/* Description */}
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-32 rounded" />
-                <Skeleton className="h-24 w-full rounded-lg" />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Product Image Card Skeleton */}
-          <Card className="border-border shadow-xs">
-            <CardHeader className="pb-3 space-y-2">
-              <Skeleton className="h-5 w-40 rounded-md" />
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
-                {[1, 2, 3, 4, 5, 6].map((i) => (
-                  <Skeleton key={i} className="aspect-square rounded-xl" />
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Product Variant Card Skeleton */}
-          <Card className="border-border shadow-xs">
-            <CardHeader className="flex flex-row items-center justify-between pb-3">
-              <Skeleton className="h-5 w-32 rounded-md" />
-              <Skeleton className="h-8 w-24 rounded-lg" />
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex items-center gap-2">
-                <Skeleton className="h-10 flex-[4] rounded-lg" />
-                <Skeleton className="h-10 flex-[4] rounded-lg" />
-                <Skeleton className="h-10 flex-[3] rounded-lg" />
-                <Skeleton className="h-10 w-[72px] rounded-lg" />
-              </div>
-              <div className="flex items-center gap-2">
-                <Skeleton className="h-10 flex-[4] rounded-lg" />
-                <Skeleton className="h-10 flex-[4] rounded-lg" />
-                <Skeleton className="h-10 flex-[3] rounded-lg" />
-                <Skeleton className="h-10 w-[72px] rounded-lg" />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Product Addon Card Skeleton */}
-          <Card className="border-border shadow-xs">
-            <CardHeader className="flex flex-row items-center justify-between pb-3">
-              <Skeleton className="h-5 w-36 rounded-md" />
-              <Skeleton className="h-8 w-28 rounded-lg" />
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {[1, 2, 3, 4].map((i) => (
-                  <Skeleton key={i} className="h-12 w-full rounded-xl" />
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* RIGHT COLUMN: Price, Stock, Status, Category (4 cols) */}
-        <div className="lg:col-span-4 space-y-6">
-          {/* Price Card Skeleton */}
-          <Card className="border-border shadow-xs">
-            <CardHeader className="pb-3 space-y-2">
-              <Skeleton className="h-5 w-24 rounded-md" />
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-20 rounded" />
-                <Skeleton className="h-10 w-full rounded-lg" />
-              </div>
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-24 rounded" />
-                <Skeleton className="h-10 w-full rounded-lg" />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Stock Card Skeleton */}
-          <Card className="border-border shadow-xs">
-            <CardHeader className="pb-3 space-y-2">
-              <Skeleton className="h-5 w-28 rounded-md" />
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-24 rounded" />
-                <Skeleton className="h-10 w-full rounded-lg" />
-              </div>
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-24 rounded" />
-                <Skeleton className="h-10 w-full rounded-lg" />
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Status Card Skeleton */}
-          <Card className="border-border shadow-xs">
-            <CardHeader className="pb-3 space-y-2">
-              <Skeleton className="h-5 w-28 rounded-md" />
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Skeleton className="h-10 w-full rounded-lg" />
-            </CardContent>
-          </Card>
-
-          {/* Category Card Skeleton */}
-          <Card className="border-border shadow-xs">
-            <CardHeader className="pb-3 space-y-2">
-              <Skeleton className="h-5 w-36 rounded-md" />
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-20 rounded" />
-                <Skeleton className="h-10 w-full rounded-lg" />
-              </div>
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-24 rounded" />
-                <Skeleton className="h-10 w-full rounded-lg" />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </div>
-  );
+export interface UseEditProductOptions {
+  initialValues?: Partial<AddProductFormData>;
+  productId?: string;
+  onProductUpdated?: (product: ProductItem) => void;
 }
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const EMPTY_FORM_VALUES: AddProductFormData = {
   name: "",
@@ -242,17 +52,12 @@ const EMPTY_FORM_VALUES: AddProductFormData = {
   addonIds: [],
 };
 
-export interface EditPageProps {
-  initialValues?: Partial<AddProductFormData>;
-  productId?: string;
-  onProductUpdated?: (product: ProductItem) => void;
-}
-
-export default function EditPage({
+/** Application logic hook for EditProductPage: product/category/addon loading, form state, and PATCH submission. */
+export function useEditProduct({
   initialValues,
   productId: propProductId,
   onProductUpdated,
-}: EditPageProps) {
+}: UseEditProductOptions) {
   const navigate = useNavigate();
   const params = useParams<{ id?: string }>();
   const [searchParams] = useSearchParams();
@@ -287,12 +92,14 @@ export default function EditPage({
   const [isDeletingCategory, setIsDeletingCategory] = React.useState(false);
   const [isLoadingProduct, setIsLoadingProduct] = React.useState(true);
 
-  const categoriesList = React.useMemo(() => {
-    return backendCategories.map((c) => ({
-      id: c.id,
-      name: c.name,
-    }));
-  }, [backendCategories]);
+  const categoriesList = React.useMemo(
+    () =>
+      backendCategories.map((c) => ({
+        id: c.id,
+        name: c.name,
+      })),
+    [backendCategories]
+  );
 
   const form = useForm<AddProductFormData>({
     resolver: zodResolver(addProductSchema),
@@ -440,7 +247,6 @@ export default function EditPage({
         if (res.ok) {
           const product = await res.json();
 
-          // Fetch real inventory counts from /inventory/dashboard
           let whStock = 0;
           let dpStock = 0;
           try {
@@ -475,7 +281,6 @@ export default function EditPage({
               ? product.addons.map((a: { id: string }) => a.id)
               : [];
 
-            // Compute SKU, Barcode, and Description consistently with product catalog
             const derivedSku =
               product.sku ||
               `${(categoryName || "PRD").slice(0, 3).toUpperCase()}-${(resolvedProductId || "").replace(/-/g, "").slice(0, 4).toUpperCase()}`;
@@ -544,9 +349,7 @@ export default function EditPage({
         return;
       }
 
-      const uuidRegex =
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-      const targetCatId = uuidRegex.test(currentCategory)
+      const targetCatId = UUID_REGEX.test(currentCategory)
         ? currentCategory
         : backendCategories.find(
             (c) => c.name.toLowerCase() === currentCategory.toLowerCase()
@@ -658,9 +461,7 @@ export default function EditPage({
       return false;
     }
 
-    const uuidRegex =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-    let targetCatId = uuidRegex.test(currentCategory)
+    const targetCatId = UUID_REGEX.test(currentCategory)
       ? currentCategory
       : backendCategories.find(
           (c) => c.name.toLowerCase() === currentCategory.toLowerCase()
@@ -908,16 +709,13 @@ export default function EditPage({
             : getPresetImageForCategory(catName);
 
         const sellingPrice = data.price;
-        const uuidRegex =
-          /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-        // Resolve category id
         let targetCategoryId = selectedCategory?.id;
-        if (!targetCategoryId || !uuidRegex.test(targetCategoryId)) {
+        if (!targetCategoryId || !UUID_REGEX.test(targetCategoryId)) {
           const matchedFromBackend = backendCategories.find(
             (c) =>
               c.name.toLowerCase() === catName.toLowerCase() &&
-              uuidRegex.test(c.id)
+              UUID_REGEX.test(c.id)
           );
           if (matchedFromBackend) {
             targetCategoryId = matchedFromBackend.id;
@@ -927,17 +725,16 @@ export default function EditPage({
         }
 
         let validSubCategoryId: string | undefined = undefined;
-        if (data.subCategory && uuidRegex.test(data.subCategory)) {
+        if (data.subCategory && UUID_REGEX.test(data.subCategory)) {
           validSubCategoryId = data.subCategory;
         }
 
         const isRealBackendProduct =
           resolvedProductId &&
           resolvedProductId !== "demo" &&
-          uuidRegex.test(resolvedProductId);
+          UUID_REGEX.test(resolvedProductId);
 
         if (isRealBackendProduct) {
-          // 1. Update product on backend via PATCH /products/:id
           const validVariants = (data.variants || [])
             .filter((v) => v.option.trim() && v.value.trim())
             .map((v) => ({
@@ -972,7 +769,7 @@ export default function EditPage({
             updatePayload.costPrice = null;
           }
 
-          if (targetCategoryId && uuidRegex.test(targetCategoryId)) {
+          if (targetCategoryId && UUID_REGEX.test(targetCategoryId)) {
             updatePayload.categoryId = targetCategoryId;
           }
           if (validSubCategoryId) {
@@ -1001,7 +798,6 @@ export default function EditPage({
             throw new Error(errMsg);
           }
 
-          // 2. Update Addons via PUT /products/:id/addons
           const selectedAddons = data.addonIds || [];
           try {
             await authorizedFetch(`/products/${resolvedProductId}/addons`, {
@@ -1072,173 +868,40 @@ export default function EditPage({
     void handleSubmit(onValid, onInvalid)();
   };
 
-  return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100 p-4 md:p-8 flex justify-center">
-      {isLoadingProduct ? (
-        <EditPageSkeleton />
-      ) : (
-        <div className="w-full max-w-310 space-y-6">
-          {/* Top Header Bar */}
-          <div className="flex items-center justify-between pb-2">
-            {/* Back button + Title */}
-            <div className="flex items-center gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                onClick={() => navigate("/dashboard/products")}
-                title="Kembali ke daftar produk"
-              >
-                <IconChevronLeft className="size-4" />
-              </Button>
-              <div>
-                <h1 className="text-xl md:text-2xl font-bold tracking-tight text-white">
-                  Edit Produk
-                </h1>
-                <p className="text-xs text-zinc-400 mt-0.5">
-                  Perbarui rincian, harga, stok, dan kategori produk
-                </p>
-              </div>
-            </div>
-
-            {/* Action Buttons: Batal, Simpan Draf, Simpan Perubahan */}
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={isSubmitting || isSaving}
-                onClick={() => navigate("/dashboard/products")}
-              >
-                Batal
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={isSubmitting || isSaving}
-                onClick={() => submitWithStatus("draft")}
-                className="gap-2"
-              >
-                {savingStatus === "draft" && <Spinner className="size-4" />}
-                <span>
-                  {savingStatus === "draft"
-                    ? "Menyimpan Draf..."
-                    : "Simpan Draf"}
-                </span>
-              </Button>
-              {/* Split Button: Simpan Perubahan | ▾ */}
-              <div className="flex items-center -space-x-px">
-                <Button
-                  type="button"
-                  variant="default"
-                  disabled={isSubmitting || isSaving}
-                  onClick={() => submitWithStatus("published", false)}
-                  className="rounded-r-none gap-2 pr-3"
-                >
-                  {savingStatus === "published" ? (
-                    <Spinner className="size-4" />
-                  ) : (
-                    <IconCheck className="size-4" />
-                  )}
-                  <span>
-                    {savingStatus === "published"
-                      ? "Menyimpan..."
-                      : "Simpan Perubahan"}
-                  </span>
-                </Button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    render={
-                      <Button
-                        type="button"
-                        variant="default"
-                        size="icon"
-                        disabled={isSubmitting || isSaving}
-                        className="rounded-l-none px-2"
-                        title="Opsi simpan lainnya"
-                      >
-                        <IconChevronDown className="size-4" />
-                      </Button>
-                    }
-                  />
-                  <DropdownMenuContent
-                    align="end"
-                    className="bg-[#18181b] border-zinc-800 text-zinc-200 min-w-[170px]"
-                  >
-                    <DropdownMenuItem
-                      onClick={() => submitWithStatus("published", true)}
-                      className="cursor-pointer gap-2 py-2 text-xs md:text-sm hover:bg-zinc-800"
-                    >
-                      <span>Simpan & tetap di halaman</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </div>
-          </div>
-
-          {/* 2-Column Layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* LEFT COLUMN: Details, Images, Variants, Addons (8 cols) */}
-            <div className="lg:col-span-8 space-y-6">
-              <DetailProduct control={control} errors={errors} />
-
-              <ProductImage
-                images={currentImages}
-                onChange={(imgs) =>
-                  setValue("images", imgs, { shouldValidate: true })
-                }
-              />
-
-              <ProductVariant control={control} />
-
-              <ProductAddon
-                addons={addons}
-                selectedAddonIds={currentAddonIds}
-                isLoading={isLoadingAddons}
-                onToggleAddon={handleToggleAddon}
-                onAddNewAddon={handleAddNewAddon}
-              />
-            </div>
-
-            {/* RIGHT COLUMN: Pricing, Stock, Status, Categories (4 cols) */}
-            <div className="lg:col-span-4 space-y-6">
-              <ProductPrice
-                control={control}
-                errors={errors}
-                price={currentPrice}
-                costPrice={currentCostPrice}
-                chargeTax={currentChargeTax}
-                disabled={user?.role !== "OWNER"}
-              />
-
-              <ProductStock
-                control={control}
-                errors={errors}
-                warehouseStock={currentWarehouseStock}
-                displayStock={currentDisplayStock}
-              />
-
-              <ProductStatus control={control} currentStatus={currentStatus} />
-
-              <ProductCategory
-                control={control}
-                categoriesList={categoriesList}
-                subCategories={subCategories}
-                currentCategory={currentCategory}
-                currentSubCategory={currentSubCategory}
-                isDeletingCategory={isDeletingCategory}
-                isDeletingSubCategory={isDeletingSubCategory}
-                isLoadingSubCategories={isLoadingSubCategories}
-                onCategoryChange={handleCategoryChange}
-                onAddCategory={handleAddCategory}
-                onDeleteCategory={handleDeleteCategory}
-                onAddSubCategory={handleAddSubCategory}
-                onDeleteSubCategory={handleDeleteSubCategory}
-              />
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
+  return {
+    user,
+    control,
+    errors,
+    setValue,
+    isSubmitting,
+    isLoadingProduct,
+    isSaving,
+    savingStatus,
+    categoriesList,
+    subCategories,
+    isLoadingSubCategories,
+    isDeletingCategory,
+    isDeletingSubCategory,
+    addons,
+    isLoadingAddons,
+    currentCategory,
+    currentSubCategory,
+    currentImages,
+    currentStatus,
+    currentPrice,
+    currentCostPrice,
+    currentChargeTax,
+    currentWarehouseStock,
+    currentDisplayStock,
+    currentAddonIds,
+    handleBack: () => navigate("/dashboard/products"),
+    handleCategoryChange,
+    handleAddCategory,
+    handleAddSubCategory,
+    handleDeleteCategory,
+    handleDeleteSubCategory,
+    handleToggleAddon,
+    handleAddNewAddon,
+    submitWithStatus,
+  };
 }

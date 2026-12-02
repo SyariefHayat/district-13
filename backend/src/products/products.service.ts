@@ -19,10 +19,14 @@ import {
   addons,
   brands,
   categories,
+  dailyProductSummary,
   inventories,
   inventoryMovements,
   productAddons,
   products,
+  saleItems,
+  stock,
+  stockMovements,
   subcategories,
   transactionItems,
   transactions,
@@ -799,13 +803,29 @@ export class ProductsService {
         .for('update');
       if (!product) throw new NotFoundException('Product not found');
 
-      // Check if product has historical sales transactions
+      // Check if product has historical sales transactions or summaries
       const [txItem] = await tx
         .select({ count: count() })
         .from(transactionItems)
         .where(eq(transactionItems.productId, id));
 
-      if (txItem && Number(txItem.count) > 0) {
+      let hasSalesHistory = Boolean(txItem && Number(txItem.count) > 0);
+      if (!hasSalesHistory) {
+        const [saleItem] = await tx
+          .select({ count: count() })
+          .from(saleItems)
+          .where(eq(saleItems.productId, id));
+        hasSalesHistory = Boolean(saleItem && Number(saleItem.count) > 0);
+      }
+      if (!hasSalesHistory) {
+        const [summaryItem] = await tx
+          .select({ count: count() })
+          .from(dailyProductSummary)
+          .where(eq(dailyProductSummary.productId, id));
+        hasSalesHistory = Boolean(summaryItem && Number(summaryItem.count) > 0);
+      }
+
+      if (hasSalesHistory) {
         // Archive product to preserve accounting integrity
         const [archived] = await tx
           .update(products)
@@ -833,6 +853,8 @@ export class ProductsService {
         .delete(inventoryMovements)
         .where(eq(inventoryMovements.productId, id));
       await tx.delete(inventories).where(eq(inventories.productId, id));
+      await tx.delete(stockMovements).where(eq(stockMovements.productId, id));
+      await tx.delete(stock).where(eq(stock.productId, id));
       const [deleted] = await tx
         .delete(products)
         .where(eq(products.id, id))

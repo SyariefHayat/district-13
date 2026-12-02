@@ -1,4 +1,6 @@
 export { DetailProduct } from "./DetailProduct";
+export { EditProductHeader } from "../edit/EditProductHeader";
+export { EditProductSkeleton } from "../edit/EditProductSkeleton";
 export { ProductImage } from "./ProductImage";
 export { ProductVariant, VARIANT_OPTIONS } from "./ProductVariant";
 export { ProductPrice } from "./ProductPrice";

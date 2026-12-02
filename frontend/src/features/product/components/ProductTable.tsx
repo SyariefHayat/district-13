@@ -56,6 +56,17 @@ import {
 } from "@/components/ui/table";
 
 import * as React from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
@@ -202,6 +213,11 @@ export function ProductTable({
     pageSize: 10,
   });
   const [isDeletingSelected, setIsDeletingSelected] = React.useState(false);
+  const [isBulkDeleteOpen, setIsBulkDeleteOpen] = React.useState(false);
+  const [productToDelete, setProductToDelete] = React.useState<{
+    id: string;
+    name: string;
+  } | null>(null);
   const [deletingProductIds, setDeletingProductIds] = React.useState<
     Set<string>
   >(() => new Set());
@@ -211,10 +227,25 @@ export function ProductTable({
       if (deletingProductIds.has(productId)) return;
       setDeletingProductIds((prev) => new Set(prev).add(productId));
       try {
-        await onDeleteProduct?.(productId);
-        toast.add({
-          title: `Produk "${productName}" dihapus`,
+        await toast.promise(Promise.resolve(onDeleteProduct?.(productId)), {
+          loading: {
+            title: `Menghapus "${productName}"...`,
+            description: "Sedang menghapus produk dari database.",
+          },
+          success: {
+            title: `Produk "${productName}" dihapus`,
+            description: "Produk telah dihapus dari database.",
+          },
+          error: (err) => ({
+            title: "Gagal menghapus produk",
+            description:
+              err instanceof Error
+                ? err.message
+                : "Terjadi kesalahan saat menghapus produk.",
+          }),
         });
+      } catch {
+        // Error toast handled by toast.promise
       } finally {
         setDeletingProductIds((prev) => {
           const next = new Set(prev);
@@ -502,10 +533,10 @@ export function ProductTable({
                     disabled={isDeletingThisRow}
                     onClick={() => {
                       if (isDeletingThisRow) return;
-                      void handleDeleteSingleProduct(
-                        row.original.id,
-                        row.original.name
-                      );
+                      setProductToDelete({
+                        id: row.original.id,
+                        name: row.original.name,
+                      });
                     }}
                   >
                     {isDeletingThisRow ? (
@@ -574,17 +605,37 @@ export function ProductTable({
     const ids = selectedRows.map((r) => r.original.id);
     if (ids.length === 0) return;
 
+    setIsBulkDeleteOpen(false);
     setIsDeletingSelected(true);
+    const deletePromise: Promise<void> = onDeleteMultiple
+      ? Promise.resolve(onDeleteMultiple(ids))
+      : onDeleteProduct
+        ? Promise.all(ids.map((id) => onDeleteProduct(id))).then(
+            () => undefined
+          )
+        : Promise.resolve();
+
     try {
-      if (onDeleteMultiple) {
-        await onDeleteMultiple(ids);
-      } else if (onDeleteProduct) {
-        await Promise.all(ids.map((id) => onDeleteProduct(id)));
-      }
-      table.resetRowSelection();
-      toast.add({
-        title: `${ids.length} produk berhasil dihapus`,
+      await toast.promise(deletePromise, {
+        loading: {
+          title: `Menghapus ${ids.length} produk...`,
+          description: "Sedang menghapus produk terpilih dari database.",
+        },
+        success: {
+          title: `${ids.length} produk berhasil dihapus`,
+          description: "Produk terpilih telah dihapus dari database.",
+        },
+        error: (err) => ({
+          title: "Gagal menghapus produk",
+          description:
+            err instanceof Error
+              ? err.message
+              : "Terjadi kesalahan saat menghapus produk.",
+        }),
       });
+      table.resetRowSelection();
+    } catch {
+      // Error toast handled by toast.promise
     } finally {
       setIsDeletingSelected(false);
     }
@@ -628,20 +679,51 @@ export function ProductTable({
                 <IconDownload className="size-4" />
                 <span>Ekspor</span>
               </Button>
-              <Button
-                variant="destructive"
-                size="sm"
-                className="gap-1.5 bg-red-500/15 text-red-600 hover:bg-red-500/25 border border-red-500/30 shadow-none dark:bg-red-500/20 dark:text-red-400"
-                onClick={handleDeleteSelected}
-                disabled={isDeletingSelected}
+              <AlertDialog
+                open={isBulkDeleteOpen}
+                onOpenChange={setIsBulkDeleteOpen}
               >
-                {isDeletingSelected ? (
-                  <Spinner className="size-4" />
-                ) : (
-                  <IconTrash className="size-4" />
-                )}
-                <span>{isDeletingSelected ? "Menghapus..." : "Hapus"}</span>
-              </Button>
+                <AlertDialogTrigger
+                  render={
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      className="gap-1.5 bg-red-500/15 text-red-600 hover:bg-red-500/25 border border-red-500/30 shadow-none dark:bg-red-500/20 dark:text-red-400"
+                      disabled={isDeletingSelected}
+                    >
+                      {isDeletingSelected ? (
+                        <Spinner className="size-4" />
+                      ) : (
+                        <IconTrash className="size-4" />
+                      )}
+                      <span>
+                        {isDeletingSelected ? "Menghapus..." : "Hapus"}
+                      </span>
+                    </Button>
+                  }
+                />
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      Hapus {selectedCount} Produk?
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Tindakan ini tidak dapat dibatalkan. {selectedCount}{" "}
+                      produk yang dipilih akan dihapus secara permanen dari
+                      database.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Batal</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={() => void handleDeleteSelected()}
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    >
+                      Ya, Hapus
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           ) : (
             <ProductFilterBar
@@ -911,6 +993,41 @@ export function ProductTable({
           </div>
         </div>
       </div>
+
+      <AlertDialog
+        open={!!productToDelete}
+        onOpenChange={(open) => {
+          if (!open) setProductToDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus Produk?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Apakah Anda yakin ingin menghapus produk &ldquo;
+              {productToDelete?.name}&rdquo;? Tindakan ini tidak dapat
+              dibatalkan dan akan menghapus produk secara permanen dari
+              database.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (!productToDelete) return;
+                void handleDeleteSingleProduct(
+                  productToDelete.id,
+                  productToDelete.name
+                );
+                setProductToDelete(null);
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Ya, Hapus
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

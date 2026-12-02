@@ -236,13 +236,14 @@ export function ProductImage({ images, onChange }: ProductImageProps) {
               {images.map((img, idx) => (
                 <div
                   key={idx}
-                  className="group relative size-24 md:size-28 rounded-xl border border-border bg-background overflow-hidden flex items-center justify-center shadow-md"
+                  className="group relative size-24 md:size-28 rounded-xl border border-border overflow-hidden flex items-center justify-center shadow-md"
                 >
                   <img
                     src={img}
                     alt="Pratinjau foto produk"
                     className="size-full object-cover"
                   />
+
                   <Button
                     type="button"
                     variant="destructive"

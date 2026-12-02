@@ -223,16 +223,14 @@ describe('ProductsService', () => {
       mockDb.db.update = vi.fn().mockReturnValueOnce({
         set: vi.fn().mockReturnValueOnce({
           where: vi.fn().mockReturnValueOnce({
-            returning: vi
-              .fn()
-              .mockResolvedValueOnce([
-                {
-                  id: 'prod-sold',
-                  isActive: false,
-                  isAvailable: false,
-                  status: 'archived',
-                },
-              ]),
+            returning: vi.fn().mockResolvedValueOnce([
+              {
+                id: 'prod-sold',
+                isActive: false,
+                isAvailable: false,
+                status: 'archived',
+              },
+            ]),
           }),
         }),
       });
@@ -245,6 +243,46 @@ describe('ProductsService', () => {
           entityId: 'prod-sold',
         }),
       );
+    });
+
+    it('should cascade delete stock and inventory records when product has no sales history', async () => {
+      mockDb.db.select = vi
+        .fn()
+        .mockReturnValueOnce({
+          from: vi.fn().mockReturnValueOnce({
+            where: vi.fn().mockReturnValueOnce({
+              for: vi
+                .fn()
+                .mockResolvedValueOnce([
+                  { id: 'prod-unsold', name: 'Es Teh', isActive: true },
+                ]),
+            }),
+          }),
+        })
+        .mockReturnValueOnce({
+          from: vi.fn().mockReturnValueOnce({
+            where: vi.fn().mockResolvedValueOnce([{ count: 0 }]),
+          }),
+        })
+        .mockReturnValueOnce({
+          from: vi.fn().mockReturnValueOnce({
+            where: vi.fn().mockResolvedValueOnce([{ count: 0 }]),
+          }),
+        })
+        .mockReturnValueOnce({
+          from: vi.fn().mockReturnValueOnce({
+            where: vi.fn().mockResolvedValueOnce([{ count: 0 }]),
+          }),
+        });
+
+      const deleteWhere = vi.fn().mockReturnValue({
+        returning: vi.fn().mockResolvedValueOnce([{ id: 'prod-unsold' }]),
+      });
+      mockDb.db.delete = vi.fn().mockReturnValue({ where: deleteWhere });
+
+      const result = await service.remove('prod-unsold', ownerUser);
+      expect(result).toEqual({ id: 'prod-unsold' });
+      expect(mockDb.db.delete).toHaveBeenCalledTimes(6);
     });
   });
 
@@ -266,16 +304,14 @@ describe('ProductsService', () => {
           from: vi.fn().mockResolvedValueOnce([]), // brands
         })
         .mockReturnValueOnce({
-          from: vi
-            .fn()
-            .mockResolvedValueOnce([
-              {
-                id: 'p1',
-                name: 'Existing Tea',
-                sku: 'SKU-EXIST',
-                barcode: null,
-              },
-            ]),
+          from: vi.fn().mockResolvedValueOnce([
+            {
+              id: 'p1',
+              name: 'Existing Tea',
+              sku: 'SKU-EXIST',
+              barcode: null,
+            },
+          ]),
         });
 
       mockDb.db.insert = vi.fn().mockReturnValue({

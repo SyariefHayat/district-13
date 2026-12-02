@@ -4,7 +4,7 @@ import { OverviewPage } from "./features/overview";
 import {
   ProductPage,
   AddProductPage,
-  EditPage,
+  EditProductPage,
   ProductDetailPage,
 } from "./features/product";
 import { AddonPage } from "./features/addons";
@@ -100,8 +100,8 @@ export const router = createBrowserRouter([
               { path: "users/:id/edit", Component: EditUserPage },
               { path: "products", Component: ProductPage },
               { path: "products/new", Component: AddProductPage },
-              { path: "products/edit", Component: EditPage },
-              { path: "products/:id/edit", Component: EditPage },
+              { path: "products/edit", Component: EditProductPage },
+              { path: "products/:id/edit", Component: EditProductPage },
               { path: "products/:id", Component: ProductDetailPage },
               { path: "addons", Component: AddonPage },
               { path: "discounts", Component: DiscountPage },

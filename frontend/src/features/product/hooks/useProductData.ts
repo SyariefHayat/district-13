@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/auth-context";
-import { toast } from "@/components/ui/toast";
 import {
   getPresetImageForCategory,
   type ProductItem,
@@ -278,24 +277,19 @@ export function useProductData(options?: UseProductDataOptions) {
         });
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
-          toast.add({
-            title: "Gagal menghapus produk",
-            description:
-              typeof body.message === "string"
-                ? body.message
-                : "Terjadi kesalahan pada server",
-          });
+          const msg =
+            typeof body.message === "string"
+              ? body.message
+              : typeof body?.error?.message === "string"
+                ? body.error.message
+                : "Terjadi kesalahan pada server";
           setProducts(previous);
-        } else {
-          void fetchProducts(true);
+          throw new Error(msg);
         }
+        void fetchProducts(true);
       } catch (err) {
-        toast.add({
-          title: "Gagal menghapus produk",
-          description:
-            err instanceof Error ? err.message : "Koneksi bermasalah",
-        });
         setProducts(previous);
+        throw err instanceof Error ? err : new Error("Koneksi bermasalah");
       } finally {
         deletingIdsRef.current.delete(productId);
       }
@@ -323,19 +317,13 @@ export function useProductData(options?: UseProductDataOptions) {
           )
         );
         const hasFailures = results.some((r) => !r.ok);
-        if (hasFailures) {
-          toast.add({
-            title: "Beberapa produk gagal dihapus",
-          });
-        }
         void fetchProducts(true);
+        if (hasFailures) {
+          throw new Error("Beberapa produk gagal dihapus");
+        }
       } catch (err) {
-        toast.add({
-          title: "Gagal menghapus produk",
-          description:
-            err instanceof Error ? err.message : "Koneksi bermasalah",
-        });
         setProducts(previous);
+        throw err instanceof Error ? err : new Error("Koneksi bermasalah");
       } finally {
         targetIds.forEach((id) => deletingIdsRef.current.delete(id));
       }
