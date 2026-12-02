@@ -1,9 +1,17 @@
-import { IconAlertCircle, IconRefresh } from "@tabler/icons-react";
+import {
+  ProductDetailAddon,
+  ProductDetailHeader,
+  ProductDetailImage,
+  ProductDetailInfo,
+  ProductDetailSkeleton,
+  ProductDetailStats,
+  ProductDetailStock,
+  ProductDetailVariant,
+} from "../components/detail";
+
 import { Button } from "@/components/ui/button";
-import { ProductDetail } from "../components/ProductDetail";
-import { ProductDetailHeader } from "../components/detail/ProductDetailHeader";
-import { ProductDetailSkeleton } from "../components/detail/ProductDetailSkeleton";
 import { useProductDetail } from "../hooks/useProductDetail";
+import { IconAlertCircle, IconRefresh } from "@tabler/icons-react";
 
 export default function ProductDetailPage() {
   const {
@@ -63,7 +71,44 @@ export default function ProductDetailPage() {
               </div>
             )}
 
-            <ProductDetail product={detailData} />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left Column: Sticky Product Image */}
+              <div className="lg:col-span-5 lg:sticky lg:top-6 self-start">
+                <ProductDetailImage
+                  name={detailData.name ?? "Produk"}
+                  category={detailData.category ?? "General"}
+                  image={detailData.image}
+                />
+              </div>
+
+              {/* Right Column: Stats & Section Cards */}
+              <div className="lg:col-span-7 space-y-6">
+                <ProductDetailStats
+                  price={String(detailData.price ?? "Rp 0")}
+                  ordersCount={String(detailData.ordersCount ?? "0")}
+                  availableStock={String(detailData.availableStock ?? "0")}
+                  warehouseStock={String(detailData.warehouseStock ?? "0")}
+                  displayStock={String(detailData.displayStock ?? "0")}
+                  totalRevenue={String(detailData.totalRevenue ?? "Rp 0")}
+                />
+                <ProductDetailInfo
+                  description={detailData.description ?? ""}
+                  price={String(detailData.price ?? "Rp 0")}
+                  costPrice={
+                    detailData.costPrice !== undefined
+                      ? String(detailData.costPrice)
+                      : undefined
+                  }
+                />
+                <ProductDetailVariant variants={detailData.variants ?? []} />
+                <ProductDetailStock
+                  displayStock={String(detailData.displayStock ?? "0")}
+                  warehouseStock={String(detailData.warehouseStock ?? "0")}
+                  availableStock={String(detailData.availableStock ?? "0")}
+                />
+                <ProductDetailAddon addons={detailData.addons ?? []} />
+              </div>
+            </div>
           </>
         )}
       </div>
