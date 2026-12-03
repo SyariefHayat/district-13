@@ -1,13 +1,14 @@
 import { Button } from "@/components/ui/button";
-import { IconAdjustments, IconDownload, IconPlus } from "@tabler/icons-react";
+import { IconDownload, IconPlus, IconRefresh } from "@tabler/icons-react";
 
 interface WarehouseHeaderProps {
   title?: string;
   description?: string;
   isOwner?: boolean;
   onRestock?: () => void;
-  onAdjustStock?: () => void;
   onExport?: () => void;
+  syncError?: string | null;
+  onSync?: () => void;
 }
 
 export function WarehouseHeader({
@@ -15,8 +16,9 @@ export function WarehouseHeader({
   description = "Pantau dan kelola ketersediaan stok gudang serta etalase toko.",
   isOwner = true,
   onRestock,
-  onAdjustStock,
   onExport,
+  syncError,
+  onSync,
 }: WarehouseHeaderProps) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between px-4 md:px-6">
@@ -30,30 +32,31 @@ export function WarehouseHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {syncError && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onSync}
+            aria-label="Sinkronkan ulang data inventori"
+            title={`${syncError} Klik untuk mencoba sinkronisasi ulang.`}
+            className="text-destructive"
+          >
+            <IconRefresh className="size-4" />
+          </Button>
+        )}
         <Button
           variant="outline"
-          size="sm"
+          size="default"
           onClick={onExport}
           className="gap-1.5 shadow-xs"
         >
           <IconDownload data-icon="inline-start" className="size-4" />
           <span>Export</span>
         </Button>
-        {onAdjustStock && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onAdjustStock}
-            className="gap-1.5 shadow-xs"
-          >
-            <IconAdjustments data-icon="inline-start" className="size-4" />
-            <span>Penyesuaian Stok</span>
-          </Button>
-        )}
         {isOwner && onRestock && (
           <Button
             variant="default"
-            size="sm"
+            size="default"
             onClick={onRestock}
             className="gap-1.5 shadow-xs"
           >

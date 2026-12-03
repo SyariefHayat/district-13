@@ -15,7 +15,6 @@ import {
   WarehousePage,
   WarehouseMovementsPage,
   WarehouseRestockPage,
-  WarehouseTransferPage,
 } from "./features/warehouse";
 import { SalesPage } from "./features/sales";
 import {
@@ -113,7 +112,6 @@ export const router = createBrowserRouter([
 
               // Inventory & Stocks
               { path: "stocks", Component: WarehousePage },
-              { path: "stocks/transfer", Component: WarehouseTransferPage },
               { path: "stocks/movements", Component: WarehouseMovementsPage },
               { path: "warehouse", Component: WarehousePage },
               { path: "admin", Component: AdminDashboardPage },

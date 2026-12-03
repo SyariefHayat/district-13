@@ -115,7 +115,7 @@ function getMovementBadge(type: WarehouseMovementItem["type"]) {
           className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium px-2.5 py-0.5 rounded-full text-xs gap-1"
         >
           <IconArrowDownLeft className="size-3" />
-          <span>Stock In</span>
+          <span>Stok Masuk</span>
         </Badge>
       );
     case "TRANSFER":
@@ -135,7 +135,7 @@ function getMovementBadge(type: WarehouseMovementItem["type"]) {
           className="border-purple-500/30 bg-purple-500/10 text-purple-600 dark:text-purple-400 font-medium px-2.5 py-0.5 rounded-full text-xs gap-1"
         >
           <IconArrowUpRight className="size-3" />
-          <span>Sale</span>
+          <span>Penjualan</span>
         </Badge>
       );
     case "VOID_RETURN":
@@ -145,7 +145,17 @@ function getMovementBadge(type: WarehouseMovementItem["type"]) {
           className="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium px-2.5 py-0.5 rounded-full text-xs gap-1"
         >
           <IconRefresh className="size-3" />
-          <span>Void Return</span>
+          <span>Retur Pembatalan</span>
+        </Badge>
+      );
+    case "ADJUSTMENT":
+      return (
+        <Badge
+          variant="outline"
+          className="border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400 font-medium px-2.5 py-0.5 rounded-full text-xs gap-1"
+        >
+          <IconArrowsTransferUpDown className="size-3" />
+          <span>Penyesuaian</span>
         </Badge>
       );
     default:
@@ -159,8 +169,8 @@ function getMovementBadge(type: WarehouseMovementItem["type"]) {
 
 function formatLocationName(loc?: string | null) {
   if (!loc) return "";
-  if (loc === "WAREHOUSE") return "Warehouse";
-  if (loc === "DISPLAY") return "Display";
+  if (loc === "WAREHOUSE") return "Gudang";
+  if (loc === "DISPLAY") return "Etalase";
   return loc.charAt(0).toUpperCase() + loc.slice(1).toLowerCase();
 }
 
@@ -169,16 +179,21 @@ function getMovementRoute(item: WarehouseMovementItem) {
   const to = formatLocationName(item.toLocation);
 
   if (item.type === "STOCK_IN") {
-    return { from: "Supplier", to: to || "Warehouse" };
+    return { from: "Pemasok", to: to || "Gudang" };
   }
   if (item.type === "SALE") {
-    return { from: from || "Display", to: "Customer" };
+    return { from: from || "Etalase", to: "Pelanggan" };
   }
   if (item.type === "VOID_RETURN") {
-    return { from: "Customer", to: to || "Display" };
+    return { from: "Pelanggan", to: to || "Etalase" };
   }
   if (item.type === "TRANSFER") {
-    return { from: from || "Warehouse", to: to || "Display" };
+    return { from: from || "Gudang", to: to || "Etalase" };
+  }
+  if (item.type === "ADJUSTMENT") {
+    return item.adjustmentDelta && item.adjustmentDelta > 0
+      ? { from: "Penyesuaian", to: to || "Gudang / Etalase" }
+      : { from: from || "Gudang / Etalase", to: "Penyesuaian" };
   }
   return { from: from || "—", to: to || "—" };
 }
@@ -300,7 +315,7 @@ export function WarehouseMovementsTable({
                 onCheckedChange={(value) =>
                   table.toggleAllPageRowsSelected(!!value)
                 }
-                aria-label="Select all"
+                aria-label="Pilih semua"
               />
             </div>
           ),
@@ -309,7 +324,7 @@ export function WarehouseMovementsTable({
               <Checkbox
                 checked={row.getIsSelected()}
                 onCheckedChange={(value) => row.toggleSelected(!!value)}
-                aria-label="Select row"
+                aria-label="Pilih baris"
               />
             </div>
           ),
@@ -326,7 +341,7 @@ export function WarehouseMovementsTable({
               className="-ml-3 h-8 gap-1 font-medium hover:bg-transparent text-muted-foreground hover:text-foreground"
               onClick={() => column.toggleSorting()}
             >
-              <span>Time</span>
+              <span>Waktu</span>
               <IconArrowsSort className="size-3.5 text-muted-foreground" />
             </Button>
           ),
@@ -353,13 +368,13 @@ export function WarehouseMovementsTable({
               className="-ml-3 h-8 gap-1 font-medium hover:bg-transparent text-muted-foreground hover:text-foreground"
               onClick={() => column.toggleSorting()}
             >
-              <span>Product</span>
+              <span>Produk</span>
               <IconArrowsSort className="size-3.5 text-muted-foreground" />
             </Button>
           ),
           cell: ({ row }) => {
             const item = itemMap.get(row.original.productId);
-            const name = row.original.productName || item?.name || "Product";
+            const name = row.original.productName || item?.name || "Produk";
             const sku = item?.sku || row.original.productId.slice(0, 8);
             const image = item?.image;
 
@@ -398,7 +413,7 @@ export function WarehouseMovementsTable({
               className="-ml-3 h-8 gap-1 font-medium hover:bg-transparent text-muted-foreground hover:text-foreground"
               onClick={() => column.toggleSorting()}
             >
-              <span>Type</span>
+              <span>Jenis</span>
               <IconArrowsSort className="size-3.5 text-muted-foreground" />
             </Button>
           ),
@@ -407,7 +422,7 @@ export function WarehouseMovementsTable({
 
         columnHelper.display({
           id: "route",
-          header: "From → To",
+          header: "Dari → Ke",
           cell: ({ row }) => {
             const { from, to } = getMovementRoute(row.original);
             return (
@@ -431,14 +446,16 @@ export function WarehouseMovementsTable({
               className="-ml-3 h-8 gap-1 font-medium hover:bg-transparent text-muted-foreground hover:text-foreground"
               onClick={() => column.toggleSorting()}
             >
-              <span>Quantity</span>
+              <span>Jumlah</span>
               <IconArrowsSort className="size-3.5 text-muted-foreground" />
             </Button>
           ),
           cell: ({ row }) => {
             const isPositive =
               row.original.type === "STOCK_IN" ||
-              row.original.type === "VOID_RETURN";
+              row.original.type === "VOID_RETURN" ||
+              (row.original.type === "ADJUSTMENT" &&
+                (row.original.adjustmentDelta ?? 0) > 0);
             return (
               <span
                 className={cn(
@@ -451,7 +468,7 @@ export function WarehouseMovementsTable({
                 {isPositive
                   ? `+${row.original.quantity}`
                   : `-${row.original.quantity}`}
-                <span className="text-xs text-muted-foreground ml-1">pcs</span>
+                <span className="text-xs text-muted-foreground ml-1">unit</span>
               </span>
             );
           },
@@ -459,12 +476,12 @@ export function WarehouseMovementsTable({
 
         columnHelper.accessor("username", {
           id: "user",
-          header: "User",
+          header: "Pengguna",
           cell: ({ row }) => (
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <IconUser className="size-3.5 shrink-0 text-muted-foreground/70" />
               <span className="text-foreground font-medium">
-                {row.original.username || "System"}
+                {row.original.username || "Sistem"}
               </span>
             </div>
           ),
@@ -586,7 +603,7 @@ export function WarehouseMovementsTable({
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `mutation-history-${Date.now()}.json`;
+      a.download = `riwayat-mutasi-${Date.now()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       toast.add({
@@ -649,7 +666,7 @@ export function WarehouseMovementsTable({
                 render={
                   <Button variant="outline" size="sm" className="gap-1.5">
                     <IconLayoutColumns className="size-4" />
-                    <span>Columns</span>
+                    <span>Kolom</span>
                   </Button>
                 }
               />
@@ -663,12 +680,12 @@ export function WarehouseMovementsTable({
                   )
                   .map((column) => {
                     const columnLabels: Record<string, string> = {
-                      createdAt: "Time",
-                      product: "Product",
-                      type: "Type",
-                      route: "From → To",
-                      quantity: "Quantity",
-                      user: "User",
+                      createdAt: "Waktu",
+                      product: "Produk",
+                      type: "Jenis",
+                      route: "Dari → Ke",
+                      quantity: "Jumlah",
+                      user: "Pengguna",
                     };
                     return (
                       <DropdownMenuCheckboxItem
@@ -786,9 +803,11 @@ export function WarehouseMovementsTable({
                   >
                     <div className="flex flex-col items-center justify-center gap-1.5">
                       <IconPackage className="size-7 text-muted-foreground/50" />
-                      <p className="text-sm font-medium">No movements found</p>
+                      <p className="text-sm font-medium">
+                        Tidak ada riwayat mutasi
+                      </p>
                       <p className="text-xs text-muted-foreground">
-                        Try modifying your search or reset filters.
+                        Ubah pencarian atau atur ulang filter.
                       </p>
                     </div>
                   </TableCell>
@@ -801,8 +820,8 @@ export function WarehouseMovementsTable({
         {/* Pagination Footer */}
         <div className="flex flex-col gap-4 px-4 py-3 sm:flex-row sm:items-center sm:justify-between border-t">
           <div className="text-sm text-muted-foreground">
-            {table.getFilteredSelectedRowModel().rows.length} of{" "}
-            {table.getFilteredRowModel().rows.length} row(s) selected.
+            {table.getFilteredSelectedRowModel().rows.length} dari{" "}
+            {table.getFilteredRowModel().rows.length} baris dipilih.
           </div>
           <div className="flex items-center gap-4 sm:gap-6 justify-between sm:justify-end">
             <div className="flex items-center gap-2">
@@ -810,7 +829,7 @@ export function WarehouseMovementsTable({
                 htmlFor="rows-per-page"
                 className="text-sm font-medium whitespace-nowrap"
               >
-                Rows per page
+                Baris per halaman
               </Label>
               <Select
                 value={`${table.state.pagination.pageSize}`}
@@ -831,7 +850,7 @@ export function WarehouseMovementsTable({
               </Select>
             </div>
             <div className="flex w-fit items-center justify-center text-sm font-medium whitespace-nowrap">
-              Page {table.state.pagination.pageIndex + 1} of{" "}
+              Halaman {table.state.pagination.pageIndex + 1} dari{" "}
               {table.getPageCount() || 1}
             </div>
             <div className="flex items-center gap-1 sm:gap-2">
@@ -841,7 +860,7 @@ export function WarehouseMovementsTable({
                 onClick={() => table.setPageIndex(0)}
                 disabled={!table.getCanPreviousPage()}
               >
-                <span className="sr-only">Go to first page</span>
+                <span className="sr-only">Ke halaman pertama</span>
                 <IconChevronsLeft className="size-4" />
               </Button>
               <Button
@@ -851,7 +870,7 @@ export function WarehouseMovementsTable({
                 onClick={() => table.previousPage()}
                 disabled={!table.getCanPreviousPage()}
               >
-                <span className="sr-only">Go to previous page</span>
+                <span className="sr-only">Ke halaman sebelumnya</span>
                 <IconChevronLeft className="size-4" />
               </Button>
               <Button
@@ -861,7 +880,7 @@ export function WarehouseMovementsTable({
                 onClick={() => table.nextPage()}
                 disabled={!table.getCanNextPage()}
               >
-                <span className="sr-only">Go to next page</span>
+                <span className="sr-only">Ke halaman berikutnya</span>
                 <IconChevronRight className="size-4" />
               </Button>
               <Button
@@ -870,7 +889,7 @@ export function WarehouseMovementsTable({
                 onClick={() => table.setPageIndex(table.getPageCount() - 1)}
                 disabled={!table.getCanNextPage()}
               >
-                <span className="sr-only">Go to last page</span>
+                <span className="sr-only">Ke halaman terakhir</span>
                 <IconChevronsRight className="size-4" />
               </Button>
             </div>

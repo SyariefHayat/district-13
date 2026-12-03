@@ -43,10 +43,10 @@ interface AttributeDef {
 }
 
 const ATTRIBUTES: AttributeDef[] = [
-  { id: "search", label: "Search", icon: IconSearch },
-  { id: "type", label: "Type", icon: IconCircleDot },
-  { id: "location", label: "Location", icon: IconBuildingWarehouse },
-  { id: "user", label: "User", icon: IconUser },
+  { id: "search", label: "Pencarian", icon: IconSearch },
+  { id: "type", label: "Jenis", icon: IconCircleDot },
+  { id: "location", label: "Lokasi", icon: IconBuildingWarehouse },
+  { id: "user", label: "Pengguna", icon: IconUser },
 ];
 
 export interface WarehouseMovementsFilterBarProps {
@@ -158,7 +158,7 @@ export function WarehouseMovementsFilterBar({
                     className="flex items-center justify-center size-7 text-muted-foreground hover:text-foreground hover:bg-muted/60 rounded-r-lg transition-colors cursor-pointer"
                   >
                     <IconDotsVertical className="size-3.5" />
-                    <span className="sr-only">Options</span>
+                    <span className="sr-only">Opsi</span>
                   </button>
                 }
               />
@@ -167,14 +167,14 @@ export function WarehouseMovementsFilterBar({
                   <DropdownMenuItem
                     onClick={() => handleClearFilterValue(filter.id)}
                   >
-                    Clear condition
+                    Hapus kondisi
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem
                   variant="destructive"
                   onClick={() => handleRemoveFilter(filter.id)}
                 >
-                  Remove filter
+                  Hapus filter
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -188,14 +188,14 @@ export function WarehouseMovementsFilterBar({
           render={
             <Button variant="outline" size="sm" className="gap-2 h-8">
               <IconAdjustmentsHorizontal className="size-4" />
-              <span>Filters</span>
+              <span>Filter</span>
             </Button>
           }
         />
         <PopoverContent align="start" className="w-56 p-1">
           <div className="p-1 pb-1.5 border-b border-border/50">
             <Input
-              placeholder="Search attributes..."
+              placeholder="Cari atribut..."
               value={attributeSearch}
               onChange={(e) => setAttributeSearch(e.target.value)}
               className="h-8 text-xs bg-transparent border-none shadow-none focus-visible:ring-0 px-2"
@@ -219,7 +219,7 @@ export function WarehouseMovementsFilterBar({
             })}
             {filteredAttributes.length === 0 && (
               <div className="py-3 text-center text-xs text-muted-foreground">
-                No attributes found
+                Atribut tidak ditemukan
               </div>
             )}
           </div>
@@ -271,7 +271,7 @@ function ConditionPopover({
                   : "text-muted-foreground"
               }
             >
-              {filter.displayValue || "Select condition"}
+              {filter.displayValue || "Pilih kondisi"}
             </span>
           </button>
         }
@@ -291,11 +291,11 @@ function ConditionPopover({
             className="space-y-2"
           >
             <div className="text-xs font-semibold text-muted-foreground px-1">
-              Search condition
+              Kondisi pencarian
             </div>
             <div className="relative">
               <Input
-                placeholder="Type keywords..."
+                placeholder="Masukkan kata kunci..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 className="h-8 text-xs pr-7"
@@ -323,10 +323,10 @@ function ConditionPopover({
                 }}
                 className="h-7 text-xs px-2"
               >
-                Clear
+                Bersihkan
               </Button>
               <Button type="submit" size="sm" className="h-7 text-xs px-2.5">
-                Apply
+                Terapkan
               </Button>
             </div>
           </form>
@@ -335,11 +335,11 @@ function ConditionPopover({
         {filter.id === "type" && (
           <div className="space-y-1">
             <div className="text-xs font-semibold text-muted-foreground px-2 py-1">
-              Select type
+              Pilih jenis
             </div>
             {[
               {
-                label: "Stock In",
+                label: "Stok Masuk",
                 value: "STOCK_IN",
                 icon: IconArrowDownLeft,
               },
@@ -349,14 +349,19 @@ function ConditionPopover({
                 icon: IconArrowsTransferUpDown,
               },
               {
-                label: "Sale",
+                label: "Penjualan",
                 value: "SALE",
                 icon: IconShoppingCart,
               },
               {
-                label: "Void Return",
+                label: "Retur Pembatalan",
                 value: "VOID_RETURN",
                 icon: IconRefresh,
+              },
+              {
+                label: "Penyesuaian",
+                value: "ADJUSTMENT",
+                icon: IconArrowsTransferUpDown,
               },
             ].map((option) => {
               const Icon = option.icon;
@@ -386,16 +391,16 @@ function ConditionPopover({
         {filter.id === "location" && (
           <div className="space-y-1">
             <div className="text-xs font-semibold text-muted-foreground px-2 py-1">
-              Select location
+              Pilih lokasi
             </div>
             {[
               {
-                label: "Warehouse",
+                label: "Gudang",
                 value: "WAREHOUSE",
                 icon: IconBuildingWarehouse,
               },
               {
-                label: "Display",
+                label: "Etalase",
                 value: "DISPLAY",
                 icon: IconBuildingStore,
               },
@@ -427,11 +432,11 @@ function ConditionPopover({
         {filter.id === "user" && (
           <div className="space-y-1 max-h-56 overflow-y-auto">
             <div className="text-xs font-semibold text-muted-foreground px-2 py-1">
-              Select user
+              Pilih pengguna
             </div>
             {users.length === 0 ? (
               <div className="px-2 py-2 text-xs text-muted-foreground">
-                No users found
+                Pengguna tidak ditemukan
               </div>
             ) : (
               users.map((user) => (

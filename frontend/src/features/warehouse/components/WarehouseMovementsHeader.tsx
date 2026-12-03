@@ -1,16 +1,20 @@
 import { Button } from "@/components/ui/button";
-import { IconDownload } from "@tabler/icons-react";
+import { IconDownload, IconRefresh } from "@tabler/icons-react";
 
 interface WarehouseMovementsHeaderProps {
   title?: string;
   description?: string;
   onExport?: () => void;
+  syncError?: string | null;
+  onSync?: () => void;
 }
 
 export function WarehouseMovementsHeader({
   title = "Riwayat Mutasi & Perpindahan Stok",
   description = "Catatan log audit otomatis untuk perpindahan inventori, restock, dan penjualan kasir.",
   onExport,
+  syncError,
+  onSync,
 }: WarehouseMovementsHeaderProps) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between px-4 md:px-6">
@@ -24,6 +28,18 @@ export function WarehouseMovementsHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {syncError && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onSync}
+            aria-label="Sinkronkan ulang data inventori"
+            title={`${syncError} Klik untuk mencoba sinkronisasi ulang.`}
+            className="text-destructive"
+          >
+            <IconRefresh className="size-4" />
+          </Button>
+        )}
         <Button
           variant="outline"
           size="default"

@@ -75,8 +75,9 @@ export interface WarehouseMovementItem {
   productName: string;
   fromLocation: "WAREHOUSE" | "DISPLAY" | null;
   toLocation: "WAREHOUSE" | "DISPLAY" | null;
-  type: "STOCK_IN" | "TRANSFER" | "SALE" | "VOID_RETURN";
+  type: "STOCK_IN" | "TRANSFER" | "SALE" | "VOID_RETURN" | "ADJUSTMENT";
   quantity: number;
+  adjustmentDelta?: number;
   userId: string;
   username: string;
   transactionId?: string | null;

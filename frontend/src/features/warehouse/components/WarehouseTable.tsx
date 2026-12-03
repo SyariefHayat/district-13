@@ -1,4 +1,3 @@
-import * as React from "react";
 import {
   IconAdjustments,
   IconArrowsSort,
@@ -14,10 +13,9 @@ import {
   IconDownload,
   IconHistory,
   IconLayoutColumns,
-  IconPlus,
-  IconRotate2,
   IconX,
 } from "@tabler/icons-react";
+
 import {
   columnFilteringFeature,
   columnVisibilityFeature,
@@ -35,12 +33,7 @@ import {
   type ColumnVisibilityState,
   type SortingState,
 } from "@tanstack/react-table";
-import { cn } from "cn";
-import { useAuth } from "@/context/auth-context";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -49,6 +42,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
 import {
   Select,
   SelectContent,
@@ -56,6 +50,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
 import {
   Table,
   TableBody,
@@ -64,18 +59,27 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "@/components/ui/toast";
+
 import {
   formatIDR,
   getWarehouseStockRecommendation,
   getWarehouseStockStatus,
   type WarehouseInventoryItem,
 } from "../data/warehouseData";
+
 import {
   WarehouseFilterBar,
   type WarehouseFilterItem,
 } from "./WarehouseFilterBar";
+
+import { cn } from "cn";
+import * as React from "react";
+import { Badge } from "@/components/ui/badge";
+import { toast } from "@/components/ui/toast";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/auth-context";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const features = tableFeatures({
   columnFilteringFeature,
@@ -96,9 +100,9 @@ const columnHelper = createColumnHelper<
 interface WarehouseTableProps {
   items: WarehouseInventoryItem[];
   categories?: string[];
+  initialSearch?: string;
   isLoading?: boolean;
   isOwner?: boolean;
-  onOpenRestock?: (item: WarehouseInventoryItem) => void;
   onOpenTransfer?: (item: WarehouseInventoryItem) => void;
   onOpenAdjustment?: (item: WarehouseInventoryItem) => void;
   onViewMovements?: (item: WarehouseInventoryItem) => void;
@@ -108,9 +112,9 @@ interface WarehouseTableProps {
 export function WarehouseTable({
   items,
   categories,
+  initialSearch,
   isLoading,
   isOwner: isOwnerProp,
-  onOpenRestock,
   onOpenTransfer,
   onOpenAdjustment,
   onViewMovements,
@@ -119,7 +123,31 @@ export function WarehouseTable({
   const { user } = useAuth();
   const isOwner =
     isOwnerProp !== undefined ? isOwnerProp : user?.role === "OWNER";
-  const [filters, setFilters] = React.useState<WarehouseFilterItem[]>([]);
+  const [filters, setFilters] = React.useState<WarehouseFilterItem[]>(() =>
+    initialSearch
+      ? [
+          {
+            id: "search",
+            value: initialSearch,
+            displayValue: `"${initialSearch}"`,
+          },
+        ]
+      : []
+  );
+
+  React.useEffect(() => {
+    setFilters(
+      initialSearch
+        ? [
+            {
+              id: "search",
+              value: initialSearch,
+              displayValue: `"${initialSearch}"`,
+            },
+          ]
+        : []
+    );
+  }, [initialSearch]);
 
   const handleClearAllFilters = () => {
     setFilters([]);
@@ -464,23 +492,19 @@ export function WarehouseTable({
                   <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
                     Aksi
                   </div>
-                  <DropdownMenuItem
-                    onClick={() => onOpenTransfer?.(item)}
-                    disabled={item.warehouseStock <= 0}
-                  >
-                    <IconArrowsTransferUpDown className="size-4 mr-2" />
-                    <span>Transfer Etalase</span>
-                  </DropdownMenuItem>
+                  {onOpenTransfer && (
+                    <DropdownMenuItem
+                      onClick={() => onOpenTransfer(item)}
+                      disabled={item.warehouseStock <= 0}
+                    >
+                      <IconArrowsTransferUpDown className="size-4 mr-2" />
+                      <span>Transfer Etalase</span>
+                    </DropdownMenuItem>
+                  )}
                   {onOpenAdjustment && (
                     <DropdownMenuItem onClick={() => onOpenAdjustment(item)}>
                       <IconAdjustments className="size-4 mr-2" />
                       <span>Penyesuaian Stok</span>
-                    </DropdownMenuItem>
-                  )}
-                  {isOwner && onOpenRestock && (
-                    <DropdownMenuItem onClick={() => onOpenRestock(item)}>
-                      <IconPlus className="size-4 mr-2" />
-                      <span>Restock</span>
                     </DropdownMenuItem>
                   )}
                   {onViewMovements && (
@@ -509,7 +533,7 @@ export function WarehouseTable({
           enableHiding: false,
         }),
       ]),
-    [onOpenRestock, onOpenTransfer, onOpenAdjustment, onViewMovements, isOwner]
+    [onOpenTransfer, onOpenAdjustment, onViewMovements, isOwner]
   );
 
   const table = useTable({
@@ -612,8 +636,7 @@ export function WarehouseTable({
                   className="gap-1.5"
                   onClick={handleClearAllFilters}
                 >
-                  <IconRotate2 className="size-4" />
-                  <span>Reset</span>
+                  Reset filter
                 </Button>
               )
             )}

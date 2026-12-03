@@ -11,6 +11,8 @@ export default function ProductPage() {
     products,
     categories,
     isLoading,
+    error,
+    refetch,
     toggleStatus,
     deleteProduct,
     deleteMultiple,
@@ -36,7 +38,11 @@ export default function ProductPage() {
 
   return (
     <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-      <ProductHeader onExport={handleExport} />
+      <ProductHeader
+        onExport={handleExport}
+        syncError={error}
+        onSync={() => void refetch()}
+      />
 
       <ProductStatsCards products={products} isLoading={isLoading} />
 

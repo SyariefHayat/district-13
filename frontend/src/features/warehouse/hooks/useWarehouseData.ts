@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/auth-context";
+import { getPresetImageForCategory } from "@/features/product/data/productData";
 import { toast } from "@/components/ui/toast";
 import type {
   WarehouseInventoryItem,
@@ -7,12 +8,15 @@ import type {
 } from "../data/warehouseData";
 
 interface InventoryDashboardItem {
-  id: string;
   productId: string;
   productName: string;
-  location: "WAREHOUSE" | "DISPLAY";
-  stock: number;
-  updatedAt: string;
+  sku?: string | null;
+  categoryName?: string | null;
+  warehouseQty?: number;
+  displayQty?: number;
+  totalStock?: number;
+  minStock?: number;
+  updatedAt?: string | null;
 }
 
 interface InventoryDashboardResponse {
@@ -42,6 +46,19 @@ interface RawBackendProduct {
 export interface UseWarehouseDataOptions {
   pollIntervalMs?: number;
   productId?: string;
+}
+
+interface RawStockMovement {
+  id: string | number;
+  productId: string;
+  productName: string;
+  type: "restock" | "transfer" | "sale" | "void" | "adjustment";
+  warehouseDelta: number;
+  displayDelta: number;
+  refId?: string | null;
+  actorId: string;
+  actorUsername?: string | null;
+  occurredAt: string;
 }
 
 export function useWarehouseData(
@@ -101,24 +118,24 @@ export function useWarehouseData(
 
           const inventoryMap = new Map<
             string,
-            { warehouseStock: number; displayStock: number; updatedAt?: string }
+            {
+              warehouseStock: number;
+              displayStock: number;
+              minStock: number;
+              updatedAt?: string;
+            }
           >();
 
           if (invRes && invRes.ok) {
             const invJson: InventoryDashboardResponse = await invRes.json();
             const invItems = invJson.data || [];
             invItems.forEach((inv) => {
-              const current = inventoryMap.get(inv.productId) || {
-                warehouseStock: 0,
-                displayStock: 0,
-                updatedAt: inv.updatedAt,
-              };
-              if (inv.location === "WAREHOUSE") {
-                current.warehouseStock = inv.stock;
-              } else if (inv.location === "DISPLAY") {
-                current.displayStock = inv.stock;
-              }
-              inventoryMap.set(inv.productId, current);
+              inventoryMap.set(inv.productId, {
+                warehouseStock: Number(inv.warehouseQty ?? 0),
+                displayStock: Number(inv.displayQty ?? 0),
+                minStock: Number(inv.minStock ?? 10),
+                updatedAt: inv.updatedAt ?? undefined,
+              });
             });
           }
 
@@ -129,18 +146,25 @@ export function useWarehouseData(
               const displayStock = inv ? inv.displayStock : 0;
               const costPrice = Number(p.costPrice) || 0;
               const sellingPrice = Number(p.price) || 0;
+              const shortId = p.id.replace(/-/g, "").slice(0, 4).toUpperCase();
+              const catPrefix = p.categoryName
+                ? p.categoryName.slice(0, 3).toUpperCase()
+                : "PRD";
 
               return {
                 id: p.id,
                 productId: p.id,
                 name: p.name,
-                sku: p.sku || "-",
+                sku: p.sku || `${catPrefix}-${shortId}`,
                 category: p.categoryName || "Uncategorized",
-                image: p.images?.[0],
+                image:
+                  p.images && p.images.length > 0
+                    ? p.images[0]
+                    : getPresetImageForCategory(p.categoryName || ""),
                 warehouseStock,
                 displayStock,
                 totalStock: warehouseStock + displayStock,
-                minStockThreshold: 10,
+                minStockThreshold: inv ? inv.minStock : 10,
                 costPrice,
                 sellingPrice,
                 updatedAt:
@@ -205,9 +229,63 @@ export function useWarehouseData(
 
         if (res && res.ok) {
           const json = await res.json();
-          const list: WarehouseMovementItem[] = Array.isArray(json)
+          const rawList: RawStockMovement[] = Array.isArray(json)
             ? json
             : json.data || [];
+          const list: WarehouseMovementItem[] = rawList.map((movement) => {
+            const typeByApiType: Record<
+              RawStockMovement["type"],
+              WarehouseMovementItem["type"]
+            > = {
+              restock: "STOCK_IN",
+              transfer: "TRANSFER",
+              sale: "SALE",
+              void: "VOID_RETURN",
+              adjustment: "ADJUSTMENT",
+            };
+            const adjustmentDelta =
+              movement.warehouseDelta + movement.displayDelta;
+            const quantity =
+              movement.type === "adjustment"
+                ? Math.abs(adjustmentDelta)
+                : Math.abs(movement.warehouseDelta || movement.displayDelta);
+
+            return {
+              id: String(movement.id),
+              productId: movement.productId,
+              productName: movement.productName,
+              fromLocation:
+                movement.type === "transfer"
+                  ? "WAREHOUSE"
+                  : movement.type === "sale"
+                    ? "DISPLAY"
+                    : movement.type === "adjustment" && adjustmentDelta < 0
+                      ? movement.warehouseDelta !== 0
+                        ? "WAREHOUSE"
+                        : "DISPLAY"
+                      : null,
+              toLocation:
+                movement.type === "restock" || movement.type === "void"
+                  ? movement.type === "restock"
+                    ? "WAREHOUSE"
+                    : "DISPLAY"
+                  : movement.type === "transfer"
+                    ? "DISPLAY"
+                    : movement.type === "adjustment" && adjustmentDelta > 0
+                      ? movement.warehouseDelta !== 0
+                        ? "WAREHOUSE"
+                        : "DISPLAY"
+                      : null,
+              type: typeByApiType[movement.type],
+              quantity,
+              adjustmentDelta:
+                movement.type === "adjustment" ? adjustmentDelta : undefined,
+              userId: movement.actorId,
+              username: movement.actorUsername || "Sistem",
+              transactionId: movement.refId ?? null,
+              createdAt: movement.occurredAt,
+            };
+          });
           setMovements(list);
         }
       } catch (err) {
@@ -280,67 +358,52 @@ export function useWarehouseData(
       quantity: number,
       targetLocation: "WAREHOUSE" | "DISPLAY" = "WAREHOUSE"
     ) => {
-      try {
-        const res = await authorizedFetch("/inventory/restock", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            productId,
-            quantity,
-            location: targetLocation,
-          }),
-        });
+      const res = await authorizedFetch("/inventory/restock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId,
+          quantity,
+          location: targetLocation,
+        }),
+      });
 
-        if (!res.ok) {
-          // If server returned error but it's mock id, update local item
-          const errBody = await res.json().catch(() => ({}));
-          console.warn("Backend restock note:", errBody);
-        }
-
-        // Optimistic update
-        setItems((prev) =>
-          prev.map((item) => {
-            if (item.productId === productId || item.id === productId) {
-              const newWhStock =
-                targetLocation === "WAREHOUSE"
-                  ? item.warehouseStock + quantity
-                  : item.warehouseStock;
-              const newDispStock =
-                targetLocation === "DISPLAY"
-                  ? item.displayStock + quantity
-                  : item.displayStock;
-              return {
-                ...item,
-                warehouseStock: newWhStock,
-                displayStock: newDispStock,
-                totalStock: newWhStock + newDispStock,
-                updatedAt: new Date().toISOString(),
-              };
-            }
-            return item;
-          })
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        throw new Error(
+          typeof errBody?.message === "string"
+            ? errBody.message
+            : `Gagal melakukan restock (${res.status})`
         );
-
-        const targetLabel =
-          targetLocation === "DISPLAY" ? "etalase kasir" : "gudang utama";
-        toast.add({
-          title: "Restock Berhasil",
-          description: `Berhasil menambahkan +${quantity} unit ke ${targetLabel}`,
-        });
-
-        void fetchWarehouseData(true);
-        void fetchMovements();
-        return true;
-      } catch (err) {
-        toast.add({
-          title: "Gagal Restock",
-          description:
-            err instanceof Error
-              ? err.message
-              : "Terjadi kesalahan saat restock",
-        });
-        return false;
       }
+
+      // Optimistic update
+      setItems((prev) =>
+        prev.map((item) => {
+          if (item.productId === productId || item.id === productId) {
+            const newWhStock =
+              targetLocation === "WAREHOUSE"
+                ? item.warehouseStock + quantity
+                : item.warehouseStock;
+            const newDispStock =
+              targetLocation === "DISPLAY"
+                ? item.displayStock + quantity
+                : item.displayStock;
+            return {
+              ...item,
+              warehouseStock: newWhStock,
+              displayStock: newDispStock,
+              totalStock: newWhStock + newDispStock,
+              updatedAt: new Date().toISOString(),
+            };
+          }
+          return item;
+        })
+      );
+
+      void fetchWarehouseData(true);
+      void fetchMovements();
+      return true;
     },
     [authorizedFetch, fetchWarehouseData, fetchMovements]
   );

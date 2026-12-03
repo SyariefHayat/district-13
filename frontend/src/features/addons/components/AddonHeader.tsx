@@ -1,11 +1,13 @@
 import { Button } from "@/components/ui/button";
-import { IconDownload, IconPlus } from "@tabler/icons-react";
+import { IconDownload, IconPlus, IconRefresh } from "@tabler/icons-react";
 
 interface AddonHeaderProps {
   title?: string;
   description?: string;
   onAddAddon?: () => void;
   onExport?: () => void;
+  syncError?: string | null;
+  onSync?: () => void;
 }
 
 export function AddonHeader({
@@ -13,6 +15,8 @@ export function AddonHeader({
   description = "Kelola opsi tambahan menu, susu alternatif, sirup, topping, dan saus.",
   onAddAddon,
   onExport,
+  syncError,
+  onSync,
 }: AddonHeaderProps) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between px-4 md:px-6">
@@ -26,6 +30,18 @@ export function AddonHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {syncError && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onSync}
+            aria-label="Sinkronkan ulang data add-on"
+            title={`${syncError} Klik untuk mencoba sinkronisasi ulang.`}
+            className="text-destructive"
+          >
+            <IconRefresh className="size-4" />
+          </Button>
+        )}
         <Button
           variant="outline"
           size="default"

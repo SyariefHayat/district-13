@@ -2,12 +2,7 @@ import * as React from "react";
 import { useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
-import {
-  IconAlertCircle,
-  IconFilter,
-  IconRefresh,
-  IconX,
-} from "@tabler/icons-react";
+import { IconFilter, IconX } from "@tabler/icons-react";
 import { useWarehouseData } from "../hooks/useWarehouseData";
 import { WarehouseMovementsHeader } from "../components/WarehouseMovementsHeader";
 import { WarehouseMovementsStatsCards } from "../components/WarehouseMovementsStatsCards";
@@ -18,7 +13,7 @@ export default function WarehouseMovementsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const filterProductId = searchParams.get("productId") || "";
 
-  const { movements, items, isMovementsLoading, fetchMovements, error } =
+  const { movements, items, isMovementsLoading, error, refetch } =
     useWarehouseData({
       productId: filterProductId || undefined,
       pollIntervalMs: 5000,
@@ -68,26 +63,11 @@ export default function WarehouseMovementsPage() {
   return (
     <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
       {/* Header */}
-      <WarehouseMovementsHeader onExport={() => handleExport()} />
-
-      {/* Error alert */}
-      {error && (
-        <div className="mx-4 md:mx-6 rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-destructive flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <IconAlertCircle className="size-5 shrink-0" />
-            <span className="text-sm font-medium">{error}</span>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void fetchMovements()}
-            className="gap-1.5"
-          >
-            <IconRefresh className="size-4" />
-            <span>Coba lagi</span>
-          </Button>
-        </div>
-      )}
+      <WarehouseMovementsHeader
+        onExport={() => handleExport()}
+        syncError={error}
+        onSync={() => void refetch()}
+      />
 
       {/* Filter by Product Active Banner */}
       {filterProductId && (

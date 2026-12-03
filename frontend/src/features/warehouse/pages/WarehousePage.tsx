@@ -1,24 +1,28 @@
 import * as React from "react";
-import { useNavigate } from "react-router";
-import { IconAlertCircle, IconRefresh } from "@tabler/icons-react";
-import { Button } from "@/components/ui/button";
+import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "@/components/ui/toast";
 import { useAuth } from "@/context/auth-context";
-import { WarehouseAdjustmentDialog } from "../components/WarehouseAdjustmentDialog";
-import { WarehouseHeader } from "../components/WarehouseHeader";
-import { WarehouseReviewFlagsSection } from "../components/WarehouseReviewFlagsSection";
-import { WarehouseStatsCards } from "../components/WarehouseStatsCards";
-import { WarehouseTable } from "../components/WarehouseTable";
 import { useWarehouseData } from "../hooks/useWarehouseData";
+import { WarehouseTable } from "../components/WarehouseTable";
+import { WarehouseHeader } from "../components/WarehouseHeader";
 import type { WarehouseInventoryItem } from "../data/warehouseData";
+import { WarehouseStatsCards } from "../components/WarehouseStatsCards";
+import { WarehouseTransferDialog } from "../components/WarehouseTransferDialog";
+import { WarehouseAdjustmentDialog } from "../components/WarehouseAdjustmentDialog";
+import { WarehouseReviewFlagsSection } from "../components/WarehouseReviewFlagsSection";
 
 export default function WarehousePage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialSearch = searchParams.get("search") || "";
   const { user } = useAuth();
   const isOwner = user?.role === "OWNER";
-  const { items, categories, isLoading, error, refetch } = useWarehouseData();
+  const { items, categories, isLoading, error, refetch, transferToDisplay } =
+    useWarehouseData();
 
-  // Adjustment dialog state
+  const [transferOpen, setTransferOpen] = React.useState(false);
+  const [selectedItemForTransfer, setSelectedItemForTransfer] =
+    React.useState<WarehouseInventoryItem | null>(null);
   const [adjustmentOpen, setAdjustmentOpen] = React.useState(false);
   const [selectedItemForAdjustment, setSelectedItemForAdjustment] =
     React.useState<WarehouseInventoryItem | null>(null);
@@ -34,13 +38,8 @@ export default function WarehousePage() {
   };
 
   const handleOpenTransfer = (item?: WarehouseInventoryItem) => {
-    if (item) {
-      navigate(
-        `/dashboard/stocks/transfer?productId=${item.productId || item.id}`
-      );
-    } else {
-      navigate("/dashboard/stocks/transfer");
-    }
+    setSelectedItemForTransfer(item || null);
+    setTransferOpen(true);
   };
 
   const handleOpenMovements = (item?: WarehouseInventoryItem) => {
@@ -84,26 +83,9 @@ export default function WarehousePage() {
         isOwner={isOwner}
         onExport={() => handleExport()}
         onRestock={() => handleOpenRestock()}
-        onAdjustStock={() => handleOpenAdjustment()}
+        syncError={error}
+        onSync={() => void refetch()}
       />
-
-      {error && (
-        <div className="mx-4 md:mx-6 rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-destructive flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <IconAlertCircle className="size-5 shrink-0" />
-            <span className="text-sm font-medium">{error}</span>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void refetch()}
-            className="gap-1.5"
-          >
-            <IconRefresh className="size-4" />
-            <span>Coba lagi</span>
-          </Button>
-        </div>
-      )}
 
       {/* Tinjauan Stok Negatif & Offline (OFF-008) */}
       <WarehouseReviewFlagsSection onResolved={() => void refetch()} />
@@ -113,13 +95,21 @@ export default function WarehousePage() {
       <WarehouseTable
         items={items}
         categories={categories}
+        initialSearch={initialSearch}
         isLoading={isLoading}
         isOwner={isOwner}
-        onOpenRestock={handleOpenRestock}
         onOpenTransfer={handleOpenTransfer}
         onOpenAdjustment={handleOpenAdjustment}
         onViewMovements={handleOpenMovements}
         onExport={handleExport}
+      />
+
+      <WarehouseTransferDialog
+        open={transferOpen}
+        onOpenChange={setTransferOpen}
+        items={items}
+        selectedItem={selectedItemForTransfer}
+        onTransfer={transferToDisplay}
       />
 
       <WarehouseAdjustmentDialog
