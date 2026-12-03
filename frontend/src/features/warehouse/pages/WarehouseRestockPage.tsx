@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
+import { toast } from "@/components/ui/toast";
 import {
   IconBuildingStore,
   IconBuildingWarehouse,
@@ -75,8 +76,9 @@ export default function WarehouseRestockPage() {
     }));
   }, [items]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (isSubmitting) return;
     if (!currentItem) {
       setErrorMsg("Pilih produk terlebih dahulu");
       return;
@@ -86,17 +88,33 @@ export default function WarehouseRestockPage() {
       return;
     }
 
+    const targetLabel =
+      targetLocation === "DISPLAY" ? "etalase kasir" : "gudang utama";
+
     setIsSubmitting(true);
     setErrorMsg(null);
     try {
-      const success = await restock(
-        currentItem.productId,
-        quantity,
-        targetLocation
+      await toast.promise(
+        restock(currentItem.productId, quantity, targetLocation),
+        {
+          loading: {
+            title: "Menyimpan Restock...",
+            description: `Sedang menambahkan +${quantity} unit ${currentItem.name} ke ${targetLabel}.`,
+          },
+          success: {
+            title: "Restock Berhasil",
+            description: `Berhasil menambahkan +${quantity} unit ke ${targetLabel}.`,
+          },
+          error: (err) => ({
+            title: "Gagal Restock",
+            description:
+              err instanceof Error
+                ? err.message
+                : "Terjadi kesalahan saat restock barang.",
+          }),
+        }
       );
-      if (success) {
-        navigate("/dashboard/stocks");
-      }
+      navigate("/dashboard/stocks");
     } catch (err) {
       setErrorMsg(
         err instanceof Error ? err.message : "Gagal melakukan restock barang"
@@ -131,6 +149,7 @@ export default function WarehouseRestockPage() {
               type="button"
               variant="outline"
               size="icon"
+              disabled={isSubmitting}
               onClick={() => navigate("/dashboard/stocks")}
               title="Kembali ke daftar stok"
             >
@@ -154,9 +173,9 @@ export default function WarehouseRestockPage() {
               Batal
             </Button>
             <Button
-              type="submit"
-              form="restock-form"
+              type="button"
               disabled={isSubmitting || !currentItem}
+              onClick={() => void handleSubmit()}
               className="gap-2 shadow-xs"
             >
               {isSubmitting ? (

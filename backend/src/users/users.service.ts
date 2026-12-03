@@ -649,7 +649,7 @@ export class UsersService {
   }
 
   private assertCashierStatusTarget(role: string) {
-    if (role !== 'CASHIER') {
+    if (role.toUpperCase() !== 'CASHIER') {
       throw new ForbiddenException(
         'Only cashier account status can be changed here',
       );

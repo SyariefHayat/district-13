@@ -23,7 +23,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Spinner } from "@/components/ui/spinner";
-import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { useAuth } from "@/context/auth-context";
 import {
@@ -33,6 +32,19 @@ import {
   type UserItem,
   type UserRole,
 } from "../data/userData";
+import { EditUserSkeleton } from "../components/EditUserSkeleton";
+
+function formatAccountDate(value?: string) {
+  if (!value) return "-";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "-";
+
+  return new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "long",
+    timeStyle: "short",
+  }).format(date);
+}
 
 export default function EditUserPage() {
   const { id } = useParams<{ id: string }>();
@@ -200,10 +212,6 @@ export default function EditUserPage() {
               <h1 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">
                 Ubah Data Karyawan
               </h1>
-              <p className="text-xs md:text-sm text-muted-foreground">
-                Perbarui username, tingkat peran, status aktif, atau setel kata
-                sandi baru.
-              </p>
             </div>
           </div>
 
@@ -250,9 +258,7 @@ export default function EditUserPage() {
         )}
 
         {isLoading ? (
-          <div className="space-y-4">
-            <Skeleton className="h-64 w-full rounded-xl" />
-          </div>
+          <EditUserSkeleton />
         ) : (
           <form
             id="edit-user-form"
@@ -408,25 +414,21 @@ export default function EditUserPage() {
                     <span>Informasi Akun</span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3 text-xs text-muted-foreground">
-                  <div>
+                <CardContent className="space-y-4 text-sm">
+                  <div className="space-y-1">
                     <span className="block font-medium text-foreground">
                       Terdaftar Pada:
                     </span>
-                    <span>
-                      {user?.createdAt
-                        ? new Date(user.createdAt).toLocaleString("id-ID")
-                        : "-"}
+                    <span className="block break-words leading-relaxed text-muted-foreground">
+                      {formatAccountDate(user?.createdAt)}
                     </span>
                   </div>
-                  <div>
+                  <div className="space-y-1">
                     <span className="block font-medium text-foreground">
                       Terakhir Diperbarui:
                     </span>
-                    <span>
-                      {user?.updatedAt
-                        ? new Date(user.updatedAt).toLocaleString("id-ID")
-                        : "-"}
+                    <span className="block break-words leading-relaxed text-muted-foreground">
+                      {formatAccountDate(user?.updatedAt)}
                     </span>
                   </div>
                 </CardContent>

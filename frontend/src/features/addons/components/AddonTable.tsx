@@ -1,4 +1,3 @@
-import * as React from "react";
 import {
   IconArrowsSort,
   IconChevronLeft,
@@ -12,6 +11,7 @@ import {
   IconLink,
   IconTrash,
 } from "@tabler/icons-react";
+
 import {
   columnFilteringFeature,
   columnVisibilityFeature,
@@ -30,9 +30,6 @@ import {
   type SortingState,
 } from "@tanstack/react-table";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -41,7 +38,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Label } from "@/components/ui/label";
+
 import {
   Select,
   SelectContent,
@@ -49,6 +46,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
 import {
   Table,
   TableBody,
@@ -57,12 +55,29 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Skeleton } from "@/components/ui/skeleton";
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
+import * as React from "react";
+import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/auth-context";
 import { Spinner } from "@/components/ui/spinner";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatIDR, type AddonItem } from "../data/addonData";
 import { AddonFilterBar, type AddonFilterItem } from "./AddonFilterBar";
-import { useAuth } from "@/context/auth-context";
 
 const features = tableFeatures({
   columnFilteringFeature,
@@ -171,6 +186,12 @@ export function AddonTable({
     pageSize: 10,
   });
   const [isDeletingSelected, setIsDeletingSelected] = React.useState(false);
+  const [isBulkDeleteOpen, setIsBulkDeleteOpen] = React.useState(false);
+  const [bulkDeleteCount, setBulkDeleteCount] = React.useState(0);
+  const [addonToDelete, setAddonToDelete] = React.useState<{
+    id: string;
+    name: string;
+  } | null>(null);
   const [deletingAddonIds, setDeletingAddonIds] = React.useState<Set<string>>(
     () => new Set()
   );
@@ -392,13 +413,12 @@ export function AddonTable({
                   <DropdownMenuItem
                     variant="destructive"
                     disabled={isDeletingThisRow || isDeletingSelected}
-                    onClick={(e) => {
-                      e.preventDefault();
+                    onClick={() => {
                       if (isDeletingThisRow || isDeletingSelected) return;
-                      void handleDeleteSingleAddon(
-                        row.original.id,
-                        row.original.name
-                      );
+                      setAddonToDelete({
+                        id: row.original.id,
+                        name: row.original.name,
+                      });
                     }}
                   >
                     {isDeletingThisRow ? (
@@ -484,6 +504,7 @@ export function AddonTable({
       }
     } finally {
       setIsDeletingSelected(false);
+      setIsBulkDeleteOpen(false);
     }
   };
 
@@ -529,9 +550,9 @@ export function AddonTable({
                 variant="destructive"
                 size="sm"
                 className="gap-1.5 bg-red-500/15 text-red-600 hover:bg-red-500/25 border border-red-500/30 shadow-none dark:bg-red-500/20 dark:text-red-400 disabled:opacity-50 disabled:pointer-events-none"
-                onClick={(e) => {
-                  e.preventDefault();
-                  void handleDeleteSelected();
+                onClick={() => {
+                  setBulkDeleteCount(selectedCount);
+                  setIsBulkDeleteOpen(true);
                 }}
                 disabled={isDeletingSelected || deletingAddonIds.size > 0}
               >
@@ -800,6 +821,90 @@ export function AddonTable({
           </div>
         </div>
       </div>
+
+      <AlertDialog
+        open={isBulkDeleteOpen}
+        onOpenChange={(open) => {
+          if (!open && !isDeletingSelected) setIsBulkDeleteOpen(false);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus {bulkDeleteCount} Add-on?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tindakan ini tidak dapat dibatalkan. {bulkDeleteCount} add-on yang
+              dipilih akan dihapus secara permanen dari database.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeletingSelected}>
+              Batal
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isDeletingSelected}
+              onClick={() => void handleDeleteSelected()}
+              className="gap-1.5 bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeletingSelected && <Spinner className="size-3.5" />}
+              <span>{isDeletingSelected ? "Menghapus..." : "Ya, Hapus"}</span>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={!!addonToDelete}
+        onOpenChange={(open) => {
+          const isDeletingCurrent = addonToDelete
+            ? deletingAddonIds.has(addonToDelete.id)
+            : false;
+          if (!open && !isDeletingCurrent) setAddonToDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus Add-on?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Apakah Anda yakin ingin menghapus add-on &ldquo;
+              {addonToDelete?.name}&rdquo;? Tindakan ini tidak dapat dibatalkan
+              dan akan menghapus add-on secara permanen dari database.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              disabled={
+                addonToDelete ? deletingAddonIds.has(addonToDelete.id) : false
+              }
+            >
+              Batal
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={
+                addonToDelete ? deletingAddonIds.has(addonToDelete.id) : false
+              }
+              onClick={async () => {
+                if (!addonToDelete) return;
+                if (deletingAddonIds.has(addonToDelete.id)) return;
+                await handleDeleteSingleAddon(
+                  addonToDelete.id,
+                  addonToDelete.name
+                );
+                setAddonToDelete(null);
+              }}
+              className="gap-1.5 bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {addonToDelete && deletingAddonIds.has(addonToDelete.id) && (
+                <Spinner className="size-3.5" />
+              )}
+              <span>
+                {addonToDelete && deletingAddonIds.has(addonToDelete.id)
+                  ? "Menghapus..."
+                  : "Ya, Hapus"}
+              </span>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

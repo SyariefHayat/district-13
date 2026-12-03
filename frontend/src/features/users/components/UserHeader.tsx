@@ -1,12 +1,14 @@
 import { useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
-import { IconDownload, IconPlus } from "@tabler/icons-react";
+import { IconDownload, IconPlus, IconRefresh } from "@tabler/icons-react";
 
 interface UserHeaderProps {
   title?: string;
   description?: string;
   onAddUser?: () => void;
   onExport?: () => void;
+  syncError?: string | null;
+  onSync?: () => void;
 }
 
 export function UserHeader({
@@ -14,6 +16,8 @@ export function UserHeader({
   description = "Kelola akun pengguna, hak akses peran (Owner, Admin, Kasir), dan status aktif.",
   onAddUser,
   onExport,
+  syncError,
+  onSync,
 }: UserHeaderProps) {
   const navigate = useNavigate();
 
@@ -37,6 +41,18 @@ export function UserHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {syncError && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onSync}
+            aria-label="Sinkronkan ulang data pengguna"
+            title={`${syncError} Klik untuk mencoba sinkronisasi ulang.`}
+            className="text-destructive"
+          >
+            <IconRefresh className="size-4" />
+          </Button>
+        )}
         <Button
           variant="outline"
           size="default"

@@ -1,7 +1,3 @@
-import * as React from "react";
-import { IconAlertTriangle, IconCheck, IconRefresh } from "@tabler/icons-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -9,6 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+
 import {
   Dialog,
   DialogContent,
@@ -17,9 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
+
 import {
   Table,
   TableBody,
@@ -28,8 +23,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+
+import * as React from "react";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/toast";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
+import { Spinner } from "@/components/ui/spinner";
+import { IconAlertTriangle, IconCheck, IconRefresh } from "@tabler/icons-react";
 
 export interface ReviewFlagItem {
   productId: string;
@@ -53,7 +56,6 @@ export function WarehouseReviewFlagsSection({
   const { authorizedFetch } = useAuth();
   const [items, setItems] = React.useState<ReviewFlagItem[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
 
   // Resolve dialog state
   const [resolvingItem, setResolvingItem] =
@@ -66,7 +68,6 @@ export function WarehouseReviewFlagsSection({
   const fetchReviewFlags = React.useCallback(async () => {
     try {
       setIsLoading(true);
-      setError(null);
       const res = await authorizedFetch("/inventory/review-flags");
       if (!res.ok) {
         throw new Error(`Gagal memuat tinjauan stok (${res.status})`);
@@ -74,8 +75,7 @@ export function WarehouseReviewFlagsSection({
       const data = (await res.json()) as ReviewFlagItem[];
       setItems(Array.isArray(data) ? data : []);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Terjadi kesalahan";
-      setError(msg);
+      console.warn("Could not load warehouse review flags:", err);
     } finally {
       setIsLoading(false);
     }
@@ -143,7 +143,7 @@ export function WarehouseReviewFlagsSection({
     );
   }
 
-  if (items.length === 0 && !error) {
+  if (items.length === 0) {
     return null;
   }
 
@@ -186,12 +186,6 @@ export function WarehouseReviewFlagsSection({
         </CardHeader>
 
         <CardContent className="pt-0">
-          {error && (
-            <div className="mb-3 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive">
-              {error}
-            </div>
-          )}
-
           <div className="rounded-lg border bg-background overflow-hidden">
             <Table>
               <TableHeader>

@@ -22,7 +22,7 @@ export function mapBackendUser(u: BackendUser): UserItem {
   return {
     id: String(u.id),
     username: String(u.username),
-    role: u.role,
+    role: String(u.role).toUpperCase() as UserRole,
     isActive: Boolean(u.isActive),
     createdAt: u.createdAt
       ? typeof u.createdAt === "string"

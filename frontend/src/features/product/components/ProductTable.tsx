@@ -65,7 +65,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -214,6 +213,7 @@ export function ProductTable({
   });
   const [isDeletingSelected, setIsDeletingSelected] = React.useState(false);
   const [isBulkDeleteOpen, setIsBulkDeleteOpen] = React.useState(false);
+  const [bulkDeleteCount, setBulkDeleteCount] = React.useState(0);
   const [productToDelete, setProductToDelete] = React.useState<{
     id: string;
     name: string;
@@ -605,7 +605,6 @@ export function ProductTable({
     const ids = selectedRows.map((r) => r.original.id);
     if (ids.length === 0) return;
 
-    setIsBulkDeleteOpen(false);
     setIsDeletingSelected(true);
     const deletePromise: Promise<void> = onDeleteMultiple
       ? Promise.resolve(onDeleteMultiple(ids))
@@ -638,6 +637,7 @@ export function ProductTable({
       // Error toast handled by toast.promise
     } finally {
       setIsDeletingSelected(false);
+      setIsBulkDeleteOpen(false);
     }
   };
 
@@ -679,51 +679,23 @@ export function ProductTable({
                 <IconDownload className="size-4" />
                 <span>Ekspor</span>
               </Button>
-              <AlertDialog
-                open={isBulkDeleteOpen}
-                onOpenChange={setIsBulkDeleteOpen}
+              <Button
+                variant="destructive"
+                size="sm"
+                className="gap-1.5 bg-red-500/15 text-red-600 hover:bg-red-500/25 border border-red-500/30 shadow-none dark:bg-red-500/20 dark:text-red-400"
+                disabled={isDeletingSelected}
+                onClick={() => {
+                  setBulkDeleteCount(selectedCount);
+                  setIsBulkDeleteOpen(true);
+                }}
               >
-                <AlertDialogTrigger
-                  render={
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      className="gap-1.5 bg-red-500/15 text-red-600 hover:bg-red-500/25 border border-red-500/30 shadow-none dark:bg-red-500/20 dark:text-red-400"
-                      disabled={isDeletingSelected}
-                    >
-                      {isDeletingSelected ? (
-                        <Spinner className="size-4" />
-                      ) : (
-                        <IconTrash className="size-4" />
-                      )}
-                      <span>
-                        {isDeletingSelected ? "Menghapus..." : "Hapus"}
-                      </span>
-                    </Button>
-                  }
-                />
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      Hapus {selectedCount} Produk?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Tindakan ini tidak dapat dibatalkan. {selectedCount}{" "}
-                      produk yang dipilih akan dihapus secara permanen dari
-                      database.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Batal</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={() => void handleDeleteSelected()}
-                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                    >
-                      Ya, Hapus
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+                {isDeletingSelected ? (
+                  <Spinner className="size-4" />
+                ) : (
+                  <IconTrash className="size-4" />
+                )}
+                <span>{isDeletingSelected ? "Menghapus..." : "Hapus"}</span>
+              </Button>
             </div>
           ) : (
             <ProductFilterBar
@@ -995,9 +967,42 @@ export function ProductTable({
       </div>
 
       <AlertDialog
+        open={isBulkDeleteOpen}
+        onOpenChange={(open) => {
+          if (!open && !isDeletingSelected) setIsBulkDeleteOpen(false);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus {bulkDeleteCount} Produk?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tindakan ini tidak dapat dibatalkan. {bulkDeleteCount} produk yang
+              dipilih akan dihapus secara permanen dari database.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeletingSelected}>
+              Batal
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isDeletingSelected}
+              onClick={() => void handleDeleteSelected()}
+              className="gap-1.5 bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeletingSelected && <Spinner className="size-3.5" />}
+              <span>{isDeletingSelected ? "Menghapus..." : "Ya, Hapus"}</span>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
         open={!!productToDelete}
         onOpenChange={(open) => {
-          if (!open) setProductToDelete(null);
+          const isDeletingCurrent = productToDelete
+            ? deletingProductIds.has(productToDelete.id)
+            : false;
+          if (!open && !isDeletingCurrent) setProductToDelete(null);
         }}
       >
         <AlertDialogContent>
@@ -1011,19 +1016,41 @@ export function ProductTable({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Batal</AlertDialogCancel>
+            <AlertDialogCancel
+              disabled={
+                productToDelete
+                  ? deletingProductIds.has(productToDelete.id)
+                  : false
+              }
+            >
+              Batal
+            </AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => {
+              disabled={
+                productToDelete
+                  ? deletingProductIds.has(productToDelete.id)
+                  : false
+              }
+              onClick={async () => {
                 if (!productToDelete) return;
-                void handleDeleteSingleProduct(
+                if (deletingProductIds.has(productToDelete.id)) return;
+                await handleDeleteSingleProduct(
                   productToDelete.id,
                   productToDelete.name
                 );
                 setProductToDelete(null);
               }}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="gap-1.5 bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Ya, Hapus
+              {productToDelete &&
+                deletingProductIds.has(productToDelete.id) && (
+                  <Spinner className="size-3.5" />
+                )}
+              <span>
+                {productToDelete && deletingProductIds.has(productToDelete.id)
+                  ? "Menghapus..."
+                  : "Ya, Hapus"}
+              </span>
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

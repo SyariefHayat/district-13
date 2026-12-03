@@ -1,7 +1,5 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { IconAlertCircle, IconRefresh } from "@tabler/icons-react";
-import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { UserHeader } from "../components/UserHeader";
 import { UserStatsCards } from "../components/UserStatsCards";
@@ -75,25 +73,12 @@ export default function UserPage() {
 
   return (
     <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-      <UserHeader onExport={() => handleExport()} onAddUser={handleOpenAdd} />
-
-      {error && (
-        <div className="mx-4 md:mx-6 rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-destructive flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <IconAlertCircle className="size-5 shrink-0" />
-            <span className="text-sm font-medium">{error}</span>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void refetch()}
-            className="gap-1.5"
-          >
-            <IconRefresh className="size-4" />
-            <span>Coba lagi</span>
-          </Button>
-        </div>
-      )}
+      <UserHeader
+        onExport={() => handleExport()}
+        onAddUser={handleOpenAdd}
+        syncError={error}
+        onSync={() => void refetch()}
+      />
 
       <UserStatsCards users={users} isLoading={isLoading} />
 

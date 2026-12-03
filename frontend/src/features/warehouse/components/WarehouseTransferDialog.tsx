@@ -244,7 +244,7 @@ export function WarehouseTransferDialog({
                   max={maxTransferable || 1}
                   value={quantity}
                   onChange={(e) => setQuantity(Number(e.target.value))}
-                  className="text-center font-medium"
+                  className="h-9 text-center font-medium"
                   required
                 />
                 <Button

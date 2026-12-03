@@ -12,7 +12,6 @@ import {
   IconId,
   IconKey,
   IconLayoutColumns,
-  IconRotate2,
   IconTrash,
   IconUser,
   IconUserCheck,
@@ -40,6 +39,16 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -129,6 +138,7 @@ export function UserTable({
     () => new Set()
   );
   const [isDeletingSelected, setIsDeletingSelected] = React.useState(false);
+  const [userToDelete, setUserToDelete] = React.useState<UserItem | null>(null);
 
   const handleClearAllFilters = () => {
     setFilters([]);
@@ -171,16 +181,11 @@ export function UserTable({
   }, [users, filters]);
 
   const handleDeleteSingleUser = React.useCallback(
-    async (userId: string, username: string) => {
+    async (userId: string) => {
       if (deletingUserIds.has(userId) || isDeletingSelected) return;
       setDeletingUserIds((prev) => new Set(prev).add(userId));
       try {
-        const result = await onDeleteUser?.(userId);
-        if (result !== false) {
-          toast.add({
-            title: `Pengguna "${username}" berhasil dihapus`,
-          });
-        }
+        await onDeleteUser?.(userId);
       } finally {
         setDeletingUserIds((prev) => {
           const next = new Set(prev);
@@ -290,7 +295,13 @@ export function UserTable({
           ),
           cell: ({ row }) => {
             const role = row.original.role;
-            const cfg = ROLE_CONFIG[role];
+            const normalizedRole = String(
+              role
+            ).toUpperCase() as keyof typeof ROLE_CONFIG;
+            const cfg = ROLE_CONFIG[normalizedRole] ?? {
+              label: String(role || "Tidak diketahui").toUpperCase(),
+              badgeClass: "border-muted bg-muted text-muted-foreground",
+            };
             return (
               <div className="flex items-center">
                 <Badge
@@ -325,7 +336,7 @@ export function UserTable({
                   variant="outline"
                   className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium px-2.5 py-0.5 rounded-full text-xs"
                 >
-                  Active
+                  Aktif
                 </Badge>
               );
             }
@@ -334,7 +345,7 @@ export function UserTable({
                 variant="outline"
                 className="border-muted text-muted-foreground font-medium px-2.5 py-0.5 rounded-full text-xs"
               >
-                Inactive
+                Tidak Aktif
               </Badge>
             );
           },
@@ -452,7 +463,7 @@ export function UserTable({
                       void navigator.clipboard.writeText(user.username);
                       toast.add({ title: "Username berhasil disalin" });
                     }}
-                    className="gap-2 text-xs"
+                    className="gap-2"
                   >
                     <IconCopy className="size-4 text-muted-foreground" />
                     <span>Salin username</span>
@@ -462,7 +473,7 @@ export function UserTable({
                       void navigator.clipboard.writeText(user.id);
                       toast.add({ title: "ID pengguna berhasil disalin" });
                     }}
-                    className="gap-2 text-xs"
+                    className="gap-2"
                   >
                     <IconId className="size-4 text-muted-foreground" />
                     <span>Salin ID akun</span>
@@ -477,7 +488,7 @@ export function UserTable({
                         onClick={(e) => {
                           e.preventDefault();
                           if (isDeletingThisRow || isDeletingSelected) return;
-                          void handleDeleteSingleUser(user.id, user.username);
+                          setUserToDelete(user);
                         }}
                         className="gap-2"
                       >
@@ -572,9 +583,6 @@ export function UserTable({
         await Promise.all(ids.map((id) => onDeleteUser(id)));
       }
       table.resetRowSelection();
-      toast.add({
-        title: `${ids.length} akun berhasil dihapus`,
-      });
     } finally {
       setIsDeletingSelected(false);
     }
@@ -659,10 +667,8 @@ export function UserTable({
                   variant="outline"
                   size="sm"
                   onClick={handleClearAllFilters}
-                  className="gap-1.5"
                 >
-                  <IconRotate2 className="size-4" />
-                  <span>Reset filter</span>
+                  Reset filter
                 </Button>
               )
             )}
@@ -672,7 +678,7 @@ export function UserTable({
                 render={
                   <Button variant="outline" size="sm" className="gap-1.5">
                     <IconLayoutColumns className="size-4" />
-                    <span>Columns</span>
+                    <span>Kolom</span>
                   </Button>
                 }
               />
@@ -899,6 +905,57 @@ export function UserTable({
           </div>
         </div>
       </div>
+
+      <AlertDialog
+        open={!!userToDelete}
+        onOpenChange={(open) => {
+          const isDeletingCurrent = userToDelete
+            ? deletingUserIds.has(userToDelete.id)
+            : false;
+          if (!open && !isDeletingCurrent) setUserToDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus akun karyawan?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Apakah Anda yakin ingin menghapus akun &ldquo;
+              {userToDelete?.username}&rdquo;? Tindakan ini tidak dapat
+              dibatalkan.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              disabled={
+                userToDelete ? deletingUserIds.has(userToDelete.id) : false
+              }
+            >
+              Batal
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={
+                userToDelete ? deletingUserIds.has(userToDelete.id) : false
+              }
+              onClick={async () => {
+                if (!userToDelete) return;
+                if (deletingUserIds.has(userToDelete.id)) return;
+                await handleDeleteSingleUser(userToDelete.id);
+                setUserToDelete(null);
+              }}
+              className="gap-1.5 bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {userToDelete && deletingUserIds.has(userToDelete.id) && (
+                <Spinner className="size-3.5" />
+              )}
+              <span>
+                {userToDelete && deletingUserIds.has(userToDelete.id)
+                  ? "Menghapus..."
+                  : "Ya, Hapus"}
+              </span>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
