@@ -1,12 +1,14 @@
 import { useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
-import { IconDownload, IconPlus } from "@tabler/icons-react";
+import { IconDownload, IconPlus, IconRefresh } from "@tabler/icons-react";
 
 interface ScheduleHeaderProps {
   title?: string;
   description?: string;
   onAddSchedule?: () => void;
   onExport?: () => void;
+  syncError?: string | null;
+  onSync?: () => void;
 }
 
 export function ScheduleHeader({
@@ -14,6 +16,8 @@ export function ScheduleHeader({
   description = "Kelola jadwal kerja dan penugasan shift karyawan.",
   onAddSchedule,
   onExport,
+  syncError,
+  onSync,
 }: ScheduleHeaderProps) {
   const navigate = useNavigate();
 
@@ -37,6 +41,18 @@ export function ScheduleHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {syncError && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onSync}
+            aria-label="Sinkronkan ulang jadwal shift"
+            title={`${syncError} Klik untuk mencoba sinkronisasi ulang.`}
+            className="text-destructive"
+          >
+            <IconRefresh className="size-4" />
+          </Button>
+        )}
         <Button
           variant="outline"
           size="default"

@@ -56,6 +56,7 @@ export const router = createBrowserRouter([
           { index: true, Component: OverviewPage },
           { path: "schedules", Component: SchedulePage },
           { path: "schedules/new", Component: AddSchedulePage },
+          { path: "schedules/:id/edit", Component: AddSchedulePage },
           { path: "transactions", Component: SalesPage },
           { path: "sales", Component: SalesPage },
           { path: "printer-spike", Component: PrinterSpikePage },

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { id as idLocale } from "date-fns/locale";
 import { cn } from "cn";
 import {
@@ -38,11 +38,15 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { useAuth } from "@/context/auth-context";
+import { ScheduleEditSkeleton } from "../components/ScheduleEditSkeleton";
 import {
   getTodayDateString,
   formatScheduleDate,
+  mapBackendSchedule,
   SCHEDULE_STATUS_CONFIG,
   SHIFT_TYPE_CONFIG,
+  type BackendSchedule,
+  type ScheduleItem,
   type ScheduleStatus,
   type ShiftType,
 } from "../data/scheduleData";
@@ -80,7 +84,7 @@ const SHIFT_TILES: {
   },
   {
     type: "FULLDAY",
-    title: "Full Day",
+    title: "Sehari Penuh",
     hours: "07:00 - 24:00",
     icon: <IconClock className="size-4 text-emerald-500" />,
   },
@@ -111,7 +115,12 @@ function calculateDuration(startTime: string, endTime: string): string | null {
 
 export default function AddSchedulePage() {
   const navigate = useNavigate();
+  const { id } = useParams<{ id?: string }>();
+  const location = useLocation();
   const { authorizedFetch } = useAuth();
+  const isEditing = Boolean(id);
+  const routeSchedule = (location.state as { schedule?: ScheduleItem } | null)
+    ?.schedule;
 
   const [availableUsers, setAvailableUsers] = React.useState<UserOption[]>([]);
   const [isLoadingUsers, setIsLoadingUsers] = React.useState(false);
@@ -133,7 +142,90 @@ export default function AddSchedulePage() {
   const [status, setStatus] = React.useState<ScheduleStatus>("SCHEDULED");
   const [notes, setNotes] = React.useState("");
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [isLoadingSchedule, setIsLoadingSchedule] = React.useState(Boolean(id));
+  const [isScheduleLoaded, setIsScheduleLoaded] = React.useState(!id);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+
+  const applySchedule = React.useCallback((schedule: ScheduleItem) => {
+    setAvailableUsers((users) =>
+      users.some((user) => user.id === schedule.userId)
+        ? users
+        : [
+            ...users,
+            {
+              id: schedule.userId,
+              username: schedule.userName,
+              role: schedule.userRole,
+              isActive: true,
+            },
+          ]
+    );
+    setSelectedUserId(schedule.userId);
+    setUserName(schedule.userName);
+    setUserRole(schedule.userRole);
+    setShiftType(schedule.shiftType);
+    setDate(schedule.date);
+    setStartTime(schedule.startTime);
+    setEndTime(schedule.endTime);
+    setStatus(schedule.status);
+    setNotes(schedule.notes || "");
+  }, []);
+
+  React.useEffect(() => {
+    if (!id) {
+      setIsLoadingSchedule(false);
+      setIsScheduleLoaded(true);
+      return;
+    }
+
+    let active = true;
+    setIsLoadingSchedule(true);
+    setIsScheduleLoaded(false);
+    setErrorMsg(null);
+
+    if (routeSchedule?.id === id) {
+      applySchedule(routeSchedule);
+      setIsLoadingSchedule(false);
+      setIsScheduleLoaded(true);
+      return () => {
+        active = false;
+      };
+    }
+
+    authorizedFetch(`/schedules/${id}`)
+      .then(async (response) => {
+        if (!response.ok) {
+          const body = await response.json().catch(() => null);
+          const message = body?.error?.message || body?.message;
+          throw new Error(
+            message || `Gagal memuat jadwal (${response.status})`
+          );
+        }
+        const body = (await response.json()) as
+          BackendSchedule | { data: BackendSchedule };
+        return mapBackendSchedule("data" in body ? body.data : body);
+      })
+      .then((schedule) => {
+        if (active) {
+          applySchedule(schedule);
+          setIsScheduleLoaded(true);
+        }
+      })
+      .catch((err: unknown) => {
+        if (active) {
+          setErrorMsg(
+            err instanceof Error ? err.message : "Gagal memuat data jadwal"
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoadingSchedule(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [applySchedule, authorizedFetch, id, routeSchedule]);
 
   const selectedDate = React.useMemo(() => {
     if (!date) return undefined;
@@ -152,8 +244,14 @@ export default function AddSchedulePage() {
       .then((data: UserOption[]) => {
         if (active && Array.isArray(data)) {
           const activeList = data.filter((u) => u.isActive);
-          setAvailableUsers(activeList);
-          if (activeList.length > 0 && !selectedUserId) {
+          setAvailableUsers((users) => [
+            ...activeList,
+            ...users.filter(
+              (user) =>
+                !activeList.some((activeUser) => activeUser.id === user.id)
+            ),
+          ]);
+          if (!isEditing && activeList.length > 0 && !selectedUserId) {
             setSelectedUserId(activeList[0].id);
             setUserName(activeList[0].username);
             setUserRole(activeList[0].role);
@@ -170,7 +268,7 @@ export default function AddSchedulePage() {
     return () => {
       active = false;
     };
-  }, [authorizedFetch, selectedUserId]);
+  }, [authorizedFetch, isEditing, selectedUserId]);
 
   const handleShiftTypeChange = (newType: ShiftType) => {
     setShiftType(newType);
@@ -211,6 +309,14 @@ export default function AddSchedulePage() {
     );
   }, []);
 
+  if (isEditing && isLoadingSchedule) {
+    return (
+      <div className="flex w-full justify-center p-4 md:p-6 lg:p-8">
+        <ScheduleEditSkeleton />
+      </div>
+    );
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -242,32 +348,39 @@ export default function AddSchedulePage() {
     const shiftName = `${shiftLabelPrefix} (${roleLabel})`;
 
     try {
-      const response = await authorizedFetch("/schedules", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userId: selectedUserId,
-          shiftType,
-          shiftName,
-          date,
-          startTime: startTime.trim(),
-          endTime: endTime.trim(),
-          status,
-          notes: notes.trim() || undefined,
-        }),
-      });
+      const response = await authorizedFetch(
+        isEditing ? `/schedules/${id}` : "/schedules",
+        {
+          method: isEditing ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: selectedUserId,
+            shiftType,
+            shiftName,
+            date,
+            startTime: startTime.trim(),
+            endTime: endTime.trim(),
+            status,
+            notes: notes.trim() || undefined,
+          }),
+        }
+      );
 
       if (!response.ok) {
         const body = await response.json().catch(() => null);
         const errDetail =
-          body?.message || `Gagal menambahkan jadwal (${response.status})`;
+          body?.error?.message ||
+          body?.message ||
+          `${isEditing ? "Gagal memperbarui" : "Gagal menambahkan"} jadwal (${response.status})`;
         throw new Error(
           Array.isArray(errDetail) ? errDetail.join(", ") : String(errDetail)
         );
       }
 
       toast.add({
-        title: "Jadwal Shift Berhasil Dibuat",
+        title: isEditing
+          ? "Jadwal Shift Berhasil Diperbarui"
+          : "Jadwal Shift Berhasil Dibuat",
         description: `Jadwal untuk ${userName || "karyawan"} pada tanggal ${formatScheduleDate(date)} telah tersimpan.`,
         type: "success",
       });
@@ -306,7 +419,7 @@ export default function AddSchedulePage() {
             </Button>
             <div>
               <h1 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">
-                Tambah Jadwal Shift
+                {isEditing ? "Ubah Jadwal Shift" : "Tambah Jadwal Shift"}
               </h1>
             </div>
           </div>
@@ -326,7 +439,12 @@ export default function AddSchedulePage() {
             <Button
               type="submit"
               form="add-schedule-form"
-              disabled={isSubmitting || isLoadingUsers}
+              disabled={
+                isSubmitting ||
+                isLoadingUsers ||
+                isLoadingSchedule ||
+                !isScheduleLoaded
+              }
               className="gap-2 shadow-xs"
             >
               {isSubmitting ? (
@@ -334,7 +452,13 @@ export default function AddSchedulePage() {
               ) : (
                 <IconCheck className="size-4" />
               )}
-              <span>{isSubmitting ? "Menyimpan..." : "Simpan Jadwal"}</span>
+              <span>
+                {isSubmitting
+                  ? "Menyimpan..."
+                  : isEditing
+                    ? "Simpan Perubahan"
+                    : "Simpan Jadwal"}
+              </span>
             </Button>
           </div>
         </div>
@@ -379,7 +503,7 @@ export default function AddSchedulePage() {
                 <div className="space-y-2">
                   <Label
                     htmlFor="employee-select"
-                    className="text-xs md:text-sm font-medium"
+                    className="text-sm font-medium"
                   >
                     Karyawan <span className="text-destructive">*</span>
                   </Label>
@@ -391,7 +515,7 @@ export default function AddSchedulePage() {
                   >
                     <SelectTrigger
                       id="employee-select"
-                      className="w-full flex items-center justify-between text-xs md:text-sm h-10"
+                      className="w-full flex items-center justify-between text-sm h-10"
                     >
                       <SelectValue
                         placeholder={
@@ -413,7 +537,7 @@ export default function AddSchedulePage() {
                               <span className="font-medium">{u.username}</span>
                               <Badge
                                 variant="outline"
-                                className="text-[10px] px-1.5 py-0 uppercase"
+                                className="px-2 py-0.5 text-xs"
                               >
                                 {u.role === "CASHIER"
                                   ? "Kasir"
@@ -436,7 +560,7 @@ export default function AddSchedulePage() {
 
                 {/* Tipe Shift Cards */}
                 <div className="space-y-2">
-                  <Label className="text-xs md:text-sm font-medium">
+                  <Label className="text-sm font-medium">
                     Tipe Shift <span className="text-destructive">*</span>
                   </Label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -458,10 +582,10 @@ export default function AddSchedulePage() {
                               {tile.icon}
                             </div>
                             <div>
-                              <div className="text-xs md:text-sm font-semibold text-foreground">
+                              <div className="text-sm font-semibold text-foreground">
                                 {tile.title}
                               </div>
-                              <div className="text-[11px] text-muted-foreground">
+                              <div className="text-xs text-muted-foreground">
                                 {tile.hours}
                               </div>
                             </div>
@@ -492,7 +616,7 @@ export default function AddSchedulePage() {
                   <div className="space-y-2">
                     <Label
                       htmlFor="schedule-date"
-                      className="text-xs md:text-sm font-medium"
+                      className="text-sm font-medium"
                     >
                       Tanggal Shift <span className="text-destructive">*</span>
                     </Label>
@@ -508,7 +632,7 @@ export default function AddSchedulePage() {
                             variant="outline"
                             disabled={isSubmitting}
                             className={cn(
-                              "h-10 w-full justify-start text-left font-normal text-xs md:text-sm px-3",
+                              "h-10 w-full justify-start text-left font-normal text-sm px-3",
                               !date && "text-muted-foreground"
                             )}
                           >
@@ -548,13 +672,13 @@ export default function AddSchedulePage() {
                   {/* Jam Kerja */}
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <Label className="text-xs md:text-sm font-medium">
+                      <Label className="text-sm font-medium">
                         Jam Kerja <span className="text-destructive">*</span>
                       </Label>
                       {duration && (
                         <Badge
                           variant="secondary"
-                          className="text-[10px] px-1.5 py-0 font-normal"
+                          className="px-2 py-0.5 text-xs font-normal"
                         >
                           {duration}
                         </Badge>
@@ -567,7 +691,7 @@ export default function AddSchedulePage() {
                         placeholder="07:00"
                         value={startTime}
                         onChange={(e) => setStartTime(e.target.value)}
-                        className="h-10 text-xs md:text-sm text-center"
+                        className="h-10 text-sm text-center"
                         disabled={isSubmitting}
                         required
                       />
@@ -577,7 +701,7 @@ export default function AddSchedulePage() {
                         placeholder="16:00"
                         value={endTime}
                         onChange={(e) => setEndTime(e.target.value)}
-                        className="h-10 text-xs md:text-sm text-center"
+                        className="h-10 text-sm text-center"
                         disabled={isSubmitting}
                         required
                       />
@@ -589,7 +713,7 @@ export default function AddSchedulePage() {
                 <div className="space-y-2">
                   <Label
                     htmlFor="schedule-notes"
-                    className="text-xs md:text-sm font-medium"
+                    className="text-sm font-medium"
                   >
                     Catatan Penugasan (Opsional)
                   </Label>
@@ -598,10 +722,10 @@ export default function AddSchedulePage() {
                     placeholder="Contoh: Kasir Meja 1, serah terima uang modal awal shift"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="h-10 text-xs md:text-sm"
+                    className="h-10 text-sm"
                     disabled={isSubmitting}
                   />
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Instruksi operasional tambahan bagi karyawan selama shift
                     bertugas.
                   </p>
@@ -615,7 +739,7 @@ export default function AddSchedulePage() {
             {/* Card: Status Penugasan */}
             <Card>
               <CardHeader>
-                <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <CardTitle className="text-base font-semibold flex items-center gap-2">
                   <IconClock className="size-4 text-primary" />
                   <span>Status Penugasan</span>
                 </CardTitle>
@@ -629,7 +753,7 @@ export default function AddSchedulePage() {
                   }}
                   disabled={isSubmitting}
                 >
-                  <SelectTrigger className="w-full flex items-center justify-between text-xs md:text-sm h-10">
+                  <SelectTrigger className="w-full flex items-center justify-between text-sm h-10">
                     <SelectValue>
                       {SCHEDULE_STATUS_CONFIG[status]?.label || status}
                     </SelectValue>
@@ -650,7 +774,7 @@ export default function AddSchedulePage() {
                   </SelectContent>
                 </Select>
 
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-sm text-muted-foreground leading-relaxed">
                   {STATUS_DESCRIPTIONS[status]}
                 </p>
               </CardContent>
@@ -659,12 +783,12 @@ export default function AddSchedulePage() {
             {/* Card: Ringkasan Shift */}
             <Card>
               <CardHeader>
-                <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <CardTitle className="text-base font-semibold flex items-center gap-2">
                   <IconInfoCircle className="size-4 text-primary" />
                   <span>Ringkasan Shift</span>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3 text-xs">
+              <CardContent className="space-y-4 text-sm">
                 <div className="flex items-center justify-between pb-2 border-b border-border">
                   <span className="text-muted-foreground flex items-center gap-1.5">
                     <IconUser className="size-3.5 text-muted-foreground" />
@@ -675,7 +799,7 @@ export default function AddSchedulePage() {
                       {userName || "-"}
                     </span>
                     {userRole && (
-                      <span className="text-[11px] text-muted-foreground ml-1.5">
+                      <span className="text-xs text-muted-foreground ml-1.5">
                         (
                         {userRole === "CASHIER"
                           ? "Kasir"
@@ -708,7 +832,7 @@ export default function AddSchedulePage() {
                       {startTime} - {endTime}
                     </span>
                     {duration && (
-                      <div className="text-[11px] text-muted-foreground">
+                      <div className="text-xs text-muted-foreground">
                         {duration}
                       </div>
                     )}
@@ -720,7 +844,7 @@ export default function AddSchedulePage() {
                   <Badge
                     variant="outline"
                     className={cn(
-                      "text-[10px] font-medium",
+                      "text-xs font-medium",
                       SHIFT_TYPE_CONFIG[shiftType].color
                     )}
                   >

@@ -158,7 +158,7 @@ export function ScheduleFilterBar({
                     className="flex items-center justify-center size-7 text-muted-foreground hover:text-foreground hover:bg-muted/60 rounded-r-lg transition-colors cursor-pointer"
                   >
                     <IconDotsVertical className="size-3.5" />
-                    <span className="sr-only">Options</span>
+                    <span className="sr-only">Opsi</span>
                   </button>
                 }
               />
@@ -169,7 +169,7 @@ export function ScheduleFilterBar({
                     className="gap-2"
                   >
                     <IconX className="size-3.5 text-muted-foreground" />
-                    <span>Clear condition</span>
+                    <span>Hapus kondisi</span>
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem
@@ -178,7 +178,7 @@ export function ScheduleFilterBar({
                   className="gap-2"
                 >
                   <IconTrash className="size-3.5" />
-                  <span>Remove filter</span>
+                  <span>Hapus filter</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -190,9 +190,9 @@ export function ScheduleFilterBar({
       <Popover open={filterMenuOpen} onOpenChange={setFilterMenuOpen}>
         <PopoverTrigger
           render={
-            <Button variant="outline" size="sm" className="gap-2 h-8">
+            <Button variant="outline" size="sm" className="gap-1.5">
               <IconAdjustmentsHorizontal className="size-4" />
-              <span>Filters</span>
+              <span>Filter</span>
             </Button>
           }
         />
@@ -324,7 +324,7 @@ function ConditionPopover({
                 className="h-7 text-xs px-2 gap-1"
               >
                 <IconX className="size-3.5" />
-                <span>Clear</span>
+                <span>Bersihkan</span>
               </Button>
               <Button
                 type="submit"
@@ -332,7 +332,7 @@ function ConditionPopover({
                 className="h-7 text-xs px-2.5 gap-1"
               >
                 <IconCheck className="size-3.5" />
-                <span>Apply</span>
+                <span>Terapkan</span>
               </Button>
             </div>
           </form>
@@ -374,7 +374,7 @@ function ConditionPopover({
                 className="h-7 text-xs px-2 gap-1"
               >
                 <IconX className="size-3.5" />
-                <span>Clear</span>
+                <span>Bersihkan</span>
               </Button>
               <Button
                 type="submit"
@@ -382,7 +382,7 @@ function ConditionPopover({
                 className="h-7 text-xs px-2.5 gap-1"
               >
                 <IconCheck className="size-3.5" />
-                <span>Apply</span>
+                <span>Terapkan</span>
               </Button>
             </div>
           </form>

@@ -1,12 +1,8 @@
-import * as React from "react";
 import { useNavigate } from "react-router";
-import { IconAlertCircle, IconRefresh } from "@tabler/icons-react";
-import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { ScheduleHeader } from "../components/ScheduleHeader";
 import { ScheduleStatsCards } from "../components/ScheduleStatsCards";
 import { ScheduleTable } from "../components/ScheduleTable";
-import { ScheduleFormDialog } from "../components/ScheduleFormDialog";
 import { useScheduleData } from "../hooks/useScheduleData";
 import type { ScheduleItem } from "../data/scheduleData";
 
@@ -17,24 +13,19 @@ export default function SchedulePage() {
     isLoading,
     error,
     refetch,
-    createSchedule,
-    updateSchedule,
     updateScheduleStatus,
     deleteSchedule,
     deleteMultiple,
   } = useScheduleData();
-
-  const [dialogOpen, setDialogOpen] = React.useState(false);
-  const [editingSchedule, setEditingSchedule] =
-    React.useState<ScheduleItem | null>(null);
 
   const handleOpenAdd = () => {
     navigate("/dashboard/schedules/new");
   };
 
   const handleOpenEdit = (schedule: ScheduleItem) => {
-    setEditingSchedule(schedule);
-    setDialogOpen(true);
+    navigate(`/dashboard/schedules/${schedule.id}/edit`, {
+      state: { schedule },
+    });
   };
 
   const handleExport = (selectedSchedules?: ScheduleItem[]) => {
@@ -80,25 +71,9 @@ export default function SchedulePage() {
       <ScheduleHeader
         onExport={() => handleExport()}
         onAddSchedule={handleOpenAdd}
+        syncError={error}
+        onSync={() => void refetch()}
       />
-
-      {error && (
-        <div className="mx-4 md:mx-6 rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-destructive flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <IconAlertCircle className="size-5 shrink-0" />
-            <span className="text-sm font-medium">{error}</span>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void refetch()}
-            className="gap-1.5"
-          >
-            <IconRefresh className="size-4" />
-            <span>Coba lagi</span>
-          </Button>
-        </div>
-      )}
 
       <ScheduleStatsCards schedules={schedules} isLoading={isLoading} />
 
@@ -110,19 +85,6 @@ export default function SchedulePage() {
         onDeleteSchedule={deleteSchedule}
         onDeleteMultiple={deleteMultiple}
         onExport={handleExport}
-      />
-
-      <ScheduleFormDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        schedule={editingSchedule}
-        onSubmit={async (values) => {
-          if (editingSchedule) {
-            return await updateSchedule(editingSchedule.id, values);
-          } else {
-            return await createSchedule(values);
-          }
-        }}
       />
     </div>
   );

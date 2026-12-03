@@ -14,7 +14,6 @@ import {
   IconId,
   IconLayoutColumns,
   IconPlayerPlay,
-  IconRotate2,
   IconTrash,
   IconUser,
   IconX,
@@ -451,7 +450,7 @@ export function ScheduleTable({
                       void navigator.clipboard.writeText(schedule.userName);
                       toast.add({ title: "Nama staf berhasil disalin" });
                     }}
-                    className="gap-2 text-xs"
+                    className="gap-2"
                   >
                     <IconCopy className="size-4 text-muted-foreground" />
                     <span>Salin nama staf</span>
@@ -461,7 +460,7 @@ export function ScheduleTable({
                       void navigator.clipboard.writeText(schedule.id);
                       toast.add({ title: "ID jadwal berhasil disalin" });
                     }}
-                    className="gap-2 text-xs"
+                    className="gap-2"
                   >
                     <IconId className="size-4 text-muted-foreground" />
                     <span>Salin ID jadwal</span>
@@ -633,10 +632,8 @@ export function ScheduleTable({
                   variant="outline"
                   size="sm"
                   onClick={handleClearAllFilters}
-                  className="gap-1.5"
                 >
-                  <IconRotate2 className="size-4" />
-                  <span>Reset filter</span>
+                  Reset filter
                 </Button>
               )
             )}
@@ -646,7 +643,7 @@ export function ScheduleTable({
                 render={
                   <Button variant="outline" size="sm" className="gap-1.5">
                     <IconLayoutColumns className="size-4" />
-                    <span>Columns</span>
+                    <span>Kolom</span>
                   </Button>
                 }
               />
