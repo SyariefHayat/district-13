@@ -1,12 +1,14 @@
 import { useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
-import { IconDownload, IconPlus } from "@tabler/icons-react";
+import { IconDownload, IconPlus, IconRefresh } from "@tabler/icons-react";
 
 interface DiscountHeaderProps {
   title?: string;
   description?: string;
   onAddDiscount?: () => void;
   onExport?: () => void;
+  syncError?: string | null;
+  onSync?: () => void;
 }
 
 export function DiscountHeader({
@@ -14,6 +16,8 @@ export function DiscountHeader({
   description = "Kelola diskon khusus teman & kerabat yang datang ke warkop tanpa syarat minimum belanja.",
   onAddDiscount,
   onExport,
+  syncError,
+  onSync,
 }: DiscountHeaderProps) {
   const navigate = useNavigate();
 
@@ -37,6 +41,18 @@ export function DiscountHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {syncError && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onSync}
+            aria-label="Sinkronkan ulang data diskon"
+            title={`${syncError} Klik untuk mencoba sinkronisasi ulang.`}
+            className="text-destructive"
+          >
+            <IconRefresh className="size-4" />
+          </Button>
+        )}
         <Button
           variant="outline"
           size="default"

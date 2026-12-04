@@ -159,14 +159,14 @@ export function DiscountFilterBar({
                   <DropdownMenuItem
                     onClick={() => handleClearFilterValue(filter.id)}
                   >
-                    Hapus filter
+                    Hapus kondisi
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem
                   variant="destructive"
                   onClick={() => handleRemoveFilter(filter.id)}
                 >
-                  Hapus filter ini
+                  Hapus filter
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -178,7 +178,7 @@ export function DiscountFilterBar({
       <Popover open={filterMenuOpen} onOpenChange={setFilterMenuOpen}>
         <PopoverTrigger
           render={
-            <Button variant="outline" size="sm" className="gap-2 h-8">
+            <Button variant="outline" size="sm" className="gap-1.5">
               <IconAdjustmentsHorizontal className="size-4" />
               <span>Filter</span>
             </Button>
@@ -187,7 +187,7 @@ export function DiscountFilterBar({
         <PopoverContent align="start" className="w-56 p-1">
           <div className="p-1 pb-1.5 border-b border-border/50">
             <Input
-              placeholder="Cari atribut filter..."
+              placeholder="Cari atribut..."
               value={attributeSearch}
               onChange={(e) => setAttributeSearch(e.target.value)}
               className="h-8 text-xs bg-transparent border-none shadow-none focus-visible:ring-0 px-2"
@@ -261,7 +261,7 @@ function ConditionPopover({
                   : "text-muted-foreground"
               }
             >
-              {filter.displayValue || "Pilih filter"}
+              {filter.displayValue || "Pilih kondisi"}
             </span>
           </button>
         }
@@ -301,20 +301,20 @@ function ConditionPopover({
                 </button>
               )}
             </div>
-            <div className="flex justify-between items-center pt-1 border-t border-border/50">
+            <div className="flex items-center justify-between pt-1">
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 text-xs"
+                className="h-7 px-2 text-xs"
                 onClick={() => {
                   onClear();
                   onOpenChange(false);
                 }}
               >
-                Reset
+                Bersihkan
               </Button>
-              <Button type="submit" size="sm" className="h-7 text-xs">
+              <Button type="submit" size="sm" className="h-7 px-2.5 text-xs">
                 Terapkan
               </Button>
             </div>

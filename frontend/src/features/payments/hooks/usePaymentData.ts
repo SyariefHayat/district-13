@@ -421,14 +421,8 @@ export function usePaymentData(options?: UsePaymentDataOptions) {
           newItem,
           ...prev.filter((p) => p.code !== newItem.code),
         ]);
-        toast.add({
-          title: `Metode ${newItem.name} berhasil ditambahkan`,
-        });
         return true;
       } catch {
-        toast.add({
-          title: "Gagal menambahkan metode pembayaran",
-        });
         return false;
       }
     },
@@ -467,14 +461,8 @@ export function usePaymentData(options?: UsePaymentDataOptions) {
               : item
           )
         );
-        toast.add({
-          title: "Metode pembayaran berhasil diperbarui",
-        });
         return true;
       } catch {
-        toast.add({
-          title: "Gagal memperbarui metode pembayaran",
-        });
         return false;
       }
     },

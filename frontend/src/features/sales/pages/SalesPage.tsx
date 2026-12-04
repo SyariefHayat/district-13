@@ -1,5 +1,4 @@
 import * as React from "react";
-import { IconAlertCircle } from "@tabler/icons-react";
 import { toast } from "@/components/ui/toast";
 import { SalesHeader } from "../components/SalesHeader";
 import { SalesStatsCards } from "../components/SalesStatsCards";
@@ -14,6 +13,7 @@ export default function SalesPage() {
     transactions,
     isLoading,
     error,
+    refetch,
     getTransactionDetail,
     voidTransaction,
   } = useSalesData();
@@ -79,14 +79,11 @@ export default function SalesPage() {
 
   return (
     <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-      <SalesHeader onExport={() => handleExport()} />
-
-      {error && (
-        <div className="mx-4 md:mx-6 rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-destructive flex items-center gap-2">
-          <IconAlertCircle className="size-5 shrink-0" />
-          <span className="text-sm font-medium">{error}</span>
-        </div>
-      )}
+      <SalesHeader
+        onExport={() => handleExport()}
+        syncError={error}
+        onSync={() => void refetch()}
+      />
 
       <SalesStatsCards transactions={transactions} isLoading={isLoading} />
 

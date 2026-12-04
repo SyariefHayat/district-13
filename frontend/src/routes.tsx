@@ -8,7 +8,11 @@ import {
   ProductDetailPage,
 } from "./features/product";
 import { AddonPage } from "./features/addons";
-import { DiscountPage, AddDiscountPage } from "./features/discounts";
+import {
+  DiscountPage,
+  AddDiscountPage,
+  EditDiscountPage,
+} from "./features/discounts";
 import { SchedulePage, AddSchedulePage } from "./features/schedules";
 import { UserPage, AddUserPage, EditUserPage } from "./features/users";
 import {
@@ -25,7 +29,11 @@ import {
   CashierAuditPage,
   AuditLogPage,
 } from "./features/reports";
-import { PaymentPage, AddPaymentPage } from "./features/payments";
+import {
+  PaymentPage,
+  AddPaymentPage,
+  EditPaymentPage,
+} from "./features/payments";
 import { CashierDashboardPage } from "./features/cashier";
 import { PosPage } from "./features/pos";
 import { AdminDashboardPage } from "./features/admin";
@@ -106,10 +114,10 @@ export const router = createBrowserRouter([
               { path: "addons", Component: AddonPage },
               { path: "discounts", Component: DiscountPage },
               { path: "discounts/new", Component: AddDiscountPage },
-              { path: "discounts/:id/edit", Component: AddDiscountPage },
+              { path: "discounts/:id/edit", Component: EditDiscountPage },
               { path: "payments", Component: PaymentPage },
               { path: "payments/new", Component: AddPaymentPage },
-              { path: "payments/:id/edit", Component: AddPaymentPage },
+              { path: "payments/:id/edit", Component: EditPaymentPage },
 
               // Inventory & Stocks
               { path: "stocks", Component: WarehousePage },

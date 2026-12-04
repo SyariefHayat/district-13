@@ -131,7 +131,7 @@ export function DiscountPeriod({
                         type="button"
                         variant="outline"
                         className={cn(
-                          "w-full justify-start text-left font-normal text-xs md:text-sm px-3 h-9",
+                          "h-10 w-full justify-start px-3 text-left text-sm font-normal",
                           !field.value && "text-zinc-500"
                         )}
                       >
@@ -202,7 +202,7 @@ export function DiscountPeriod({
                         type="button"
                         variant="outline"
                         className={cn(
-                          "w-full justify-start text-left font-normal text-xs md:text-sm px-3 h-9",
+                          "h-10 w-full justify-start px-3 text-left text-sm font-normal",
                           !field.value && "text-zinc-500"
                         )}
                       >

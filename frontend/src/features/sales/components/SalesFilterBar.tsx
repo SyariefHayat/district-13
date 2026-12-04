@@ -164,7 +164,7 @@ export function SalesFilterBar({
                     className="flex items-center justify-center size-7 text-muted-foreground hover:text-foreground hover:bg-muted/60 rounded-r-lg transition-colors cursor-pointer"
                   >
                     <IconDotsVertical className="size-3.5" />
-                    <span className="sr-only">Options</span>
+                    <span className="sr-only">Opsi</span>
                   </button>
                 }
               />
@@ -175,7 +175,7 @@ export function SalesFilterBar({
                     className="gap-2"
                   >
                     <IconX className="size-3.5 text-muted-foreground" />
-                    <span>Clear condition</span>
+                    <span>Hapus kondisi</span>
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem
@@ -184,7 +184,7 @@ export function SalesFilterBar({
                   className="gap-2"
                 >
                   <IconTrash className="size-3.5" />
-                  <span>Remove filter</span>
+                  <span>Hapus filter</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -192,20 +192,20 @@ export function SalesFilterBar({
         );
       })}
 
-      {/* Filters Button with Dropdown */}
+      {/* Tombol filter dengan menu dropdown */}
       <Popover open={filterMenuOpen} onOpenChange={setFilterMenuOpen}>
         <PopoverTrigger
           render={
-            <Button variant="outline" size="sm" className="gap-2 h-8">
+            <Button variant="outline" size="sm" className="gap-1.5">
               <IconAdjustmentsHorizontal className="size-4" />
-              <span>Filters</span>
+              <span>Filter</span>
             </Button>
           }
         />
         <PopoverContent align="start" className="w-56 p-1">
           <div className="p-1 pb-1.5 border-b border-border/50">
             <Input
-              placeholder="Cari kolom filter..."
+              placeholder="Cari atribut..."
               value={attributeSearch}
               onChange={(e) => setAttributeSearch(e.target.value)}
               className="h-8 text-xs bg-transparent border-none shadow-none focus-visible:ring-0 px-2"
@@ -229,7 +229,7 @@ export function SalesFilterBar({
             })}
             {filteredAttributes.length === 0 && (
               <div className="py-3 text-center text-xs text-muted-foreground">
-                Tidak ada kolom ditemukan
+                Atribut tidak ditemukan
               </div>
             )}
           </div>
@@ -479,7 +479,7 @@ function ConditionPopover({
                 className="h-7 text-xs px-2 gap-1"
               >
                 <IconX className="size-3.5" />
-                <span>Clear</span>
+                <span>Bersihkan</span>
               </Button>
               <Button
                 type="submit"
@@ -487,7 +487,7 @@ function ConditionPopover({
                 className="h-7 text-xs px-2.5 gap-1"
               >
                 <IconCheck className="size-3.5" />
-                <span>Apply</span>
+                <span>Terapkan</span>
               </Button>
             </div>
           </form>

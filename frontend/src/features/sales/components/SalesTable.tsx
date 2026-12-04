@@ -12,8 +12,6 @@ import {
   IconLayoutColumns,
   IconReceipt,
   IconReceiptOff,
-  IconRotate2,
-  IconX,
 } from "@tabler/icons-react";
 import {
   columnFilteringFeature,
@@ -429,7 +427,7 @@ export function SalesTable({
                         className="gap-2 cursor-pointer text-destructive focus:text-destructive"
                       >
                         <IconReceiptOff className="size-4" />
-                        <span>Void Transaksi</span>
+                        <span>Batalkan transaksi</span>
                       </DropdownMenuItem>
                     </>
                   )}
@@ -530,10 +528,8 @@ export function SalesTable({
                 variant="outline"
                 size="sm"
                 onClick={() => table.resetRowSelection()}
-                className="gap-1.5"
               >
-                <IconX className="size-4" />
-                <span>Batal</span>
+                Batal
               </Button>
             ) : (
               filters.length > 0 && (
@@ -541,10 +537,8 @@ export function SalesTable({
                   variant="outline"
                   size="sm"
                   onClick={handleClearAllFilters}
-                  className="gap-1.5"
                 >
-                  <IconRotate2 className="size-4" />
-                  <span>Reset filter</span>
+                  Reset filter
                 </Button>
               )
             )}
@@ -554,7 +548,7 @@ export function SalesTable({
                 render={
                   <Button variant="outline" size="sm" className="gap-1.5">
                     <IconLayoutColumns className="size-4" />
-                    <span>Columns</span>
+                    <span>Kolom</span>
                   </Button>
                 }
               />

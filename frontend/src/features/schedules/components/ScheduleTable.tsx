@@ -377,7 +377,7 @@ export function ScheduleTable({
           id: "notes",
           header: "Catatan",
           cell: ({ row }) => (
-            <span className="text-xs text-muted-foreground line-clamp-1 max-w-[200px]">
+            <span className="text-xs text-muted-foreground line-clamp-1 max-w-50">
               {row.original.notes || "-"}
             </span>
           ),

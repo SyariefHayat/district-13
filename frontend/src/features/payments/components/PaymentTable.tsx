@@ -18,7 +18,6 @@ import {
   IconToggleLeft,
   IconToggleRight,
   IconTrash,
-  IconX,
 } from "@tabler/icons-react";
 import {
   columnFilteringFeature,
@@ -68,6 +67,16 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { Spinner } from "@/components/ui/spinner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   formatPaymentAmount,
   PAYMENT_TYPE_LABELS,
@@ -216,6 +225,12 @@ export function PaymentTable({
     pageSize: 10,
   });
   const [isDeletingSelected, setIsDeletingSelected] = React.useState(false);
+  const [isBulkDeleteOpen, setIsBulkDeleteOpen] = React.useState(false);
+  const [bulkDeleteCount, setBulkDeleteCount] = React.useState(0);
+  const [paymentToDelete, setPaymentToDelete] = React.useState<{
+    id: string;
+    name: string;
+  } | null>(null);
   const [deletingPaymentIds, setDeletingPaymentIds] = React.useState<
     Set<string>
   >(() => new Set());
@@ -366,7 +381,7 @@ export function PaymentTable({
               className="-ml-3 h-8 gap-1 font-medium hover:bg-transparent text-muted-foreground hover:text-foreground"
               onClick={() => column.toggleSorting()}
             >
-              <span>Volume & Trx</span>
+              <span>Omzet & Transaksi</span>
               <IconArrowsSort className="size-3.5 text-muted-foreground" />
             </Button>
           ),
@@ -377,7 +392,7 @@ export function PaymentTable({
               </span>
               <span className="text-xs text-muted-foreground tabular-nums">
                 {(row.original.transactionCount ?? 0).toLocaleString("id-ID")}{" "}
-                trx
+                transaksi
               </span>
             </div>
           ),
@@ -415,13 +430,15 @@ export function PaymentTable({
               className="-ml-3 h-8 gap-1 font-medium hover:bg-transparent text-muted-foreground hover:text-foreground"
               onClick={() => column.toggleSorting()}
             >
-              <span>Settlement</span>
+              <span>Waktu Pencairan</span>
               <IconArrowsSort className="size-3.5 text-muted-foreground" />
             </Button>
           ),
           cell: ({ row }) => (
             <span className="text-xs text-muted-foreground whitespace-nowrap">
-              {row.original.settlementTime}
+              {row.original.settlementTime.toLowerCase().includes("real-time")
+                ? "Langsung"
+                : row.original.settlementTime}
             </span>
           ),
         }),
@@ -456,7 +473,7 @@ export function PaymentTable({
                   variant="outline"
                   className="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium px-2.5 py-0.5 rounded-full text-xs"
                 >
-                  Maintenance
+                  Pemeliharaan
                 </Badge>
               );
             }
@@ -495,14 +512,14 @@ export function PaymentTable({
                     className="gap-2"
                   >
                     <IconEye className="size-4" />
-                    <span>Lihat Detail</span>
+                    <span>Lihat detail metode</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => onEditPayment?.(row.original)}
                     className="gap-2"
                   >
                     <IconPencil className="size-4" />
-                    <span>Edit Metode</span>
+                    <span>Ubah metode</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => onToggleStatus?.(row.original.id)}
@@ -522,10 +539,10 @@ export function PaymentTable({
                     variant="destructive"
                     disabled={isDeleting}
                     onClick={() =>
-                      void handleDeleteSinglePayment(
-                        row.original.id,
-                        row.original.name
-                      )
+                      setPaymentToDelete({
+                        id: row.original.id,
+                        name: row.original.name,
+                      })
                     }
                     className="gap-2"
                   >
@@ -601,6 +618,7 @@ export function PaymentTable({
       });
     } finally {
       setIsDeletingSelected(false);
+      setIsBulkDeleteOpen(false);
     }
   };
 
@@ -646,7 +664,10 @@ export function PaymentTable({
                 variant="destructive"
                 size="sm"
                 className="gap-1.5 bg-red-500/15 text-red-600 hover:bg-red-500/25 border border-red-500/30 shadow-none dark:bg-red-500/20 dark:text-red-400"
-                onClick={handleDeleteSelected}
+                onClick={() => {
+                  setBulkDeleteCount(selectedCount);
+                  setIsBulkDeleteOpen(true);
+                }}
                 disabled={isDeletingSelected}
               >
                 {isDeletingSelected ? (
@@ -669,11 +690,9 @@ export function PaymentTable({
               <Button
                 variant="outline"
                 size="sm"
-                className="gap-1.5"
                 onClick={() => table.resetRowSelection()}
               >
-                <IconX className="size-4" />
-                <span>Batal</span>
+                Batal
               </Button>
             ) : (
               filters.length > 0 && (
@@ -709,9 +728,9 @@ export function PaymentTable({
                       method: "Metode",
                       type: "Tipe",
                       fee: "Biaya MDR",
-                      volume: "Volume & Trx",
+                      volume: "Omzet & Transaksi",
                       provider: "Akun/ID",
-                      settlement: "Settlement",
+                      settlement: "Waktu Pencairan",
                       status: "Status",
                     };
                     return (
@@ -923,6 +942,101 @@ export function PaymentTable({
           </div>
         </div>
       </div>
+
+      <AlertDialog
+        open={isBulkDeleteOpen}
+        onOpenChange={(open) => {
+          if (!open && !isDeletingSelected) setIsBulkDeleteOpen(false);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Hapus {bulkDeleteCount} Metode Pembayaran?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Tindakan ini tidak dapat dibatalkan. {bulkDeleteCount} metode
+              pembayaran yang dipilih akan dihapus secara permanen.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeletingSelected}>
+              Batal
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isDeletingSelected}
+              onClick={() => void handleDeleteSelected()}
+              className="gap-1.5 bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeletingSelected && <Spinner className="size-3.5" />}
+              <span>{isDeletingSelected ? "Menghapus..." : "Ya, Hapus"}</span>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={!!paymentToDelete}
+        onOpenChange={(open) => {
+          const isDeletingCurrent = paymentToDelete
+            ? deletingPaymentIds.has(paymentToDelete.id)
+            : false;
+          if (!open && !isDeletingCurrent) setPaymentToDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus Metode Pembayaran?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Apakah Anda yakin ingin menghapus metode pembayaran &ldquo;
+              {paymentToDelete?.name}&rdquo;? Tindakan ini tidak dapat
+              dibatalkan dan akan menghapus metode tersebut secara permanen.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              disabled={
+                paymentToDelete
+                  ? deletingPaymentIds.has(paymentToDelete.id)
+                  : false
+              }
+            >
+              Batal
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={
+                paymentToDelete
+                  ? deletingPaymentIds.has(paymentToDelete.id)
+                  : false
+              }
+              onClick={async () => {
+                if (
+                  !paymentToDelete ||
+                  deletingPaymentIds.has(paymentToDelete.id)
+                ) {
+                  return;
+                }
+                await handleDeleteSinglePayment(
+                  paymentToDelete.id,
+                  paymentToDelete.name
+                );
+                setPaymentToDelete(null);
+              }}
+              className="gap-1.5 bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {paymentToDelete &&
+                deletingPaymentIds.has(paymentToDelete.id) && (
+                  <Spinner className="size-3.5" />
+                )}
+              <span>
+                {paymentToDelete && deletingPaymentIds.has(paymentToDelete.id)
+                  ? "Menghapus..."
+                  : "Ya, Hapus"}
+              </span>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

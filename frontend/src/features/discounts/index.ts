@@ -1,5 +1,6 @@
 export { default as DiscountPage } from "./pages/DiscountPage";
 export { default as AddDiscountPage } from "./pages/AddDiscountPage";
+export { default as EditDiscountPage } from "./pages/EditDiscountPage";
 export * from "./data/discountData";
 export * from "./hooks/useDiscountData";
 export * from "./schemas/discountFormSchema";

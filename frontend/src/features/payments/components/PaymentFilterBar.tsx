@@ -41,11 +41,11 @@ interface AttributeDef {
 }
 
 const ATTRIBUTES: AttributeDef[] = [
-  { id: "search", label: "Cari", icon: IconSearch },
-  { id: "type", label: "Tipe / Kategori", icon: IconCreditCard },
+  { id: "search", label: "Pencarian", icon: IconSearch },
+  { id: "type", label: "Jenis Pembayaran", icon: IconCreditCard },
   { id: "status", label: "Status", icon: IconCircleDot },
   { id: "fee", label: "Biaya MDR", icon: IconPercentage },
-  { id: "settlement", label: "Settlement", icon: IconClock },
+  { id: "settlement", label: "Waktu Pencairan", icon: IconClock },
 ];
 
 export interface PaymentFilterBarProps {
@@ -154,7 +154,7 @@ export function PaymentFilterBar({
                     className="flex items-center justify-center size-7 text-muted-foreground hover:text-foreground hover:bg-muted/60 rounded-r-lg transition-colors cursor-pointer"
                   >
                     <IconDotsVertical className="size-3.5" />
-                    <span className="sr-only">Options</span>
+                    <span className="sr-only">Opsi</span>
                   </button>
                 }
               />
@@ -163,7 +163,7 @@ export function PaymentFilterBar({
                   <DropdownMenuItem
                     onClick={() => handleClearFilterValue(filter.id)}
                   >
-                    Hapus nilai
+                    Hapus kondisi
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem
@@ -182,9 +182,9 @@ export function PaymentFilterBar({
       <Popover open={filterMenuOpen} onOpenChange={setFilterMenuOpen}>
         <PopoverTrigger
           render={
-            <Button variant="outline" size="sm" className="gap-2 h-8">
+            <Button variant="outline" size="sm" className="gap-1.5">
               <IconAdjustmentsHorizontal className="size-4" />
-              <span>Filters</span>
+              <span>Filter</span>
             </Button>
           }
         />
@@ -265,7 +265,7 @@ function ConditionPopover({
                   : "text-muted-foreground"
               }
             >
-              {filter.displayValue || "Pilih kriteria"}
+              {filter.displayValue || "Pilih kondisi"}
             </span>
           </button>
         }
@@ -315,11 +315,11 @@ function ConditionPopover({
                   setSearchInput("");
                   onOpenChange(false);
                 }}
-                className="h-7 text-xs px-2 text-muted-foreground"
+                className="h-7 px-2 text-xs"
               >
-                Reset
+                Bersihkan
               </Button>
-              <Button type="submit" size="sm" className="h-7 text-xs px-2.5">
+              <Button type="submit" size="sm" className="h-7 px-2.5 text-xs">
                 Terapkan
               </Button>
             </div>
@@ -329,7 +329,7 @@ function ConditionPopover({
         {filter.id === "status" && (
           <div className="space-y-1">
             <div className="text-xs font-semibold text-muted-foreground px-1 pb-1">
-              Status Metode
+              Status metode
             </div>
             {[
               { id: "ACTIVE", label: "Aktif" },
@@ -354,7 +354,7 @@ function ConditionPopover({
         {filter.id === "type" && (
           <div className="space-y-1">
             <div className="text-xs font-semibold text-muted-foreground px-1 pb-1">
-              Tipe Pembayaran
+              Jenis pembayaran
             </div>
             {(
               ["CASH", "QRIS", "CARD", "E_WALLET", "TRANSFER"] as PaymentType[]
@@ -402,10 +402,10 @@ function ConditionPopover({
         {filter.id === "settlement" && (
           <div className="space-y-1">
             <div className="text-xs font-semibold text-muted-foreground px-1 pb-1">
-              Waktu Settlement
+              Waktu pencairan
             </div>
             {[
-              { id: "realtime", label: "Real-time" },
+              { id: "realtime", label: "Langsung" },
               { id: "t1", label: "T+1 Hari Kerja" },
               { id: "t2", label: "T+2 Hari Kerja" },
             ].map((item) => (

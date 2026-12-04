@@ -78,7 +78,7 @@ export function DiscountValue({
                   setValue("value", 20, { shouldValidate: true });
                 }
               }}
-              className="flex items-center justify-center gap-2 h-11"
+              className="flex h-10 items-center justify-center gap-2"
             >
               <span className="font-semibold text-sm">Persentase (%)</span>
             </Button>
@@ -93,7 +93,7 @@ export function DiscountValue({
                   setValue("value", 5000, { shouldValidate: true });
                 }
               }}
-              className="flex items-center justify-center gap-2 h-11"
+              className="flex h-10 items-center justify-center gap-2"
             >
               <span className="font-semibold text-sm">Nominal Tunai (Rp)</span>
             </Button>
@@ -144,11 +144,9 @@ export function DiscountValue({
                       field.onChange(parseRupiah(e.target.value));
                     }
                   }}
-                  className={
-                    type === "fixed"
-                      ? "pl-10 font-mono text-base tracking-wide"
-                      : "pr-9 font-mono text-base tracking-wide"
-                  }
+                  className={`h-10 font-mono text-sm tracking-wide ${
+                    type === "fixed" ? "pl-10" : "pr-9"
+                  }`}
                 />
               )}
             />
@@ -226,7 +224,7 @@ export function DiscountValue({
                       const clean = e.target.value.replace(/\D/g, "");
                       field.onChange(clean ? parseInt(clean, 10) : null);
                     }}
-                    className="pl-10 font-mono text-sm"
+                    className="h-10 pl-10 font-mono text-sm"
                   />
                 )}
               />
@@ -256,7 +254,7 @@ export function DiscountValue({
               variant="outline"
               className="text-[10px] font-mono border-zinc-700"
             >
-              Live Preview
+              {type === "percentage" ? `${value}%` : "Nominal"}
             </Badge>
           </div>
 
@@ -293,6 +291,11 @@ export function DiscountValue({
               </span>
               <span className="text-xs md:text-sm font-semibold font-mono text-emerald-400">
                 - Rp {calculatedCut.toLocaleString("id-ID")}
+              </span>
+              <span className="mt-1 block text-[10px] leading-tight text-zinc-400">
+                {type === "percentage"
+                  ? `${value}% × Rp ${sampleBill.toLocaleString("id-ID")}`
+                  : "Potongan nominal tetap"}
               </span>
             </div>
             <div className="bg-[#1a1a1e] p-2.5 rounded-lg">

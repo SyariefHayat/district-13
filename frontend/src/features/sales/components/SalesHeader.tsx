@@ -1,16 +1,20 @@
 import { Button } from "@/components/ui/button";
-import { IconDownload } from "@tabler/icons-react";
+import { IconDownload, IconRefresh } from "@tabler/icons-react";
 
 interface SalesHeaderProps {
   title?: string;
   description?: string;
   onExport?: () => void;
+  syncError?: string | null;
+  onSync?: () => void;
 }
 
 export function SalesHeader({
   title = "Penjualan",
   description = "Pantau riwayat transaksi kasir, rincian pembayaran, dan status penjualan.",
   onExport,
+  syncError,
+  onSync,
 }: SalesHeaderProps) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between px-4 md:px-6">
@@ -24,6 +28,18 @@ export function SalesHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {syncError && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onSync}
+            aria-label="Sinkronkan ulang data penjualan"
+            title={`${syncError} Klik untuk mencoba sinkronisasi ulang.`}
+            className="text-destructive"
+          >
+            <IconRefresh className="size-4" />
+          </Button>
+        )}
         <Button
           variant="outline"
           size="default"

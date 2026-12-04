@@ -1,5 +1,6 @@
 export { default as PaymentPage } from "./pages/PaymentPage";
 export { default as AddPaymentPage } from "./pages/AddPaymentPage";
+export { default as EditPaymentPage } from "./pages/EditPaymentPage";
 export * from "./data/paymentData";
 export * from "./hooks/usePaymentData";
 export * from "./components/PaymentHeader";

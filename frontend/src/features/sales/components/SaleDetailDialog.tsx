@@ -112,19 +112,22 @@ export function SaleDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg p-0 overflow-hidden">
+      <DialogContent
+        showCloseButton={false}
+        className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl"
+      >
         {/* Receipt Header Banner */}
-        <div className="bg-slate-50 dark:bg-slate-900/60 p-6 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
+        <div className="shrink-0 border-b border-border bg-muted/40 p-4 sm:p-6">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2">
               <div className="p-2 bg-primary/10 text-primary rounded-lg">
                 <IconReceipt className="size-5" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <DialogTitle className="text-base font-semibold">
                   Rincian Transaksi
                 </DialogTitle>
-                <DialogDescription className="text-xs text-slate-500 font-mono">
+                <DialogDescription className="truncate font-mono text-xs">
                   {transaction.transactionNumber}
                 </DialogDescription>
               </div>
@@ -148,14 +151,18 @@ export function SaleDetailDialog({
           </div>
 
           {/* Meta Info */}
-          <div className="mt-4 grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-400">
-            <div className="flex items-center gap-1.5">
-              <IconClock className="size-3.5 text-slate-400" />
-              <span>{formatSaleDate(transaction.createdAt)}</span>
+          <div className="mt-4 grid grid-cols-1 gap-2 text-xs text-muted-foreground sm:grid-cols-2">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <IconClock className="size-3.5 text-muted-foreground" />
+              <span className="min-w-0">
+                {formatSaleDate(transaction.createdAt)}
+              </span>
             </div>
-            <div className="flex items-center gap-1.5 justify-end">
-              <IconUser className="size-3.5 text-slate-400" />
-              <span>Kasir: {transaction.cashierName || "Petugas"}</span>
+            <div className="flex min-w-0 items-center gap-1.5 sm:justify-end">
+              <IconUser className="size-3.5 text-muted-foreground" />
+              <span className="truncate">
+                Kasir: {transaction.cashierName || "Petugas"}
+              </span>
             </div>
           </div>
 
@@ -175,38 +182,38 @@ export function SaleDetailDialog({
         </div>
 
         {/* Item List */}
-        <div className="max-h-[300px] overflow-y-auto px-6 py-4 space-y-3">
-          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Item Pesanan
           </p>
 
           {transaction.items && transaction.items.length > 0 ? (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="divide-y divide-border">
               {transaction.items.map((item, idx) => (
                 <div
                   key={item.id || idx}
                   className="py-2.5 first:pt-0 last:pb-0"
                 >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                  <div className="flex min-w-0 items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="break-words text-sm font-medium text-foreground">
                         {item.productName}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-muted-foreground">
                         {item.quantity} x {formatIDR(item.unitPrice)}
                       </p>
                     </div>
-                    <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <span className="shrink-0 text-right text-sm font-semibold text-foreground">
                       {formatIDR(item.subtotalAmount)}
                     </span>
                   </div>
 
                   {item.addons && item.addons.length > 0 && (
-                    <div className="mt-1 pl-3 border-l-2 border-slate-200 dark:border-slate-700 space-y-0.5">
+                    <div className="mt-1 space-y-0.5 border-l-2 border-border pl-3">
                       {item.addons.map((ad, adIdx) => (
                         <div
                           key={ad.id || adIdx}
-                          className="flex items-center justify-between text-xs text-slate-500"
+                          className="flex items-center justify-between text-xs text-muted-foreground"
                         >
                           <span>+ {ad.addonName}</span>
                           <span>
@@ -220,7 +227,7 @@ export function SaleDetailDialog({
               ))}
             </div>
           ) : (
-            <p className="text-xs text-slate-400 italic">
+            <p className="text-xs italic text-muted-foreground">
               Tidak ada rincian item (transaksi langsung).
             </p>
           )}
@@ -229,7 +236,7 @@ export function SaleDetailDialog({
 
           {/* Totals Breakdown */}
           <div className="space-y-1.5 text-xs">
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
+            <div className="flex justify-between text-muted-foreground">
               <span>Subtotal</span>
               <span>{formatIDR(transaction.subtotalAmount)}</span>
             </div>
@@ -246,22 +253,22 @@ export function SaleDetailDialog({
               </div>
             )}
 
-            <div className="flex justify-between text-sm font-bold text-slate-900 dark:text-slate-100 pt-1 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex justify-between border-t border-border pt-1 text-sm font-bold text-foreground">
               <span>Total Pembayaran</span>
               <span>{formatIDR(transaction.totalAmount)}</span>
             </div>
 
-            <div className="flex justify-between text-slate-500 pt-1">
+            <div className="flex justify-between pt-1 text-muted-foreground">
               <span>Metode Pembayaran</span>
               <span className="font-semibold">{transaction.paymentMethod}</span>
             </div>
 
-            <div className="flex justify-between text-slate-500">
+            <div className="flex justify-between text-muted-foreground">
               <span>Nominal Dibayar</span>
               <span>{formatIDR(transaction.paidAmount)}</span>
             </div>
 
-            <div className="flex justify-between text-slate-500">
+            <div className="flex justify-between text-muted-foreground">
               <span>Kembalian</span>
               <span>{formatIDR(transaction.changeAmount)}</span>
             </div>
@@ -269,7 +276,7 @@ export function SaleDetailDialog({
         </div>
 
         {/* Dialog Footer Actions */}
-        <DialogFooter className="px-6 py-4 bg-slate-50/50 dark:bg-slate-900/30 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between sm:justify-between">
+        <DialogFooter className="mx-0 mb-0 shrink-0 flex-col-reverse gap-3 rounded-b-xl border-t border-border bg-muted/30 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
           <div>
             {!isVoided && onVoidClick && (
               <Button
@@ -284,7 +291,7 @@ export function SaleDetailDialog({
               </Button>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <Button
               variant="default"
               size="sm"

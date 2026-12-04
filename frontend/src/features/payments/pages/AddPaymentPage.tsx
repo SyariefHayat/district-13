@@ -36,6 +36,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/components/ui/toast";
 import { usePaymentData } from "../hooks/usePaymentData";
+import { EditPaymentSkeleton } from "../components/EditPaymentSkeleton";
 import {
   formatPaymentAmount,
   PAYMENT_TYPE_LABELS,
@@ -99,10 +100,10 @@ const STATUS_SELECT_ITEMS = [
   },
 ];
 
-export default function AddPaymentPage() {
+export function PaymentFormPage({ mode }: { mode: "add" | "edit" }) {
   const navigate = useNavigate();
   const params = useParams<{ id?: string }>();
-  const isEditing = Boolean(params.id);
+  const isEditing = mode === "edit";
 
   const { payments, isLoading, createPayment, updatePayment } = usePaymentData({
     pollIntervalMs: 0,
@@ -356,12 +357,18 @@ export default function AddPaymentPage() {
 
   if (isEditing && isLoading && !hasLoadedInitial) {
     return (
-      <div className="min-h-screen bg-[#09090b] text-zinc-100 flex items-center justify-center p-8">
-        <div className="flex flex-col items-center gap-3">
-          <Spinner className="size-8" />
-          <p className="text-sm text-zinc-400">
-            Memuat data metode pembayaran...
-          </p>
+      <div className="min-h-screen bg-[#09090b] text-zinc-100 p-4 md:p-8 flex justify-center">
+        <div className="w-full max-w-310 space-y-6">
+          <div className="flex items-center justify-between pb-2">
+            <div className="space-y-2">
+              <div className="h-10 w-64 animate-pulse rounded-md bg-zinc-800" />
+              <p className="text-sm text-zinc-400">
+                Memuat data metode pembayaran...
+              </p>
+            </div>
+            <div className="h-10 w-40 animate-pulse rounded-md bg-zinc-800" />
+          </div>
+          <EditPaymentSkeleton />
         </div>
       </div>
     );
@@ -527,6 +534,7 @@ export default function AddPaymentPage() {
                     placeholder="Contoh: QRIS BCA Dinamis, EDC BCA, GoPay"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
+                    className="h-10 text-sm"
                   />
                   <p className="text-xs text-zinc-500">
                     Nama resmi yang akan terlihat oleh kasir pada tombol
@@ -544,7 +552,7 @@ export default function AddPaymentPage() {
                       placeholder="Contoh: QRIS_BCA, EDC_MANDIRI"
                       value={code}
                       onChange={(e) => setCode(e.target.value.toUpperCase())}
-                      className="font-mono uppercase"
+                      className="h-10 font-mono text-sm uppercase"
                     />
                     <p className="text-xs text-zinc-500">
                       Kode referensi transaksi di sistem (otomatis kapital).
@@ -560,6 +568,7 @@ export default function AddPaymentPage() {
                       placeholder="Contoh: Bank BCA / Midtrans"
                       value={provider}
                       onChange={(e) => setProvider(e.target.value)}
+                      className="h-10 text-sm"
                     />
                     <p className="text-xs text-zinc-500">
                       Bank penerbit atau aggregator payment gateway resmi.
@@ -576,6 +585,7 @@ export default function AddPaymentPage() {
                     placeholder={accountPlaceholder}
                     value={accountNumber}
                     onChange={(e) => setAccountNumber(e.target.value)}
+                    className="h-10 text-sm"
                   />
                   <p className="text-xs text-zinc-500">
                     Nomor rekening, NMID, atau identitas terminal mesin EDC
@@ -607,7 +617,7 @@ export default function AddPaymentPage() {
                         placeholder="0.7"
                         value={feePercentage}
                         onChange={(e) => setFeePercentage(e.target.value)}
-                        className="pr-9"
+                        className="h-10 pr-9 text-sm"
                       />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-zinc-400">
                         %
@@ -630,6 +640,7 @@ export default function AddPaymentPage() {
                       placeholder="0"
                       value={minAmount}
                       onChange={(e) => setMinAmount(e.target.value)}
+                      className="h-10 text-sm"
                     />
                     <p className="text-xs text-zinc-500">
                       {parseInt(minAmount, 10) > 0
@@ -653,6 +664,7 @@ export default function AddPaymentPage() {
                     placeholder="Contoh: Real-time, T+1 Hari Kerja"
                     value={settlementTime}
                     onChange={(e) => setSettlementTime(e.target.value)}
+                    className="h-10 text-sm"
                   />
                   <div className="flex flex-wrap items-center gap-1.5 pt-1">
                     {SETTLEMENT_PRESETS.map((preset) => (
@@ -689,7 +701,7 @@ export default function AddPaymentPage() {
                     placeholder="Contoh: Arahkan pelanggan untuk melakukan scan kode QRIS pada monitor kasir. Pastikan status transaksi 'BERHASIL' muncul sebelum cetak struk."
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="min-h-[100px] resize-none"
+                    className="min-h-24 resize-none text-sm"
                   />
                   <p className="text-xs text-zinc-500">
                     Petunjuk operasional yang akan tampil bagi kasir saat metode
@@ -718,7 +730,7 @@ export default function AddPaymentPage() {
                     }
                   }}
                 >
-                  <SelectTrigger className="w-full flex items-center justify-between text-xs md:text-sm">
+                  <SelectTrigger className="h-10 w-full text-sm">
                     <SelectValue>{selectedStatusLabel}</SelectValue>
                   </SelectTrigger>
                   <SelectContent
@@ -936,4 +948,8 @@ export default function AddPaymentPage() {
       </div>
     </div>
   );
+}
+
+export default function AddPaymentPage() {
+  return <PaymentFormPage mode="add" />;
 }

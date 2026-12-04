@@ -28,10 +28,10 @@ export const formatPaymentAmount = (value: number) =>
   }).format(value);
 
 export const PAYMENT_TYPE_LABELS: Record<PaymentType, string> = {
-  CASH: "Tunai (Cash)",
+  CASH: "Tunai",
   QRIS: "QRIS",
   CARD: "Kartu Debit/Kredit",
-  E_WALLET: "E-Wallet",
+  E_WALLET: "Dompet Digital",
   TRANSFER: "Transfer Bank",
 };
 

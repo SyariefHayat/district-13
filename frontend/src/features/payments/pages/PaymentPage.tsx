@@ -1,7 +1,5 @@
 import * as React from "react";
 import { useNavigate } from "react-router";
-import { IconAlertCircle, IconRefresh } from "@tabler/icons-react";
-import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { PaymentHeader } from "../components/PaymentHeader";
 import { PaymentStatsCards } from "../components/PaymentStatsCards";
@@ -67,25 +65,9 @@ export default function PaymentPage() {
       <PaymentHeader
         onExport={() => handleExport()}
         onAddPayment={handleOpenAdd}
+        syncError={error}
+        onSync={() => void refetch()}
       />
-
-      {error && (
-        <div className="mx-4 md:mx-6 rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-destructive flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <IconAlertCircle className="size-5 shrink-0" />
-            <span className="text-sm font-medium">{error}</span>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void refetch()}
-            className="gap-1.5"
-          >
-            <IconRefresh className="size-4" />
-            <span>Coba lagi</span>
-          </Button>
-        </div>
-      )}
 
       <PaymentStatsCards payments={payments} isLoading={isLoading} />
 

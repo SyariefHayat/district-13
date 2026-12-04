@@ -45,6 +45,7 @@ export function DetailDiscount({
             render={({ field }) => (
               <Input
                 placeholder="Contoh: Diskon Teman Nongkrong 20%, Potongan Sahabat Rp 5.000"
+                className="h-10 text-sm"
                 {...field}
               />
             )}
@@ -81,7 +82,7 @@ export function DetailDiscount({
             render={({ field }) => (
               <Input
                 placeholder="Contoh: TEMAN-20, SOBAT-5K, NONGKRONG-10"
-                className="font-mono uppercase tracking-wider text-xs md:text-sm"
+                className="h-10 font-mono text-sm uppercase tracking-wider"
                 value={field.value || ""}
                 onChange={(e) => field.onChange(e.target.value.toUpperCase())}
               />
@@ -108,7 +109,7 @@ export function DetailDiscount({
               <Textarea
                 rows={3}
                 placeholder="Catatan tambahan untuk kasir, misalnya: Khusus kawan akrab pemilik warkop yang datang nongkrong..."
-                className="resize-none"
+                className="min-h-24 resize-none text-sm"
                 value={field.value || ""}
                 onChange={field.onChange}
               />

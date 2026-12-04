@@ -81,7 +81,7 @@ export function DiscountRequirements({
                   placeholder="0 (Tanpa batas minimal)"
                   value={field.value ? formatRupiah(field.value) : ""}
                   onChange={(e) => field.onChange(parseRupiah(e.target.value))}
-                  className="pl-10 font-mono text-sm"
+                  className="h-10 pl-10 font-mono text-sm"
                 />
               )}
             />
