@@ -52,7 +52,7 @@ export function ProductStock({
                 placeholder="0"
                 value={formatStock(field.value)}
                 onChange={(e) => field.onChange(parseStock(e.target.value))}
-                className="h-8 text-xs"
+                className="h-10 text-sm"
               />
             )}
           />
@@ -81,7 +81,7 @@ export function ProductStock({
                 placeholder="0"
                 value={formatStock(field.value)}
                 onChange={(e) => field.onChange(parseStock(e.target.value))}
-                className="h-8 text-xs"
+                className="h-10 text-sm"
               />
             )}
           />

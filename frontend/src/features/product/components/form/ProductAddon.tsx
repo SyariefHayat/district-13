@@ -127,7 +127,7 @@ export function ProductAddon({
                 value={newAddonName}
                 onChange={(e) => setNewAddonName(e.target.value)}
                 autoFocus
-                className="h-8 text-xs"
+                className="h-10 text-sm"
               />
             </div>
 
@@ -149,7 +149,7 @@ export function ProductAddon({
                   const raw = e.target.value.replace(/\D/g, "");
                   setNewAddonPrice(raw);
                 }}
-                className="h-8 text-xs"
+                className="h-10 text-sm"
               />
             </div>
 

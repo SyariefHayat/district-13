@@ -8,6 +8,9 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 export default function DashboardLayout() {
   const { user, isLoading, logout } = useAuth();
   const { pathname } = useLocation();
+  const [breadcrumbTitle, setBreadcrumbTitle] = React.useState<string | null>(
+    null
+  );
 
   React.useEffect(() => {
     window.scrollTo(0, 0);
@@ -29,6 +32,7 @@ export default function DashboardLayout() {
       <SidebarInset>
         <SiteHeader
           isLoading={isLoading}
+          breadcrumbTitle={breadcrumbTitle}
           user={{
             name: user?.username ?? "Account",
             role: user?.role ?? "CASHIER",
@@ -37,7 +41,7 @@ export default function DashboardLayout() {
         />
         <div className="flex flex-1 flex-col">
           <div className="@container/main flex flex-1 flex-col gap-2">
-            <Outlet />
+            <Outlet context={{ setBreadcrumbTitle }} />
           </div>
         </div>
       </SidebarInset>

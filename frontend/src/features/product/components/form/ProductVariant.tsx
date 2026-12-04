@@ -35,6 +35,8 @@ import type { AddProductFormData } from "../../schemas/productFormSchema";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
+const variantControlClassName = "h-8 w-full text-sm";
+
 export const DEFAULT_VARIANT_OPTIONS = [
   "Suhu / Penyajian",
   "Topping",
@@ -141,7 +143,7 @@ export function ProductVariant({ control }: ProductVariantProps) {
                   }
                   className="gap-1.5 text-xs"
                 >
-                  <IconPlus className="size-3.5" />
+                  <IconPlus className="size-4" />
                   <span>Tambah Baris Varian</span>
                 </Button>
               </div>
@@ -159,7 +161,9 @@ export function ProductVariant({ control }: ProductVariantProps) {
                           value={field.value || null}
                           onValueChange={(val) => field.onChange(val || "")}
                         >
-                          <SelectTrigger className="w-full text-xs">
+                          <SelectTrigger
+                            className={`${variantControlClassName} data-[size=default]:h-8`}
+                          >
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent
@@ -192,7 +196,7 @@ export function ProductVariant({ control }: ProductVariantProps) {
                           type="text"
                           autoComplete="off"
                           placeholder="Contoh: Panas, Dingin / Es, + Telur, dll."
-                          className="h-8 text-xs"
+                          className={variantControlClassName}
                           {...field}
                         />
                       )}
@@ -213,7 +217,7 @@ export function ProductVariant({ control }: ProductVariantProps) {
                           onChange={(e) =>
                             field.onChange(parseRupiah(e.target.value))
                           }
-                          className="h-8 text-xs"
+                          className={variantControlClassName}
                         />
                       )}
                     />
@@ -274,7 +278,7 @@ export function ProductVariant({ control }: ProductVariantProps) {
               value={newOptionInput}
               onChange={(e) => setNewOptionInput(e.target.value)}
               autoFocus
-              className="h-8 flex-1 text-xs"
+              className="h-10 flex-1 text-sm"
             />
             <Button
               type="submit"

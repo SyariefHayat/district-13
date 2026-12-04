@@ -18,6 +18,12 @@ import {
 
 import type { ProductItem } from "../data/productData";
 import type { AddProductFormData } from "../schemas/productFormSchema";
+import { useEffect } from "react";
+import { useOutletContext } from "react-router";
+
+interface EditProductOutletContext {
+  setBreadcrumbTitle: (title: string | null) => void;
+}
 
 export type { BackendSubcategory };
 
@@ -32,6 +38,10 @@ export default function EditProductPage({
   productId,
   onProductUpdated,
 }: EditProductPageProps) {
+  const outletContext = useOutletContext<
+    EditProductOutletContext | undefined
+  >();
+  const setBreadcrumbTitle = outletContext?.setBreadcrumbTitle;
   const {
     user,
     control,
@@ -39,6 +49,7 @@ export default function EditProductPage({
     setValue,
     isSubmitting,
     isLoadingProduct,
+    currentName,
     isSaving,
     savingStatus,
     categoriesList,
@@ -72,6 +83,15 @@ export default function EditProductPage({
     productId,
     onProductUpdated,
   });
+
+  useEffect(() => {
+    if (!setBreadcrumbTitle || isLoadingProduct || !currentName.trim()) {
+      return;
+    }
+
+    setBreadcrumbTitle(currentName);
+    return () => setBreadcrumbTitle(null);
+  }, [currentName, isLoadingProduct, setBreadcrumbTitle]);
 
   return (
     <div className="min-h-screen bg-[#09090b] text-zinc-100 p-4 md:p-8 flex justify-center">

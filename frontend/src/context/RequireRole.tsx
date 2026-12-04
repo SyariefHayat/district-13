@@ -1,4 +1,4 @@
-import { Navigate, Outlet, useLocation } from "react-router";
+import { Navigate, Outlet, useLocation, useOutletContext } from "react-router";
 import { useAuth, type UserRole } from "./auth-context";
 import { ForbiddenPage } from "@/components/ForbiddenPage";
 
@@ -9,6 +9,7 @@ export function RequireRole({
 }) {
   const { user, isLoading } = useAuth();
   const location = useLocation();
+  const outletContext = useOutletContext();
 
   if (isLoading) {
     return (
@@ -24,5 +25,5 @@ export function RequireRole({
     return <ForbiddenPage />;
   }
 
-  return <Outlet />;
+  return <Outlet context={outletContext} />;
 }

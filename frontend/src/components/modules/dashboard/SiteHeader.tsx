@@ -35,6 +35,7 @@ import { useConnectivity } from "@/context/connectivity-context";
 
 type SiteHeaderProps = {
   isLoading?: boolean;
+  breadcrumbTitle?: string | null;
   user: {
     name: string;
     role: string;
@@ -42,17 +43,44 @@ type SiteHeaderProps = {
   };
 };
 
-export function SiteHeader({ user, isLoading }: SiteHeaderProps) {
+export function SiteHeader({
+  user,
+  isLoading,
+  breadcrumbTitle,
+}: SiteHeaderProps) {
   const { pathname } = useLocation();
   const { isOnline, checkConnectivity } = useConnectivity();
+  const isAddProductPage = pathname === "/dashboard/products/new";
+  const isProductEditPage =
+    pathname === "/dashboard/products/edit" ||
+    /^\/dashboard\/products\/[^/]+\/edit$/.test(pathname);
+  const isProductDetailPage =
+    /^\/dashboard\/products\/[^/]+$/.test(pathname) &&
+    !isAddProductPage &&
+    pathname !== "/dashboard/products/edit";
+  const isProductListChildPage =
+    isAddProductPage || isProductEditPage || isProductDetailPage;
   const directItem = dashboardMenu.find(
     (item) => "url" in item && item.url === pathname
   );
   const nestedItem = dashboardMenu.find(
     (item) =>
-      "items" in item && item.items.some((subItem) => subItem.url === pathname)
+      "items" in item &&
+      item.items.some(
+        (subItem) =>
+          subItem.url === pathname ||
+          (isProductListChildPage && subItem.url === "/dashboard/products")
+      )
   );
   const currentTitle =
+    (isProductEditPage || isProductDetailPage ? breadcrumbTitle : undefined) ??
+    (isAddProductPage
+      ? "Tambah Produk"
+      : isProductEditPage
+        ? "Ubah Produk"
+        : isProductDetailPage
+          ? "Detail Produk"
+          : undefined) ??
     directItem?.title ??
     (nestedItem && "items" in nestedItem
       ? nestedItem.items.find((item) => item.url === pathname)?.title
@@ -61,7 +89,7 @@ export function SiteHeader({ user, isLoading }: SiteHeaderProps) {
     "Ringkasan";
 
   return (
-    <header className="flex h-(--header-height) shrink-0 items-center border-b">
+    <header className="sticky top-0 z-40 isolate flex h-(--header-height) shrink-0 items-center border-b bg-background after:pointer-events-none after:absolute after:inset-x-0 after:top-[calc(100%+1px)] after:h-4 after:bg-linear-to-b after:from-background after:to-transparent">
       <div className="flex w-full min-w-0 items-center gap-3 px-3 sm:px-4 lg:px-6">
         <SidebarTrigger className="size-auto shrink-0 cursor-pointer border-0 bg-transparent p-0 hover:bg-transparent dark:hover:bg-transparent" />
         <Separator orientation="vertical" className="h-5 shrink-0 my-auto" />
@@ -82,6 +110,28 @@ export function SiteHeader({ user, isLoading }: SiteHeaderProps) {
               <>
                 <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
                   <span className="truncate">{nestedItem.title}</span>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="hidden sm:block" />
+              </>
+            )}
+            {isProductListChildPage && (
+              <>
+                <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
+                  <Link
+                    to="/dashboard/products"
+                    data-slot="breadcrumb-link"
+                    className="truncate transition-colors hover:text-foreground"
+                  >
+                    Produk
+                  </Link>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="hidden sm:block" />
+              </>
+            )}
+            {isProductEditPage && (
+              <>
+                <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
+                  <span>Edit</span>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator className="hidden sm:block" />
               </>

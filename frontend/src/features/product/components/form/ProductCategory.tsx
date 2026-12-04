@@ -172,7 +172,7 @@ export function ProductCategory({
                 >
                   <SelectTrigger
                     disabled={categoriesList.length === 0}
-                    className="flex-1 flex items-center justify-between text-xs md:text-sm"
+                    className="h-10 flex-1 flex items-center justify-between text-sm"
                   >
                     <SelectValue />
                   </SelectTrigger>
@@ -233,7 +233,7 @@ export function ProductCategory({
                       subCategories.length === 0 ||
                       isLoadingSubCategories
                     }
-                    className="flex-1 flex items-center justify-between text-xs md:text-sm"
+                    className="h-10 flex-1 flex items-center justify-between text-sm"
                   >
                     <SelectValue />
                   </SelectTrigger>
@@ -296,7 +296,7 @@ export function ProductCategory({
               value={newCatName}
               onChange={(e) => setNewCatName(e.target.value)}
               autoFocus
-              className="h-8 flex-1 text-xs"
+              className="h-10 flex-1 text-sm"
             />
             <Button
               type="submit"
@@ -327,7 +327,7 @@ export function ProductCategory({
               value={newSubName}
               onChange={(e) => setNewSubName(e.target.value)}
               autoFocus
-              className="h-8 flex-1 text-xs"
+              className="h-10 flex-1 text-sm"
             />
             <Button
               type="submit"

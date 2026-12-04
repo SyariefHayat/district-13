@@ -32,7 +32,7 @@ export function DetailProduct({ control, errors }: DetailProductProps) {
                 type="text"
                 autoComplete="off"
                 placeholder="Contoh: Kopi Susu Racik, Indomie Goreng + Telur, dll."
-                className="h-8 text-xs"
+                className="h-10 text-sm"
                 value={field.value ?? ""}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
@@ -59,7 +59,7 @@ export function DetailProduct({ control, errors }: DetailProductProps) {
                   type="text"
                   autoComplete="off"
                   placeholder="Contoh: KOP-1001"
-                  className="h-8 text-xs"
+                  className="h-10 text-sm"
                   {...field}
                 />
               )}
@@ -78,7 +78,7 @@ export function DetailProduct({ control, errors }: DetailProductProps) {
                   type="text"
                   autoComplete="off"
                   placeholder="Contoh: 899123456789"
-                  className="h-8 text-xs"
+                  className="h-10 text-sm"
                   {...field}
                 />
               )}
@@ -98,7 +98,7 @@ export function DetailProduct({ control, errors }: DetailProductProps) {
               <Textarea
                 rows={4}
                 placeholder="Tuliskan deskripsi lengkap produk untuk informasi pelanggan..."
-                className="resize-none"
+                className="resize-none text-sm"
                 {...field}
               />
             )}

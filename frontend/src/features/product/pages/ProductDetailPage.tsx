@@ -12,8 +12,18 @@ import {
 import { Button } from "@/components/ui/button";
 import { useProductDetail } from "../hooks/useProductDetail";
 import { IconAlertCircle, IconRefresh } from "@tabler/icons-react";
+import { useEffect } from "react";
+import { useOutletContext } from "react-router";
+
+interface ProductDetailOutletContext {
+  setBreadcrumbTitle: (title: string | null) => void;
+}
 
 export default function ProductDetailPage() {
+  const outletContext = useOutletContext<
+    ProductDetailOutletContext | undefined
+  >();
+  const setBreadcrumbTitle = outletContext?.setBreadcrumbTitle;
   const {
     detailData,
     cachedProduct,
@@ -25,6 +35,25 @@ export default function ProductDetailPage() {
     handleDelete,
     handleBack,
   } = useProductDetail();
+
+  useEffect(() => {
+    if (
+      !setBreadcrumbTitle ||
+      detailError ||
+      (isLoadingDetail && !cachedProduct)
+    ) {
+      return;
+    }
+
+    setBreadcrumbTitle(detailData.name);
+    return () => setBreadcrumbTitle(null);
+  }, [
+    cachedProduct,
+    detailData.name,
+    detailError,
+    isLoadingDetail,
+    setBreadcrumbTitle,
+  ]);
 
   return (
     <div className="min-h-screen bg-background text-foreground p-4 md:p-8 flex justify-center">

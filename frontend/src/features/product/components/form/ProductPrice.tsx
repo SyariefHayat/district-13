@@ -79,7 +79,7 @@ export function ProductPrice({
                 disabled={disabled}
                 value={formatRupiah(field.value)}
                 onChange={(e) => field.onChange(parseRupiah(e.target.value))}
-                className="h-8 text-xs"
+                className="h-10 text-sm"
               />
             )}
           />
@@ -110,7 +110,7 @@ export function ProductPrice({
                   const clean = e.target.value.replace(/\D/g, "");
                   field.onChange(clean ? parseInt(clean, 10) : undefined);
                 }}
-                className="h-8 text-xs"
+                className="h-10 text-sm"
               />
             )}
           />

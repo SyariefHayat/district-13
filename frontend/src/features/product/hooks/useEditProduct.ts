@@ -120,6 +120,7 @@ export function useEditProduct({
   } = form;
 
   const currentCategory = watch("category");
+  const currentName = watch("name");
   const currentSubCategory = watch("subCategory");
   const currentImages = watch("images");
   const currentStatus = watch("status");
@@ -875,6 +876,7 @@ export function useEditProduct({
     setValue,
     isSubmitting,
     isLoadingProduct,
+    currentName,
     isSaving,
     savingStatus,
     categoriesList,

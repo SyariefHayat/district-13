@@ -137,7 +137,7 @@ export function ProductImage({ images, onChange }: ProductImageProps) {
               placeholder="https://contoh.com/gambar.png"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
-              className="h-8 text-xs"
+              className="h-10 text-sm"
             />
             <Button type="button" size="sm" onClick={handleAddUrlImage}>
               Tambah
