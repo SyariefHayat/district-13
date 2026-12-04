@@ -41,13 +41,16 @@ export function CashReportDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg p-0 overflow-hidden">
+      <DialogContent
+        showCloseButton={false}
+        className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-md"
+      >
         {/* Header Banner */}
-        <div className="bg-slate-50 dark:bg-slate-900/60 p-6 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
+        <div className="shrink-0 border-b border-border bg-muted/40 p-4 sm:p-5">
+          <div className="flex min-w-0 items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
               <div
-                className={`p-2 rounded-lg ${
+                className={`shrink-0 rounded-lg p-2 ${
                   isCashIn
                     ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                     : "bg-red-500/10 text-red-600 dark:text-red-400"
@@ -59,18 +62,18 @@ export function CashReportDetailDialog({
                   <IconArrowUpRight className="size-5" />
                 )}
               </div>
-              <div>
+              <div className="min-w-0">
                 <DialogTitle className="text-base font-semibold">
                   Bukti Mutasi Kas
                 </DialogTitle>
-                <DialogDescription className="text-xs text-slate-500 font-mono">
+                <DialogDescription className="truncate font-mono text-xs">
                   ID: {movement.id}
                 </DialogDescription>
               </div>
             </div>
             <Badge
               variant="outline"
-              className={`gap-1 px-2.5 py-0.5 font-semibold ${
+              className={`shrink-0 gap-1 px-2.5 py-0.5 font-semibold ${
                 isCashIn
                   ? "border-emerald-500/40 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
                   : "border-red-500/40 bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300"
@@ -80,42 +83,42 @@ export function CashReportDetailDialog({
             </Badge>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-3 text-xs text-slate-600 dark:text-slate-400">
-            <div className="flex items-center gap-1.5">
-              <IconUser className="size-3.5 text-slate-400 shrink-0" />
-              <span>
+          <div className="mt-4 grid grid-cols-1 gap-2.5 text-xs text-muted-foreground sm:grid-cols-2">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <IconUser className="size-3.5 shrink-0" />
+              <span className="truncate">
                 Petugas: {movement.recordedByName || movement.recordedBy}
               </span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <IconClock className="size-3.5 text-slate-400 shrink-0" />
+            <div className="flex min-w-0 items-center gap-1.5 sm:justify-end">
+              <IconClock className="size-3.5 shrink-0" />
               <span>{formatCashDate(movement.createdAt)}</span>
             </div>
           </div>
         </div>
 
         {/* Calculation Summary */}
-        <div className="p-6 space-y-4">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
           <div className="space-y-3 text-sm">
             <div className="flex flex-col gap-1 rounded-lg border border-border/80 bg-muted/20 p-3">
               <span className="text-xs text-muted-foreground flex items-center gap-1">
                 <IconFileText className="size-3.5" />
                 <span>Keterangan / Keperluan:</span>
               </span>
-              <p className="text-sm font-medium text-foreground">
+              <p className="break-words whitespace-pre-wrap text-sm font-medium text-foreground">
                 {movement.description}
               </p>
             </div>
 
             <Separator className="my-2" />
 
-            <div className="flex justify-between items-center text-base font-semibold text-slate-900 dark:text-slate-100">
+            <div className="flex flex-col gap-1 font-semibold text-foreground sm:flex-row sm:items-center sm:justify-between sm:gap-3">
               <span className="flex items-center gap-1.5">
                 <IconWallet className="size-4 text-slate-400" />
                 <span>Nominal Mutasi</span>
               </span>
               <span
-                className={`text-lg font-bold tabular-nums ${
+                className={`break-words text-base font-bold tabular-nums sm:text-right ${
                   isCashIn
                     ? "text-emerald-600 dark:text-emerald-400"
                     : "text-red-600 dark:text-red-400"
@@ -128,13 +131,13 @@ export function CashReportDetailDialog({
           </div>
         </div>
 
-        <DialogFooter className="bg-slate-50 dark:bg-slate-900/40 p-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between sm:justify-between">
+        <DialogFooter className="mx-0 mb-0 shrink-0 flex-col-reverse gap-2 border-t border-border bg-muted/30 p-0 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={handlePrint}
-            className="gap-1.5"
+            className="w-full gap-1.5 sm:w-auto"
           >
             <IconPrinter className="size-4" />
             <span>Cetak Bukti</span>
@@ -144,6 +147,7 @@ export function CashReportDetailDialog({
             variant="default"
             size="sm"
             onClick={() => onOpenChange(false)}
+            className="w-full sm:w-auto"
           >
             Tutup
           </Button>

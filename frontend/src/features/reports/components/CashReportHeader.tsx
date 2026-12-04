@@ -18,6 +18,7 @@ interface CashReportHeaderProps {
   description?: string;
   onExport?: (format: "xlsx" | "csv") => void;
   onRefresh?: () => void;
+  syncError?: string | null;
   isRefreshing?: boolean;
   isExporting?: boolean;
 }
@@ -27,6 +28,7 @@ export function CashReportHeader({
   description = "Pantau mutasi kas masuk, pengeluaran operasional, dan arus kas harian.",
   onExport,
   onRefresh,
+  syncError,
   isRefreshing = false,
   isExporting = false,
 }: CashReportHeaderProps) {
@@ -42,6 +44,18 @@ export function CashReportHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {syncError && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onRefresh}
+            aria-label="Sinkronkan ulang laporan kas"
+            title={`${syncError} Klik untuk mencoba sinkronisasi ulang.`}
+            className="text-destructive"
+          >
+            <IconRefresh className="size-4" />
+          </Button>
+        )}
         {onRefresh && (
           <Button
             variant="outline"

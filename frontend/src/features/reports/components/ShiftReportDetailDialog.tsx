@@ -43,34 +43,34 @@ export function ShiftReportDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg p-0 overflow-hidden">
-        {/* Header Banner */}
-        <div className="bg-slate-50 dark:bg-slate-900/60 p-6 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="p-2 bg-primary/10 text-primary rounded-lg">
+      <DialogContent
+        showCloseButton={false}
+        className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-md"
+      >
+        <div className="shrink-0 border-b border-border bg-muted/40 p-4 sm:p-5">
+          <div className="flex min-w-0 items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="shrink-0 rounded-lg bg-primary/10 p-2 text-primary">
                 <IconClock className="size-5" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <DialogTitle className="text-base font-semibold">
                   Rincian Laporan Shift
                 </DialogTitle>
-                <DialogDescription className="text-xs text-slate-500">
-                  Kasir: {shift.cashierName || shift.username}
+                <DialogDescription className="truncate text-xs">
+                  {shift.cashierName || shift.username}
                 </DialogDescription>
               </div>
             </div>
             <Badge
-              variant={isOpen ? "default" : "outline"}
-              className={`gap-1 px-2.5 py-0.5 ${
-                isOpen
-                  ? "bg-emerald-600 hover:bg-emerald-600/90 text-white"
-                  : "border-slate-200 text-slate-600 dark:text-slate-300"
+              variant={isOpen ? "default" : "secondary"}
+              className={`shrink-0 gap-1 px-2.5 py-0.5 ${
+                isOpen ? "bg-emerald-600 text-white hover:bg-emerald-600" : ""
               }`}
             >
               {isOpen ? (
                 <>
-                  <span className="size-1.5 rounded-full bg-white animate-pulse" />
+                  <span className="size-1.5 animate-pulse rounded-full bg-white" />
                   <span>Sedang Berjalan</span>
                 </>
               ) : (
@@ -82,92 +82,109 @@ export function ShiftReportDetailDialog({
             </Badge>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-3 text-xs text-slate-600 dark:text-slate-400">
-            <div className="flex items-center gap-1.5">
-              <IconUser className="size-3.5 text-slate-400 shrink-0" />
-              <span>Username: @{shift.username}</span>
+          <div className="mt-4 grid grid-cols-1 gap-2.5 text-xs text-muted-foreground sm:grid-cols-2">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <IconUser className="size-3.5 shrink-0" />
+              <span className="truncate">Username: @{shift.username}</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <IconReceipt className="size-3.5 text-slate-400 shrink-0" />
-              <span>{shift.transactionCount} Transaksi diproses</span>
+            <div className="flex min-w-0 items-center gap-1.5 sm:justify-end">
+              <IconReceipt className="size-3.5 shrink-0" />
+              <span>{shift.transactionCount} transaksi diproses</span>
             </div>
-            <div className="flex items-center gap-1.5 col-span-2">
-              <IconClock className="size-3.5 text-slate-400 shrink-0" />
-              <span>
-                Buka: {formatShiftDate(shift.openedAt)}
-                {shift.closedAt
-                  ? ` • Tutup: ${formatShiftDate(shift.closedAt)}`
-                  : ""}
-              </span>
+            <div className="flex min-w-0 items-start gap-1.5 sm:col-span-2">
+              <IconClock className="mt-0.5 size-3.5 shrink-0" />
+              <div className="min-w-0 space-y-0.5">
+                <p className="break-words">
+                  Buka: {formatShiftDate(shift.openedAt)}
+                </p>
+                {shift.closedAt && (
+                  <p className="break-words">
+                    Tutup: {formatShiftDate(shift.closedAt)}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Calculation Summary */}
-        <div className="p-6 space-y-4">
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
-              <span className="flex items-center gap-1.5">
-                <IconWallet className="size-4 text-slate-400" />
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Ringkasan Kas
+          </h3>
+
+          <div className="space-y-3 text-sm">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              <span className="flex items-center gap-1.5 text-muted-foreground">
+                <IconWallet className="size-4 shrink-0" />
                 <span>Modal Awal (Kas Pembuka)</span>
               </span>
-              <span className="font-medium text-foreground">
+              <span className="font-medium tabular-nums text-foreground sm:text-right">
                 {formatIDR(shift.openingCash)}
               </span>
             </div>
 
-            <div className="flex justify-between text-slate-600 dark:text-slate-400">
-              <span className="flex items-center gap-1.5">
-                <IconReceipt className="size-4 text-slate-400" />
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              <span className="flex items-center gap-1.5 text-muted-foreground">
+                <IconReceipt className="size-4 shrink-0" />
                 <span>Kas Diharapkan (Sistem)</span>
               </span>
-              <span className="font-medium text-foreground">
+              <span className="font-medium tabular-nums text-foreground sm:text-right">
                 {formatIDR(shift.expectedCash)}
               </span>
             </div>
 
-            <Separator className="my-2" />
+            <Separator />
 
-            <div className="flex justify-between text-base font-semibold text-slate-900 dark:text-slate-100">
-              <span>Kas Akhir Fisik</span>
-              <span className="text-primary font-bold">
-                {shift.closingCash !== null
-                  ? formatIDR(shift.closingCash)
-                  : "Belum ditutup"}
-              </span>
+            <div className="rounded-lg border border-border bg-background/60 p-3">
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                <span className="font-medium text-foreground">
+                  Kas Akhir Fisik
+                </span>
+                <span className="break-words font-semibold tabular-nums text-primary sm:text-right">
+                  {shift.closingCash !== null
+                    ? formatIDR(shift.closingCash)
+                    : "Belum ditutup"}
+                </span>
+              </div>
             </div>
 
-            <div className="flex justify-between items-center text-xs pt-1">
-              <span className="flex items-center gap-1.5 text-slate-500">
-                <IconScale className="size-3.5 text-slate-400" />
-                <span>Status Selisih Kas</span>
-              </span>
-              {isOpen ? (
-                <span className="text-muted-foreground">-</span>
-              ) : isBalanced ? (
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                  Rp 0 (Kas Seimbang)
-                </span>
-              ) : diff > 0 ? (
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                  +{formatIDR(diff)} (Surplus)
-                </span>
-              ) : (
-                <span className="font-semibold text-red-600 dark:text-red-400">
-                  {formatIDR(diff)} (Kurang)
-                </span>
-              )}
+            <div className="rounded-lg border border-border p-3">
+              <div className="flex items-start gap-2">
+                <IconScale className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs text-muted-foreground">
+                    Status Selisih Kas
+                  </p>
+                  {isOpen ? (
+                    <p className="mt-1 font-medium text-muted-foreground">
+                      Belum dihitung sampai shift ditutup
+                    </p>
+                  ) : isBalanced ? (
+                    <p className="mt-1 font-semibold text-emerald-600 dark:text-emerald-400">
+                      Rp 0 — Kas Seimbang
+                    </p>
+                  ) : diff > 0 ? (
+                    <p className="mt-1 break-words font-semibold text-emerald-600 dark:text-emerald-400">
+                      +{formatIDR(diff)} — Surplus
+                    </p>
+                  ) : (
+                    <p className="mt-1 break-words font-semibold text-red-600 dark:text-red-400">
+                      {formatIDR(diff)} — Kurang
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <DialogFooter className="bg-slate-50 dark:bg-slate-900/40 p-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between sm:justify-between">
+        <DialogFooter className="mx-0 mb-0 shrink-0 flex-col-reverse gap-2 border-t border-border bg-muted/30 p-0 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={handlePrint}
-            className="gap-1.5"
+            className="w-full gap-1.5 sm:w-auto"
           >
             <IconPrinter className="size-4" />
             <span>Cetak Bukti</span>
@@ -177,6 +194,7 @@ export function ShiftReportDetailDialog({
             variant="default"
             size="sm"
             onClick={() => onOpenChange(false)}
+            className="w-full sm:w-auto"
           >
             Tutup
           </Button>

@@ -166,7 +166,7 @@ export function ProfitReportTable({
                 onCheckedChange={(value) =>
                   table.toggleAllPageRowsSelected(!!value)
                 }
-                aria-label="Select all"
+                aria-label="Pilih semua baris"
               />
             </div>
           ),
@@ -175,7 +175,7 @@ export function ProfitReportTable({
               <Checkbox
                 checked={row.getIsSelected()}
                 onCheckedChange={(value) => row.toggleSelected(!!value)}
-                aria-label="Select row"
+                aria-label="Pilih baris ini"
               />
             </div>
           ),

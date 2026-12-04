@@ -18,6 +18,7 @@ interface ShiftReportHeaderProps {
   description?: string;
   onExport?: (format: "xlsx" | "csv") => void;
   onRefresh?: () => void;
+  syncError?: string | null;
   isRefreshing?: boolean;
   isExporting?: boolean;
 }
@@ -27,6 +28,7 @@ export function ShiftReportHeader({
   description = "Pantau riwayat shift kasir, kas akhir, dan selisih kas.",
   onExport,
   onRefresh,
+  syncError,
   isRefreshing = false,
   isExporting = false,
 }: ShiftReportHeaderProps) {
@@ -42,6 +44,18 @@ export function ShiftReportHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {syncError && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onRefresh}
+            aria-label="Sinkronkan ulang laporan shift"
+            title={`${syncError} Klik untuk mencoba sinkronisasi ulang.`}
+            className="text-destructive"
+          >
+            <IconRefresh className="size-4" />
+          </Button>
+        )}
         {onRefresh && (
           <Button
             variant="outline"

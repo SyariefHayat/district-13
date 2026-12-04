@@ -21,6 +21,7 @@ interface AuditLogHeaderProps {
   description?: string;
   onExport?: (format: "xlsx" | "csv") => void;
   onRefresh?: () => void;
+  syncError?: string | null;
   isRefreshing?: boolean;
   isExporting?: boolean;
 }
@@ -30,6 +31,7 @@ export function AuditLogHeader({
   description = "Rekam jejak aktivitas sistem, perubahan data, dan keamanan operasional.",
   onExport,
   onRefresh,
+  syncError,
   isRefreshing = false,
   isExporting = false,
 }: AuditLogHeaderProps) {
@@ -38,7 +40,7 @@ export function AuditLogHeader({
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between px-4 md:px-6">
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1">
         <div className="flex items-center gap-2.5 flex-wrap">
           <h1 className="text-lg font-semibold leading-tight text-slate-900 dark:text-slate-100 sm:text-xl">
             {title}
@@ -63,6 +65,18 @@ export function AuditLogHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {syncError && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onRefresh}
+            aria-label="Sinkronkan ulang audit log"
+            title={`${syncError} Klik untuk mencoba sinkronisasi ulang.`}
+            className="text-destructive"
+          >
+            <IconRefresh className="size-4" />
+          </Button>
+        )}
         {onRefresh && (
           <Button
             variant="outline"

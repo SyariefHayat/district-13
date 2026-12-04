@@ -18,6 +18,7 @@ interface CashierAuditHeaderProps {
   description?: string;
   onExport?: (format: "xlsx" | "csv") => void;
   onRefresh?: () => void;
+  syncError?: string | null;
   isRefreshing?: boolean;
   isExporting?: boolean;
 }
@@ -27,6 +28,7 @@ export function CashierAuditHeader({
   description = "Pantau performa kasir, akurasi rekonsiliasi kas, dan pembatalan transaksi.",
   onExport,
   onRefresh,
+  syncError,
   isRefreshing = false,
   isExporting = false,
 }: CashierAuditHeaderProps) {
@@ -42,6 +44,18 @@ export function CashierAuditHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {syncError && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onRefresh}
+            aria-label="Sinkronkan ulang audit kasir"
+            title={`${syncError} Klik untuk mencoba sinkronisasi ulang.`}
+            className="text-destructive"
+          >
+            <IconRefresh className="size-4" />
+          </Button>
+        )}
         {onRefresh && (
           <Button
             variant="outline"

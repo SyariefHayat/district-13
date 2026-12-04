@@ -175,7 +175,7 @@ export function CashierAuditFilterBar({
       <Popover open={filterMenuOpen} onOpenChange={setFilterMenuOpen}>
         <PopoverTrigger
           render={
-            <Button variant="outline" size="sm" className="gap-2 h-8">
+            <Button variant="outline" size="sm" className="gap-1.5">
               <IconAdjustmentsHorizontal className="size-4" />
               <span>Filter</span>
             </Button>
