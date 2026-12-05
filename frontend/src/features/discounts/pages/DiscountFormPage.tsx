@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useOutletContext } from "react-router";
 import type { FieldErrors } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -36,11 +36,19 @@ interface DiscountFormPageProps {
   discountId?: string;
 }
 
+interface DiscountFormOutletContext {
+  setBreadcrumbTitle: (title: string | null) => void;
+}
+
 export default function DiscountFormPage({
   mode,
   discountId,
 }: DiscountFormPageProps) {
   const navigate = useNavigate();
+  const outletContext = useOutletContext<
+    DiscountFormOutletContext | undefined
+  >();
+  const setBreadcrumbTitle = outletContext?.setBreadcrumbTitle;
   const { authorizedFetch } = useAuth();
 
   const editId = mode === "edit" ? discountId : undefined;
@@ -90,6 +98,16 @@ export default function DiscountFormPage({
   const currentMaxDiscount = watch("maxDiscount");
   const currentEndDate = watch("endDate");
   const currentStatus = watch("status");
+
+  React.useEffect(() => {
+    if (!isEditing || !setBreadcrumbTitle || isLoadingDiscount) return;
+
+    const title = currentName.trim();
+    if (!title) return;
+
+    setBreadcrumbTitle(title);
+    return () => setBreadcrumbTitle(null);
+  }, [currentName, isEditing, isLoadingDiscount, setBreadcrumbTitle]);
 
   // Load existing discount if in editing mode
   React.useEffect(() => {

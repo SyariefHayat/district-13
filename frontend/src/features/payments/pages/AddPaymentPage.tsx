@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useOutletContext, useParams } from "react-router";
 import {
   IconAlertCircle,
   IconBuildingBank,
@@ -100,8 +100,16 @@ const STATUS_SELECT_ITEMS = [
   },
 ];
 
+interface PaymentFormOutletContext {
+  setBreadcrumbTitle: (title: string | null) => void;
+}
+
 export function PaymentFormPage({ mode }: { mode: "add" | "edit" }) {
   const navigate = useNavigate();
+  const outletContext = useOutletContext<
+    PaymentFormOutletContext | undefined
+  >();
+  const setBreadcrumbTitle = outletContext?.setBreadcrumbTitle;
   const params = useParams<{ id?: string }>();
   const isEditing = mode === "edit";
 
@@ -128,6 +136,20 @@ export function PaymentFormPage({ mode }: { mode: "add" | "edit" }) {
   >("published");
 
   const [hasLoadedInitial, setHasLoadedInitial] = React.useState(false);
+
+  React.useEffect(() => {
+    if (
+      !isEditing ||
+      !hasLoadedInitial ||
+      !setBreadcrumbTitle ||
+      !name.trim()
+    ) {
+      return;
+    }
+
+    setBreadcrumbTitle(name.trim());
+    return () => setBreadcrumbTitle(null);
+  }, [hasLoadedInitial, isEditing, name, setBreadcrumbTitle]);
 
   // Load existing payment method details when editing
   React.useEffect(() => {
@@ -730,7 +752,7 @@ export function PaymentFormPage({ mode }: { mode: "add" | "edit" }) {
                     }
                   }}
                 >
-                  <SelectTrigger className="h-10 w-full text-sm">
+                  <SelectTrigger className="h-10 w-full text-sm data-[size=default]:h-10">
                     <SelectValue>{selectedStatusLabel}</SelectValue>
                   </SelectTrigger>
                   <SelectContent

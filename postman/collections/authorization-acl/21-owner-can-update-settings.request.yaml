@@ -10,7 +10,7 @@ headers:
     value: application/json
 body:
   type: json
-  content: '{"storeName":"District 13 Updated","taxMode":"none","taxRate":0}'
+  content: '{"storeName":"District 13 Updated","taxMode":"none","taxRate":0,"receiptFields":["logo","storeName","storeAddress","transactionNumber","date","cashierName","paymentMethod","shiftId","items","subtotal","discount","total","paidAmount","change","footer"],"receiptLabels":{"transactionNumber":"No. Transaksi:","date":"Waktu:","cashierName":"Kasir:","paymentMethod":"Metode Bayar:","shiftId":"Shift ID:","subtotal":"Subtotal","discount":"Diskon","total":"TOTAL TAGIHAN","paidAmountCash":"Bayar Tunai","paidAmountOther":"Jumlah QRIS","change":"Kembalian","itemNote":"Note:"}}'
 scripts:
   - type: afterResponse
     language: text/javascript

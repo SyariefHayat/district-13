@@ -6,7 +6,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import {
   formatPaymentAmount,
   PAYMENT_TYPE_LABELS,
@@ -28,7 +27,7 @@ export function PaymentDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="grid-rows-[auto_minmax(0,1fr)] max-h-[70dvh] max-w-md overflow-hidden">
         <DialogHeader>
           <div className="flex items-center justify-between pr-6">
             <DialogTitle className="text-lg font-semibold">
@@ -50,86 +49,89 @@ export function PaymentDetailDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-2 text-sm">
-          <div className="rounded-xl border bg-muted/30 p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground text-xs">Nama Metode</span>
-              <span className="font-semibold text-foreground">
+        <div className="min-h-0 space-y-2.5 overflow-y-auto overscroll-contain py-1 pr-1 text-sm">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border bg-muted/30 p-3">
+            <div className="min-w-0 space-y-0.5">
+              <span className="block text-xs text-muted-foreground">
+                Nama Metode
+              </span>
+              <span className="block break-words font-semibold text-foreground">
                 {payment.name}
               </span>
             </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground text-xs">Kategori</span>
-              <span className="font-medium text-foreground">
+            <div className="min-w-0 space-y-0.5">
+              <span className="block text-xs text-muted-foreground">
+                Kategori
+              </span>
+              <span className="block break-words font-medium text-foreground">
                 {PAYMENT_TYPE_LABELS[payment.type]}
               </span>
             </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground text-xs">Provider</span>
-              <span className="font-medium text-foreground">
+            <div className="min-w-0 space-y-0.5">
+              <span className="block text-xs text-muted-foreground">
+                Provider
+              </span>
+              <span className="block break-words font-medium text-foreground">
                 {payment.provider}
               </span>
             </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground text-xs">
+            <div className="min-w-0 space-y-0.5">
+              <span className="block text-xs text-muted-foreground">
                 Nomor Akun / ID
               </span>
-              <span className="font-mono text-xs text-foreground">
+              <span className="block break-all font-mono text-xs text-foreground">
                 {payment.accountNumber || "-"}
               </span>
             </div>
           </div>
 
-          <div className="rounded-xl border bg-card p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground text-xs">Biaya MDR</span>
-              <span className="font-medium text-foreground">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border bg-card p-3">
+            <div className="space-y-0.5">
+              <span className="block text-xs text-muted-foreground">
+                Biaya MDR
+              </span>
+              <span className="block font-medium text-foreground">
                 {payment.feePercentage === 0
                   ? "Gratis (0%)"
                   : `${payment.feePercentage.toFixed(1)}%`}
               </span>
             </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground text-xs">Settlement</span>
-              <span className="font-medium text-foreground">
+            <div className="space-y-0.5">
+              <span className="block text-xs text-muted-foreground">
+                Settlement
+              </span>
+              <span className="block break-words font-medium text-foreground">
                 {payment.settlementTime}
               </span>
             </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground text-xs">
+            <div className="space-y-0.5">
+              <span className="block text-xs text-muted-foreground">
                 Minimal Transaksi
               </span>
-              <span className="font-medium text-foreground">
+              <span className="block font-medium text-foreground">
                 {formatPaymentAmount(payment.minAmount)}
               </span>
             </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground text-xs">
+            <div className="space-y-0.5">
+              <span className="block text-xs text-muted-foreground">
                 Total Transaksi
               </span>
-              <span className="font-semibold text-foreground tabular-nums">
+              <span className="block font-semibold tabular-nums text-foreground">
                 {payment.transactionCount.toLocaleString("id-ID")} trx
               </span>
             </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground text-xs">
+            <div className="col-span-2 space-y-0.5">
+              <span className="block text-xs text-muted-foreground">
                 Total Omzet Terproses
               </span>
-              <span className="font-semibold text-foreground tabular-nums">
+              <span className="block font-semibold tabular-nums text-foreground">
                 {formatPaymentAmount(payment.totalVolume)}
               </span>
             </div>
           </div>
 
           {payment.description && (
-            <div className="rounded-lg bg-muted/40 p-3 text-xs text-muted-foreground leading-relaxed">
+            <div className="rounded-lg bg-muted/40 p-2.5 text-xs text-muted-foreground leading-relaxed">
               <span className="font-semibold text-foreground block mb-0.5">
                 Catatan Kasir:
               </span>

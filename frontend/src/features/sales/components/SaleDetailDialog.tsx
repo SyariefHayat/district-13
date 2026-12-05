@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/components/ui/toast";
+import { useAuth } from "@/context/auth-context";
 import {
   formatIDR,
   formatSaleDate,
@@ -27,6 +28,8 @@ import {
 import {
   useBluetoothPrinter,
   mapSaleTransactionToReceipt,
+  saveCachedStoreConfig,
+  type ReceiptField,
 } from "@/lib/escpos-printer";
 
 interface SaleDetailDialogProps {
@@ -42,6 +45,7 @@ export function SaleDetailDialog({
   transaction,
   onVoidClick,
 }: SaleDetailDialogProps) {
+  const { authorizedFetch } = useAuth();
   const {
     isSupported: isBtSupported,
     status: btStatus,
@@ -81,6 +85,21 @@ export function SaleDetailDialog({
           });
           return;
         }
+      }
+
+      try {
+        const settingsResponse = await authorizedFetch("/settings");
+        if (settingsResponse.ok) {
+          const settings = (await settingsResponse.json()) as {
+            storeName?: string;
+            storeAddress?: string;
+            receiptFooter?: string;
+            receiptFields?: ReceiptField[];
+          };
+          saveCachedStoreConfig(settings);
+        }
+      } catch {
+        // Keep the cached receipt settings available when offline.
       }
 
       const receiptData = mapSaleTransactionToReceipt(transaction);

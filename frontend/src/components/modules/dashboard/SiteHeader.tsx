@@ -23,7 +23,6 @@ import {
 } from "@/components/ui/tooltip";
 
 import { NavUser } from "./NavUser";
-import { ModeToggle } from "./ModeToggle";
 import { IconBell, IconWifi, IconWifiOff } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "react-router";
@@ -50,7 +49,26 @@ export function SiteHeader({
 }: SiteHeaderProps) {
   const { pathname } = useLocation();
   const { isOnline, checkConnectivity } = useConnectivity();
+  const isPrinterSpikePage = pathname === "/dashboard/printer-spike";
   const isAddProductPage = pathname === "/dashboard/products/new";
+  const isAddDiscountPage = pathname === "/dashboard/discounts/new";
+  const isDiscountEditPage = /^\/dashboard\/discounts\/[^/]+\/edit$/.test(
+    pathname
+  );
+  const isDiscountFormPage = isAddDiscountPage || isDiscountEditPage;
+  const isAddPaymentPage = pathname === "/dashboard/payments/new";
+  const isPaymentEditPage = /^\/dashboard\/payments\/[^/]+\/edit$/.test(
+    pathname
+  );
+  const isPaymentFormPage = isAddPaymentPage || isPaymentEditPage;
+  const isAddUserPage = pathname === "/dashboard/users/new";
+  const isUserEditPage = /^\/dashboard\/users\/[^/]+\/edit$/.test(pathname);
+  const isAddSchedulePage = pathname === "/dashboard/schedules/new";
+  const isScheduleEditPage = /^\/dashboard\/schedules\/[^/]+\/edit$/.test(
+    pathname
+  );
+  const isScheduleFormPage = isAddSchedulePage || isScheduleEditPage;
+  const isWarehouseRestockPage = pathname === "/dashboard/stocks/restock";
   const isProductEditPage =
     pathname === "/dashboard/products/edit" ||
     /^\/dashboard\/products\/[^/]+\/edit$/.test(pathname);
@@ -69,11 +87,36 @@ export function SiteHeader({
       item.items.some(
         (subItem) =>
           subItem.url === pathname ||
+          (isDiscountFormPage && subItem.url === "/dashboard/discounts") ||
+          (isPaymentFormPage && subItem.url === "/dashboard/payments") ||
+          ((isAddUserPage || isUserEditPage) &&
+            subItem.url === "/dashboard/users") ||
+          (isScheduleFormPage && subItem.url === "/dashboard/schedules") ||
+          (isWarehouseRestockPage && subItem.url === "/dashboard/stocks") ||
           (isProductListChildPage && subItem.url === "/dashboard/products")
       )
   );
   const currentTitle =
-    (isProductEditPage || isProductDetailPage ? breadcrumbTitle : undefined) ??
+    (isPrinterSpikePage ? "Printer Spike" : undefined) ??
+    (pathname === "/dashboard/settings" ? "Pengaturan" : undefined) ??
+    (pathname === "/dashboard/help" ? "Pusat Bantuan" : undefined) ??
+    (isProductEditPage ||
+    isProductDetailPage ||
+    isUserEditPage ||
+    isScheduleFormPage ||
+    isDiscountEditPage ||
+    isPaymentEditPage
+      ? breadcrumbTitle
+      : undefined) ??
+    (isAddUserPage ? "Tambah Karyawan" : undefined) ??
+    (isUserEditPage ? "Ubah Karyawan" : undefined) ??
+    (isAddDiscountPage ? "Tambah Diskon" : undefined) ??
+    (isDiscountEditPage ? "Ubah Diskon" : undefined) ??
+    (isAddPaymentPage ? "Tambah Metode Pembayaran" : undefined) ??
+    (isPaymentEditPage ? "Ubah Metode Pembayaran" : undefined) ??
+    (isAddSchedulePage ? "Tambah Jadwal Shift" : undefined) ??
+    (isScheduleEditPage ? "Ubah Jadwal Shift" : undefined) ??
+    (isWarehouseRestockPage ? "Restock Barang Masuk" : undefined) ??
     (isAddProductPage
       ? "Tambah Produk"
       : isProductEditPage
@@ -106,6 +149,20 @@ export function SiteHeader({
               </Link>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
+            {isPrinterSpikePage && (
+              <>
+                <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
+                  <Link
+                    to="/dashboard/settings"
+                    data-slot="breadcrumb-link"
+                    className="truncate transition-colors hover:text-foreground"
+                  >
+                    Pengaturan
+                  </Link>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="hidden sm:block" />
+              </>
+            )}
             {nestedItem && "items" in nestedItem && (
               <>
                 <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
@@ -128,7 +185,109 @@ export function SiteHeader({
                 <BreadcrumbSeparator className="hidden sm:block" />
               </>
             )}
+            {isDiscountFormPage && (
+              <>
+                <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
+                  <Link
+                    to="/dashboard/discounts"
+                    data-slot="breadcrumb-link"
+                    className="truncate transition-colors hover:text-foreground"
+                  >
+                    Diskon
+                  </Link>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="hidden sm:block" />
+              </>
+            )}
+            {isPaymentFormPage && (
+              <>
+                <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
+                  <Link
+                    to="/dashboard/payments"
+                    data-slot="breadcrumb-link"
+                    className="truncate transition-colors hover:text-foreground"
+                  >
+                    Metode Pembayaran
+                  </Link>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="hidden sm:block" />
+              </>
+            )}
+            {(isAddUserPage || isUserEditPage) && (
+              <>
+                <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
+                  <Link
+                    to="/dashboard/users"
+                    data-slot="breadcrumb-link"
+                    className="truncate transition-colors hover:text-foreground"
+                  >
+                    Karyawan
+                  </Link>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="hidden sm:block" />
+              </>
+            )}
+            {isScheduleFormPage && (
+              <>
+                <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
+                  <Link
+                    to="/dashboard/schedules"
+                    data-slot="breadcrumb-link"
+                    className="truncate transition-colors hover:text-foreground"
+                  >
+                    Jadwal Shift
+                  </Link>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="hidden sm:block" />
+              </>
+            )}
+            {isWarehouseRestockPage && (
+              <>
+                <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
+                  <Link
+                    to="/dashboard/stocks"
+                    data-slot="breadcrumb-link"
+                    className="truncate transition-colors hover:text-foreground"
+                  >
+                    Inventori &amp; Stok
+                  </Link>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="hidden sm:block" />
+              </>
+            )}
             {isProductEditPage && (
+              <>
+                <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
+                  <span>Edit</span>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="hidden sm:block" />
+              </>
+            )}
+            {isUserEditPage && (
+              <>
+                <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
+                  <span>Edit</span>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="hidden sm:block" />
+              </>
+            )}
+            {isScheduleEditPage && (
+              <>
+                <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
+                  <span>Edit</span>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="hidden sm:block" />
+              </>
+            )}
+            {isDiscountEditPage && (
+              <>
+                <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
+                  <span>Edit</span>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator className="hidden sm:block" />
+              </>
+            )}
+            {isPaymentEditPage && (
               <>
                 <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
                   <span>Edit</span>
@@ -210,7 +369,6 @@ export function SiteHeader({
               </div>
             </DropdownMenuContent>
           </DropdownMenu>
-          <ModeToggle />
           <Separator
             orientation="vertical"
             className="h-5 shrink-0 my-auto mr-2"

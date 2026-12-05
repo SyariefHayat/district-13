@@ -10,6 +10,12 @@ import {
   clearLocalActiveCart,
 } from "@/lib/offline-shifts";
 import { syncOutbox } from "@/lib/outbox-sync";
+import {
+  getCachedStoreConfig,
+  saveCachedStoreConfig,
+  type ReceiptField,
+  type ReceiptLabels,
+} from "@/lib/escpos-printer";
 import type {
   PosProductItem,
   PosAddon,
@@ -57,6 +63,9 @@ export function usePos() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [receiptFields, setReceiptFields] = useState<ReceiptField[]>(
+    () => getCachedStoreConfig().receiptFields
+  );
 
   // Dialog states
   const [addonProduct, setAddonProduct] = useState<PosProductItem | null>(null);
@@ -66,6 +75,38 @@ export function usePos() {
   const [isReceiptOpen, setIsReceiptOpen] = useState<boolean>(false);
 
   const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void authorizedFetch("/settings")
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          storeName?: string;
+          storeAddress?: string;
+          receiptFooter?: string;
+          receiptFields?: ReceiptField[];
+          receiptLabels?: ReceiptLabels;
+        };
+        if (!active) return;
+        saveCachedStoreConfig({
+          storeName: data.storeName,
+          storeAddress: data.storeAddress,
+          receiptFooter: data.receiptFooter,
+          receiptFields: data.receiptFields,
+          receiptLabels: data.receiptLabels,
+        });
+        if (data.receiptFields) {
+          setReceiptFields(data.receiptFields);
+        }
+      })
+      .catch(() => {
+        // Keep the cached receipt preferences available while offline.
+      });
+    return () => {
+      active = false;
+    };
+  }, [authorizedFetch]);
 
   // Load initial data
   const loadData = useCallback(async () => {
@@ -724,6 +765,7 @@ export function usePos() {
     isLoading,
     isSubmitting,
     error,
+    receiptFields,
     setError,
     addonProduct,
     setAddonProduct,

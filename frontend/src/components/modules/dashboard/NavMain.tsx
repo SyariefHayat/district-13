@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/sidebar";
 
 import { useState } from "react";
-import { MenuSearch } from "./MenuSearch";
 import { Link, useLocation } from "react-router";
 import { useAuth } from "@/context/auth-context";
 import { IconChevronRight } from "@tabler/icons-react";
@@ -47,9 +46,6 @@ export function NavMain() {
   return (
     <SidebarGroup>
       <SidebarGroupContent className="flex flex-col gap-4">
-        <div className="px-2">
-          <MenuSearch />
-        </div>
         <div>
           <SidebarGroupLabel>Menu Utama</SidebarGroupLabel>
           <SidebarMenu>

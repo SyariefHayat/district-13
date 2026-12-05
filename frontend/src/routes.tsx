@@ -38,6 +38,7 @@ import { CashierDashboardPage } from "./features/cashier";
 import { PosPage } from "./features/pos";
 import { AdminDashboardPage } from "./features/admin";
 import { SettingsPage } from "./features/settings";
+import { HelpPage } from "./features/help";
 import { PrinterSpikePage } from "./features/printer-spike";
 import DashboardLayout from "./components/layouts/DashboardLayout";
 import { RequireAuth } from "./context/RequireAuth";
@@ -68,7 +69,7 @@ export const router = createBrowserRouter([
           { path: "transactions", Component: SalesPage },
           { path: "sales", Component: SalesPage },
           { path: "printer-spike", Component: PrinterSpikePage },
-          { path: "help", element: <div>Dashboard Help</div> },
+          { path: "help", Component: HelpPage },
           { path: "forbidden", Component: ForbiddenPage },
 
           // Cashier POS routes (Pemilik/Admin ditolak membuat transaksi - USR-006)

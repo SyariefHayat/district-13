@@ -109,7 +109,7 @@ export function UserPasswordDialog({
                 placeholder="Minimal 8 karakter"
                 disabled={isSubmitting}
                 autoComplete="new-password"
-                className="pr-10"
+                className="h-10 pr-10 text-sm"
                 required
               />
               <button
@@ -140,7 +140,7 @@ export function UserPasswordDialog({
                 placeholder="Ulangi kata sandi baru"
                 disabled={isSubmitting}
                 autoComplete="new-password"
-                className="pr-10"
+                className="h-10 pr-10 text-sm"
                 required
               />
               <button

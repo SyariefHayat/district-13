@@ -38,6 +38,7 @@ export default function PosPage() {
     isLoading,
     isSubmitting,
     error,
+    receiptFields,
     addonProduct,
     setAddonProduct,
     isPaymentOpen,
@@ -198,6 +199,7 @@ export default function PosPage() {
         open={isReceiptOpen}
         onOpenChange={setIsReceiptOpen}
         transaction={lastTransaction}
+        receiptFields={receiptFields}
         onStartNewTransaction={startNewTransaction}
       />
     </div>

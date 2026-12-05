@@ -57,8 +57,49 @@ export interface StoreReceiptConfig {
   storeName: string;
   storeAddress: string;
   receiptFooter: string;
+  receiptFields: ReceiptField[];
+  receiptLabels: ReceiptLabels;
   storePhone?: string;
 }
+
+export const DEFAULT_RECEIPT_LABELS = {
+  transactionNumber: "No. Transaksi:",
+  date: "Waktu:",
+  cashierName: "Kasir:",
+  paymentMethod: "Metode Bayar:",
+  shiftId: "Shift ID:",
+  subtotal: "Subtotal",
+  discount: "Diskon",
+  total: "TOTAL TAGIHAN",
+  paidAmountCash: "Bayar Tunai",
+  paidAmountOther: "Jumlah QRIS",
+  change: "Kembalian",
+  itemNote: "Note:",
+};
+export type ReceiptLabels = typeof DEFAULT_RECEIPT_LABELS;
+
+export const RECEIPT_DISPLAY_FIELDS = [
+  { key: "logo", label: "Logo toko" },
+  { key: "storeName", label: "Nama toko" },
+  { key: "storeAddress", label: "Alamat toko" },
+  { key: "transactionNumber", label: "Nomor transaksi" },
+  { key: "date", label: "Tanggal dan waktu" },
+  { key: "cashierName", label: "Nama kasir" },
+  { key: "paymentMethod", label: "Metode pembayaran" },
+  { key: "shiftId", label: "ID shift" },
+  { key: "items", label: "Rincian produk, add-on, dan catatan" },
+  { key: "subtotal", label: "Subtotal" },
+  { key: "discount", label: "Diskon" },
+  { key: "total", label: "Total tagihan" },
+  { key: "paidAmount", label: "Jumlah pembayaran" },
+  { key: "change", label: "Kembalian" },
+  { key: "footer", label: "Catatan kaki struk" },
+] as const;
+
+export type ReceiptField = (typeof RECEIPT_DISPLAY_FIELDS)[number]["key"];
+
+export const DEFAULT_RECEIPT_FIELDS: ReceiptField[] =
+  RECEIPT_DISPLAY_FIELDS.map(({ key }) => key);
 
 export const DEFAULT_STORE_CONFIG: StoreReceiptConfig = {
   storeName: "DISTRICT 13 CAFE & WARKOP",
@@ -66,6 +107,8 @@ export const DEFAULT_STORE_CONFIG: StoreReceiptConfig = {
   storePhone: "0812-3456-7890",
   receiptFooter:
     "Terima Kasih Atas Kunjungan Anda!\nBarang yang sudah dibeli tidak dapat ditukar/dikembalikan.",
+  receiptFields: DEFAULT_RECEIPT_FIELDS,
+  receiptLabels: DEFAULT_RECEIPT_LABELS,
 };
 
 export function concatUint8Arrays(...arrays: Uint8Array[]): Uint8Array {
@@ -144,6 +187,10 @@ export function formatTwoColumns(
   // If line overflows, keep left and place right on next line aligned right
   const rightIndent = Math.max(0, width - right.length);
   return `${left}\n${" ".repeat(rightIndent)}${right}`;
+}
+
+function formatReceiptLine(label: string, value: string): string {
+  return label.trim() ? formatTwoColumns(label, value) : value;
 }
 
 export function formatCenter(
@@ -262,12 +309,16 @@ class EscPosBuilder {
 // 5. ESC/POS Receipt Generator (58 mm)
 // ==========================================
 
-export function generateEscPosReceipt(data: ReceiptPrintData): Uint8Array {
+export function generateEscPosReceipt(
+  data: ReceiptPrintData,
+  logoRaster?: Uint8Array
+): Uint8Array {
   const storeConfig = getCachedStoreConfig();
   const storeName = data.storeName || storeConfig.storeName;
   const storeAddress = data.storeAddress || storeConfig.storeAddress;
-  const storePhone = data.storePhone || storeConfig.storePhone;
   const footerText = data.receiptFooter || storeConfig.receiptFooter;
+  const displayFields = new Set(storeConfig.receiptFields);
+  const labels = { ...DEFAULT_RECEIPT_LABELS, ...storeConfig.receiptLabels };
 
   const builder = new EscPosBuilder();
 
@@ -275,105 +326,122 @@ export function generateEscPosReceipt(data: ReceiptPrintData): Uint8Array {
   builder.init();
 
   // 2. Store Header (Centered, Bold, Double Size)
-  builder.alignCenter();
-  builder.bold(true);
-  builder.doubleSize(true);
-  builder.addLine(storeName);
-  builder.doubleSize(false);
-  builder.bold(false);
+  if (displayFields.has("logo") && logoRaster) {
+    builder.alignCenter().addBytes(logoRaster).addLine();
+  }
 
-  // Store Address & Phone
-  if (storeAddress) {
-    const addressLines = storeAddress.split("\n");
-    for (const line of addressLines) {
-      if (line.trim()) builder.addLine(line.trim());
+  if (displayFields.has("storeName") || displayFields.has("storeAddress")) {
+    builder.alignCenter();
+    if (displayFields.has("storeName")) {
+      builder.bold(true);
+      builder.doubleSize(true);
+      builder.addLine(storeName);
+      builder.doubleSize(false);
+      builder.bold(false);
+    }
+
+    if (displayFields.has("storeAddress") && storeAddress) {
+      const addressLines = storeAddress.split("\n");
+      for (const line of addressLines) {
+        if (line.trim()) builder.addLine(line.trim());
+      }
     }
   }
-  if (storePhone) {
-    builder.addLine(`Telp: ${storePhone}`);
-  }
-
-  // Separator
-  builder.separator("=");
 
   // 3. Metadata Section (Left Aligned)
   builder.alignLeft();
-  builder.addLine(formatTwoColumns("No. Transaksi:", data.transactionNumber));
-  builder.addLine(formatTwoColumns("Waktu:", formatReceiptDate(data.date)));
-  builder.addLine(formatTwoColumns("Kasir:", data.cashierName));
-  builder.addLine(formatTwoColumns("Metode Bayar:", data.paymentMethod));
-  if (data.shiftId) {
+  if (displayFields.has("transactionNumber"))
     builder.addLine(
-      formatTwoColumns("Shift ID:", `${data.shiftId.slice(0, 8)}...`)
+      formatReceiptLine(labels.transactionNumber, data.transactionNumber)
+    );
+  if (displayFields.has("date"))
+    builder.addLine(
+      formatReceiptLine(labels.date, formatReceiptDate(data.date))
+    );
+  if (displayFields.has("cashierName"))
+    builder.addLine(formatReceiptLine(labels.cashierName, data.cashierName));
+  if (displayFields.has("paymentMethod"))
+    builder.addLine(
+      formatReceiptLine(labels.paymentMethod, data.paymentMethod)
+    );
+  if (displayFields.has("shiftId") && data.shiftId) {
+    builder.addLine(
+      formatReceiptLine(labels.shiftId, `${data.shiftId.slice(0, 8)}...`)
     );
   }
-
-  builder.separator("-");
 
   // 4. Line Items Table
-  for (const item of data.items) {
-    const itemLeft = `${item.quantity}x ${item.name}`;
-    const itemRight = formatIDR(item.subtotalPrice);
-    builder.addLine(formatTwoColumns(itemLeft, itemRight));
+  if (displayFields.has("items")) {
+    builder.separator("-");
 
-    // Addons
-    if (item.addons && item.addons.length > 0) {
-      for (const addon of item.addons) {
-        const addonQty = addon.quantity ?? item.quantity;
-        const addonTotal = addon.price * addonQty;
-        const addonLeft = `  + ${addon.name}`;
-        const addonRight = formatIDR(addonTotal);
-        builder.addLine(formatTwoColumns(addonLeft, addonRight));
+    for (const item of data.items) {
+      const itemLeft = `${item.quantity}x ${item.name}`;
+      const itemRight = formatIDR(item.subtotalPrice);
+      builder.addLine(formatTwoColumns(itemLeft, itemRight));
+
+      if (item.addons && item.addons.length > 0) {
+        for (const addon of item.addons) {
+          const addonQty = addon.quantity ?? item.quantity;
+          const addonTotal = addon.price * addonQty;
+          const addonLeft = `  + ${addon.name}`;
+          const addonRight = formatIDR(addonTotal);
+          builder.addLine(formatTwoColumns(addonLeft, addonRight));
+        }
       }
-    }
 
-    // Notes
-    if (item.notes && item.notes.trim()) {
-      builder.addLine(`  Note: ${item.notes.trim()}`);
+      if (item.notes && item.notes.trim()) {
+        builder.addLine(
+          `  ${labels.itemNote.trim() ? `${labels.itemNote} ` : ""}${item.notes.trim()}`
+        );
+      }
     }
   }
 
-  builder.separator("-");
-
   // 5. Totals Breakdown
-  builder.addLine(formatTwoColumns("Subtotal", formatIDR(data.subtotalAmount)));
-
-  if (data.discountAmount && data.discountAmount > 0) {
-    const discountLabel = data.discountReason
-      ? `Diskon (${data.discountReason})`
-      : "Diskon";
+  if (displayFields.has("subtotal"))
     builder.addLine(
-      formatTwoColumns(discountLabel, `-${formatIDR(data.discountAmount)}`)
+      formatReceiptLine(labels.subtotal, formatIDR(data.subtotalAmount))
+    );
+
+  if (
+    displayFields.has("discount") &&
+    data.discountAmount &&
+    data.discountAmount > 0
+  ) {
+    const discountLabel = data.discountReason
+      ? `${labels.discount} (${data.discountReason})`
+      : labels.discount;
+    builder.addLine(
+      formatReceiptLine(discountLabel, `-${formatIDR(data.discountAmount)}`)
     );
   }
 
-  if (data.taxAmount && data.taxAmount > 0) {
-    builder.addLine(formatTwoColumns("Pajak", formatIDR(data.taxAmount)));
+  if (displayFields.has("total")) {
+    builder.bold(true);
+    builder.addLine(
+      formatReceiptLine(labels.total, formatIDR(data.totalAmount))
+    );
+    builder.bold(false);
   }
-
-  // TOTAL in Bold
-  builder.bold(true);
-  builder.addLine(
-    formatTwoColumns("TOTAL TAGIHAN", formatIDR(data.totalAmount))
-  );
-  builder.bold(false);
 
   // Payment & Change
   const payLabel =
-    data.paymentMethod === "CASH" ? "Bayar Tunai" : "Jumlah QRIS";
-  builder.addLine(formatTwoColumns(payLabel, formatIDR(data.paidAmount)));
+    data.paymentMethod === "CASH"
+      ? labels.paidAmountCash
+      : labels.paidAmountOther;
+  if (displayFields.has("paidAmount"))
+    builder.addLine(formatReceiptLine(payLabel, formatIDR(data.paidAmount)));
 
-  if (data.paymentMethod === "CASH") {
+  if (displayFields.has("change") && data.paymentMethod === "CASH") {
     builder.addLine(
-      formatTwoColumns("Kembalian", formatIDR(data.changeAmount))
+      formatReceiptLine(labels.change, formatIDR(data.changeAmount))
     );
   }
 
-  builder.separator("=");
-
   // 6. Footer Notes
-  builder.alignCenter();
-  if (footerText) {
+  if (displayFields.has("footer") && footerText) {
+    builder.separator("=");
+    builder.alignCenter();
     const footerLines = footerText.split("\n");
     for (const fLine of footerLines) {
       if (fLine.trim()) builder.addLine(fLine.trim());
@@ -385,6 +453,70 @@ export function generateEscPosReceipt(data: ReceiptPrintData): Uint8Array {
   builder.cut();
 
   return builder.build();
+}
+
+let receiptLogoRasterPromise: Promise<Uint8Array | null> | undefined;
+
+function loadReceiptLogoRaster(): Promise<Uint8Array | null> {
+  if (receiptLogoRasterPromise) return receiptLogoRasterPromise;
+
+  receiptLogoRasterPromise = new Promise((resolve) => {
+    if (typeof document === "undefined") {
+      resolve(null);
+      return;
+    }
+
+    const image = new Image();
+    image.onload = () => {
+      try {
+        const maxWidth = 384;
+        const width = Math.min(maxWidth, image.naturalWidth);
+        const height = Math.max(
+          1,
+          Math.round((image.naturalHeight * width) / image.naturalWidth)
+        );
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d");
+        if (!context) {
+          resolve(null);
+          return;
+        }
+
+        context.drawImage(image, 0, 0, width, height);
+        const pixels = context.getImageData(0, 0, width, height).data;
+        const bytesPerRow = Math.ceil(width / 8);
+        const raster = new Uint8Array(bytesPerRow * height);
+        for (let y = 0; y < height; y += 1) {
+          for (let x = 0; x < width; x += 1) {
+            const alpha = pixels[(y * width + x) * 4 + 3];
+            if (alpha > 80) {
+              raster[y * bytesPerRow + Math.floor(x / 8)] |= 0x80 >> (x % 8);
+            }
+          }
+        }
+
+        const header = new Uint8Array([
+          0x1d,
+          0x76,
+          0x30,
+          0x00,
+          bytesPerRow & 0xff,
+          (bytesPerRow >> 8) & 0xff,
+          height & 0xff,
+          (height >> 8) & 0xff,
+        ]);
+        resolve(concatUint8Arrays(header, raster));
+      } catch {
+        resolve(null);
+      }
+    };
+    image.onerror = () => resolve(null);
+    image.src = "/logo/logo.png";
+  });
+
+  return receiptLogoRasterPromise;
 }
 
 // ==========================================
@@ -418,6 +550,13 @@ export function getCachedStoreConfig(): StoreReceiptConfig {
             parsed.storeAddress || DEFAULT_STORE_CONFIG.storeAddress,
           receiptFooter:
             parsed.receiptFooter || DEFAULT_STORE_CONFIG.receiptFooter,
+          receiptFields: Array.isArray(parsed.receiptFields)
+            ? parsed.receiptFields
+            : DEFAULT_RECEIPT_FIELDS,
+          receiptLabels: {
+            ...DEFAULT_RECEIPT_LABELS,
+            ...(parsed.receiptLabels || {}),
+          },
           storePhone: parsed.storePhone || DEFAULT_STORE_CONFIG.storePhone,
         };
       }
@@ -1037,7 +1176,11 @@ class BluetoothPrinterService {
     delayMs = 15
   ): Promise<{ success: boolean; error?: string }> {
     try {
-      const binary = generateEscPosReceipt(data);
+      const storeConfig = getCachedStoreConfig();
+      const logoRaster = storeConfig.receiptFields.includes("logo")
+        ? await loadReceiptLogoRaster()
+        : undefined;
+      const binary = generateEscPosReceipt(data, logoRaster ?? undefined);
       return await this.printRaw(binary, chunkSize, delayMs);
     } catch (err: any) {
       return {

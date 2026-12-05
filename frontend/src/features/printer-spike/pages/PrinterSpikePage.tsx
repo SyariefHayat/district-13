@@ -1,5 +1,4 @@
 import { useState, useMemo } from "react";
-import { Link } from "react-router";
 import {
   IconBluetooth,
   IconPrinter,
@@ -9,7 +8,6 @@ import {
   IconRefresh,
   IconTrash,
   IconDeviceMobile,
-  IconArrowLeft,
   IconSend,
   IconCpu,
   IconAlertCircle,
@@ -269,302 +267,251 @@ export function PrinterSpikePage() {
   };
 
   return (
-    <div className="container max-w-6xl mx-auto py-6 px-4 space-y-6">
-      {/* HEADER NAVIGATION */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Link
-              to="/dashboard/settings"
-              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
-            >
-              <IconArrowLeft className="size-3.5" />
-              <span>Kembali ke Pengaturan</span>
-            </Link>
-            <span className="text-muted-foreground text-xs">•</span>
-            <Badge
-              variant="outline"
-              className="text-xs bg-amber-500/10 text-amber-600 border-amber-500/20 font-semibold"
-            >
-              Spike T-08 · P0 Blocker
-            </Badge>
-            <Badge
-              variant="outline"
-              className="text-xs bg-emerald-500/10 text-emerald-600 border-emerald-500/20 font-semibold"
-            >
-              REQ: SAL-013, A-08, Kriteria 7
-            </Badge>
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2.5">
-            <IconBluetooth className="size-7 text-emerald-600" />
-            <span>
-              Spike: Uji Kompatibilitas EPPOS EP-RPP02 (Web Bluetooth)
-            </span>
+    <div className="flex flex-col gap-6 py-4 md:gap-6 md:py-6">
+      <div className="flex flex-col gap-4 px-4 sm:flex-row sm:items-start sm:justify-between md:px-6">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-lg font-semibold leading-tight text-slate-900 dark:text-slate-100 sm:text-xl">
+            Uji Printer Bluetooth
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Halaman pengujian koneksi BLE GATT, karakterisasi UUID service,
-            benchmark MTU/packet chunking, dan pencetakan struk ESC/POS 58mm
-            untuk Android Tablet & Chrome.
+          <p className="text-sm text-slate-500 dark:text-slate-400 sm:text-base">
+            Uji koneksi EPPOS EP-RPP02, pengiriman data BLE, dan hasil cetak
+            ESC/POS 58 mm.
           </p>
         </div>
-
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
-            size="sm"
             onClick={handleCopyReport}
-            className="text-xs gap-1.5"
+            className="gap-1.5 shadow-xs"
           >
             {copiedReport ? (
-              <IconCheck className="size-3.5 text-emerald-600" />
+              <IconCheck
+                data-icon="inline-start"
+                className="size-4 text-emerald-600"
+              />
             ) : (
-              <IconFileText className="size-3.5" />
+              <IconFileText data-icon="inline-start" className="size-4" />
             )}
-            <span>
-              {copiedReport ? "Tersalin!" : "Salin Laporan Spike (MD)"}
-            </span>
+            <span>{copiedReport ? "Laporan Tersalin" : "Salin Laporan"}</span>
           </Button>
         </div>
       </div>
 
-      {/* QUICK SUMMARY NOTICE */}
-      <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 flex items-start gap-3">
-        <IconShieldCheck className="size-5 text-emerald-600 shrink-0 mt-0.5" />
-        <div className="text-xs space-y-1">
-          <p className="font-semibold text-emerald-900 dark:text-emerald-300">
-            Kriteria Penerimaan Spike T-08 (Definition of Done)
-          </p>
-          <p className="text-emerald-800/80 dark:text-emerald-400/90 leading-relaxed">
-            1) Halaman uji pairing BLE GATT dari browser Android & kirim
-            perintah ESC/POS. 2) Catat Service UUID (ISSC Transparent UART{" "}
-            <code className="bg-emerald-200/50 dark:bg-emerald-950 px-1 py-0.5 rounded">
-              49535343-...
-            </code>
-            ), Karakteristik UUID, dan paket MTU maksimal (20 bytes). 3) Putusan
-            lolos/tidak untuk pengesahan SRS.
-          </p>
-        </div>
+      <div className="px-4 lg:px-6">
+        <Card
+          className={
+            status === "connected"
+              ? "border-emerald-500/30 bg-emerald-500/[0.03]"
+              : ""
+          }
+        >
+          <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div className="flex min-w-0 items-start gap-3">
+              <div
+                className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${status === "connected" ? "bg-emerald-500/10 text-emerald-600" : "bg-muted text-muted-foreground"}`}
+              >
+                {status === "connected" ? (
+                  <IconCheck className="size-5" />
+                ) : (
+                  <IconBluetooth className="size-5" />
+                )}
+              </div>
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-semibold">Status Printer</h2>
+                  <Badge
+                    variant={
+                      status === "connected"
+                        ? "default"
+                        : status === "connecting"
+                          ? "secondary"
+                          : "outline"
+                    }
+                  >
+                    {status === "connected"
+                      ? "Terhubung"
+                      : status === "connecting"
+                        ? "Menghubungkan…"
+                        : "Belum terhubung"}
+                  </Badge>
+                </div>
+                <p className="break-words text-sm text-muted-foreground">
+                  {status === "connected"
+                    ? `Tersambung ke ${deviceName || deviceInfo.name || "printer Bluetooth"}.`
+                    : "Hubungkan printer untuk menjalankan uji cetak."}
+                </p>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                  <span>
+                    Web Bluetooth: {isSupported ? "Didukung" : "Tidak didukung"}
+                  </span>
+                  <span>
+                    Konteks aman:{" "}
+                    {envDetails.isSecureContext ? "Aktif" : "Perlu HTTPS"}
+                  </span>
+                  <span>{envDetails.chromeVersion}</span>
+                  <span>
+                    {envDetails.isAndroid ? "Android" : "Desktop / Laptop"}
+                  </span>
+                </div>
+              </div>
+            </div>
+            {status === "connected" ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleDisconnect}
+                className="w-full shrink-0 gap-2 sm:w-auto"
+              >
+                <IconX className="size-4" /> Putuskan Koneksi
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                onClick={handleConnect}
+                disabled={!isSupported || status === "connecting"}
+                className="w-full shrink-0 gap-2 sm:w-auto"
+              >
+                {status === "connecting" ? (
+                  <IconRefresh className="size-4 animate-spin" />
+                ) : (
+                  <IconBluetooth className="size-4" />
+                )}
+                Pindai & Sambungkan
+              </Button>
+            )}
+          </CardContent>
+        </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* LEFT COLUMN: ENVIRONMENT & GATT TELEMETRY */}
-        <div className="space-y-6 lg:col-span-1">
-          {/* CARD 1: LINGKUNGAN BROWSER & SISTEM */}
+      <div className="grid grid-cols-1 items-start gap-4 px-4 lg:grid-cols-12 lg:gap-6 lg:px-6">
+        <div className="flex flex-col gap-4 self-start lg:sticky lg:top-6 lg:col-span-5">
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <IconDeviceMobile className="size-4 text-primary" />
-                <span>Lingkungan Uji Browser & OS</span>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <IconDeviceMobile className="size-4 text-primary" /> Lingkungan
+                Uji
               </CardTitle>
-              <CardDescription className="text-xs">
-                Kondisi runtime Web Bluetooth API perangkat.
+              <CardDescription>
+                Informasi browser dan perangkat saat ini.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3 text-xs">
-              <div className="flex items-center justify-between py-1.5 border-b">
+            <CardContent className="space-y-3">
+              <div className="flex items-center justify-between gap-3 border-b pb-3 text-sm">
                 <span className="text-muted-foreground">Web Bluetooth API</span>
-                <Badge
-                  variant={isSupported ? "default" : "destructive"}
-                  className="text-[10px]"
-                >
-                  {isSupported ? "Didukung (Supported)" : "Tidak Didukung"}
+                <Badge variant={isSupported ? "default" : "destructive"}>
+                  {isSupported ? "Didukung" : "Tidak didukung"}
                 </Badge>
               </div>
-
-              <div className="flex items-center justify-between py-1.5 border-b">
-                <span className="text-muted-foreground">
-                  Konteks Aman (HTTPS)
-                </span>
+              <div className="flex items-center justify-between gap-3 border-b pb-3 text-sm">
+                <span className="text-muted-foreground">Konteks aman</span>
                 <Badge
                   variant={
                     envDetails.isSecureContext ? "default" : "destructive"
                   }
-                  className="text-[10px]"
                 >
-                  {envDetails.isSecureContext
-                    ? "Secure Context OK"
-                    : "Insecure (Wajib HTTPS)"}
+                  {envDetails.isSecureContext ? "HTTPS / Aman" : "Perlu HTTPS"}
                 </Badge>
               </div>
-
-              <div className="flex items-center justify-between py-1.5 border-b">
-                <span className="text-muted-foreground">Browser Engine</span>
-                <span className="font-mono font-medium">
-                  {envDetails.chromeVersion}
+              <div className="flex items-center justify-between gap-3 border-b pb-3 text-sm">
+                <span className="text-muted-foreground">Browser</span>
+                <span className="font-medium">{envDetails.chromeVersion}</span>
+              </div>
+              <div className="flex items-center justify-between gap-3 border-b pb-3 text-sm">
+                <span className="text-muted-foreground">Sistem operasi</span>
+                <span className="text-right font-medium">
+                  {envDetails.isAndroid ? "Android" : "Desktop / Laptop"}
                 </span>
               </div>
-
-              <div className="flex items-center justify-between py-1.5 border-b">
-                <span className="text-muted-foreground">Platform OS</span>
-                <span className="font-medium">
-                  {envDetails.isAndroid
-                    ? "Android Tablet / POS"
-                    : "Desktop / Laptop"}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between py-1.5">
-                <span className="text-muted-foreground">Target Hardware</span>
-                <span className="font-semibold text-emerald-600">
-                  EPPOS EP-RPP02
-                </span>
+              <div className="flex items-center justify-between gap-3 text-sm">
+                <span className="text-muted-foreground">Printer target</span>
+                <span className="text-right font-medium">EPPOS EP-RPP02</span>
               </div>
             </CardContent>
           </Card>
 
-          {/* CARD 2: KONEKSI BLE GATT & PARAMETER MTU */}
           <Card>
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                  <IconCpu className="size-4 text-emerald-600" />
-                  <span>Koneksi BLE GATT</span>
-                </CardTitle>
-                <Badge
-                  variant={
-                    status === "connected"
-                      ? "default"
-                      : status === "connecting"
-                        ? "secondary"
-                        : "outline"
-                  }
-                  className={
-                    status === "connected"
-                      ? "bg-emerald-600 text-white text-[10px]"
-                      : status === "connecting"
-                        ? "bg-amber-500 text-white text-[10px]"
-                        : "text-muted-foreground text-[10px]"
-                  }
-                >
-                  {status === "connected"
-                    ? "Terhubung"
-                    : status === "connecting"
-                      ? "Menghubungkan..."
-                      : "Terputus"}
-                </Badge>
-              </div>
-              <CardDescription className="text-xs">
-                Pairing native browser ke printer thermal.
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <IconCpu className="size-4 text-primary" /> Detail Koneksi BLE
+              </CardTitle>
+              <CardDescription>
+                Profil GATT printer dan parameter pengiriman paket.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex flex-col gap-2">
-                {status === "connected" ? (
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="sm"
-                    onClick={handleDisconnect}
-                    className="w-full text-xs gap-1.5"
-                  >
-                    <IconX className="size-3.5" />
-                    <span>Putuskan Koneksi Bluetooth</span>
-                  </Button>
-                ) : (
-                  <Button
-                    type="button"
-                    variant="default"
-                    size="sm"
-                    onClick={handleConnect}
-                    disabled={!isSupported || status === "connecting"}
-                    className="w-full text-xs gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white"
-                  >
-                    {status === "connecting" ? (
-                      <IconRefresh className="size-3.5 animate-spin" />
-                    ) : (
-                      <IconBluetooth className="size-3.5" />
-                    )}
-                    <span>Pindai & Sambungkan Printer</span>
-                  </Button>
-                )}
-              </div>
-
-              {/* GATT Telemetry Info */}
-              <div className="rounded-lg border bg-muted/30 p-3 space-y-2 text-xs">
-                <p className="font-semibold text-muted-foreground uppercase tracking-wider text-[10px]">
-                  Karakterisasi Profil GATT Aktif
-                </p>
+              <div className="space-y-3 rounded-lg border bg-muted/30 p-3 text-sm">
                 <div>
-                  <span className="text-muted-foreground block text-[10px]">
-                    Nama Perangkat
-                  </span>
-                  <p className="font-mono font-medium">
+                  <p className="mb-1 text-xs text-muted-foreground">
+                    Nama perangkat
+                  </p>
+                  <p className="break-words font-medium">
                     {deviceName || deviceInfo.name || "Belum tersambung"}
                   </p>
                 </div>
                 <div>
-                  <span className="text-muted-foreground block text-[10px]">
+                  <p className="mb-1 text-xs text-muted-foreground">
                     Primary Service UUID
-                  </span>
-                  <p className="font-mono text-[11px] break-all text-emerald-700 dark:text-emerald-400">
+                  </p>
+                  <p className="break-all font-mono text-xs">
                     {deviceInfo.serviceUuid ||
                       "49535343-fe7d-4ae5-8fa9-9fafd205e455 (ISSC UART)"}
                   </p>
                 </div>
                 <div>
-                  <span className="text-muted-foreground block text-[10px]">
+                  <p className="mb-1 text-xs text-muted-foreground">
                     Characteristic UUID (Write)
-                  </span>
-                  <p className="font-mono text-[11px] break-all">
+                  </p>
+                  <p className="break-all font-mono text-xs">
                     {deviceInfo.characteristicUuid ||
                       "49535343-1e4d-4bd9-ba61-23c647249616"}
                   </p>
                 </div>
                 <div>
-                  <span className="text-muted-foreground block text-[10px]">
-                    Properti Tulis
-                  </span>
-                  <p className="font-mono text-[10px]">
+                  <p className="mb-1 text-xs text-muted-foreground">
+                    Properti tulis
+                  </p>
+                  <p className="font-mono text-xs">
                     {deviceInfo.properties
-                      ? `write: ${deviceInfo.properties.write ? "Ya" : "Tidak"} · writeWithoutResponse: ${
-                          deviceInfo.properties.writeWithoutResponse
-                            ? "Ya"
-                            : "Tidak"
-                        }`
+                      ? `write: ${deviceInfo.properties.write ? "Ya" : "Tidak"} · writeWithoutResponse: ${deviceInfo.properties.writeWithoutResponse ? "Ya" : "Tidak"}`
                       : "write: Ya · writeWithoutResponse: Ya"}
                   </p>
                 </div>
               </div>
-
-              {/* Benchmark MTU & Pacing Controls */}
-              <div className="grid grid-cols-2 gap-3 pt-2 border-t">
-                <div className="space-y-1">
-                  <Label className="text-[11px]">Ukuran Paket MTU</Label>
+              <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="min-w-0 space-y-2">
+                  <Label>Ukuran Paket MTU</Label>
                   <Select
                     value={chunkSize.toString()}
                     onValueChange={(val) => {
                       if (val) setChunkSize(parseInt(val, 10));
                     }}
                   >
-                    <SelectTrigger className="h-8 text-xs">
-                      <SelectValue />
+                    <SelectTrigger className="w-full min-w-0">
+                      <SelectValue className="truncate" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="20">
-                        20 Bytes (Aman/Standar)
-                      </SelectItem>
-                      <SelectItem value="32">32 Bytes</SelectItem>
-                      <SelectItem value="64">64 Bytes</SelectItem>
-                      <SelectItem value="128">128 Bytes</SelectItem>
+                      <SelectItem value="20">20 bytes</SelectItem>
+                      <SelectItem value="32">32 bytes</SelectItem>
+                      <SelectItem value="64">64 bytes</SelectItem>
+                      <SelectItem value="128">128 bytes</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-
-                <div className="space-y-1">
-                  <Label className="text-[11px]">Jeda Pacing Antar Paket</Label>
+                <div className="min-w-0 space-y-2">
+                  <Label>Jeda Antar Paket</Label>
                   <Select
                     value={delayMs.toString()}
                     onValueChange={(val) => {
                       if (val) setDelayMs(parseInt(val, 10));
                     }}
                   >
-                    <SelectTrigger className="h-8 text-xs">
-                      <SelectValue />
+                    <SelectTrigger className="w-full min-w-0">
+                      <SelectValue className="truncate" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="0">0 ms (Tanpa Jeda)</SelectItem>
+                      <SelectItem value="0">0 ms</SelectItem>
                       <SelectItem value="10">10 ms</SelectItem>
-                      <SelectItem value="15">15 ms (Rekomendasi)</SelectItem>
+                      <SelectItem value="15">15 ms</SelectItem>
                       <SelectItem value="25">25 ms</SelectItem>
                       <SelectItem value="50">50 ms</SelectItem>
                     </SelectContent>
@@ -575,167 +522,142 @@ export function PrinterSpikePage() {
           </Card>
         </div>
 
-        {/* RIGHT COLUMN: TEST ACTIONS & CONSOLE */}
-        <div className="space-y-6 lg:col-span-2">
-          {/* CARD 3: INTERACTIVE TEST ACTIONS */}
+        <div className="flex flex-col gap-4 lg:col-span-7">
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <IconPrinter className="size-4 text-emerald-600" />
-                <span>Suite Pengujian Pencetakan ESC/POS</span>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <IconPrinter className="size-4 text-primary" /> Pengujian
+                Printer
               </CardTitle>
-              <CardDescription className="text-xs">
-                Kirim berbagai skenario data binary dan layout struk ke printer
-                thermal.
+              <CardDescription>
+                Pilih skenario untuk memeriksa koneksi, format, dan ketahanan
+                printer.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {/* TEST 1: PLAIN TEXT */}
-                <div className="rounded-xl border p-3 bg-muted/20 flex flex-col justify-between gap-3">
-                  <div className="space-y-1">
-                    <p className="font-semibold text-xs flex items-center gap-1.5">
-                      <span className="flex size-4 items-center justify-center rounded-full bg-primary/10 text-primary text-[10px] font-bold">
-                        1
-                      </span>
-                      <span>Uji Teks Biasa (Plain Text)</span>
-                    </p>
-                    <p className="text-[11px] text-muted-foreground">
-                      Mengirim baris teks mentah untuk menguji penerimaan
-                      karakter ASCII.
+            <CardContent className="space-y-5">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="flex flex-col justify-between gap-4 rounded-xl border p-4">
+                  <div className="space-y-1.5">
+                    <p className="font-medium">1. Teks biasa</p>
+                    <p className="text-sm text-muted-foreground">
+                      Kirim teks mentah untuk memastikan printer menerima data.
                     </p>
                   </div>
                   <Button
                     type="button"
                     variant="outline"
-                    size="sm"
                     onClick={handleTestPlainText}
                     disabled={isPrinting || !isSupported}
-                    className="text-xs gap-1.5 w-full"
+                    className="w-full gap-2"
                   >
                     {isPrinting ? (
-                      <IconRefresh className="size-3.5 animate-spin" />
+                      <IconRefresh className="size-4 animate-spin" />
                     ) : (
-                      <IconSend className="size-3.5" />
-                    )}
-                    <span>Kirim Teks Biasa</span>
+                      <IconSend className="size-4" />
+                    )}{" "}
+                    Kirim Teks Biasa
                   </Button>
                 </div>
-
-                {/* TEST 2: BASIC ESC/POS COMMANDS */}
-                <div className="rounded-xl border p-3 bg-muted/20 flex flex-col justify-between gap-3">
-                  <div className="space-y-1">
-                    <p className="font-semibold text-xs flex items-center gap-1.5">
-                      <span className="flex size-4 items-center justify-center rounded-full bg-primary/10 text-primary text-[10px] font-bold">
-                        2
-                      </span>
-                      <span>Uji Opcode ESC/POS Dasar</span>
-                    </p>
-                    <p className="text-[11px] text-muted-foreground">
-                      Uji perintah Init, Bold, Double Height, Center Align, Feed
-                      3, dan Cut.
+                <div className="flex flex-col justify-between gap-4 rounded-xl border p-4">
+                  <div className="space-y-1.5">
+                    <p className="font-medium">2. Perintah ESC/POS</p>
+                    <p className="text-sm text-muted-foreground">
+                      Uji format tebal, perataan tengah, feed, dan potong
+                      kertas.
                     </p>
                   </div>
                   <Button
                     type="button"
                     variant="outline"
-                    size="sm"
                     onClick={handleTestEscPos}
                     disabled={isPrinting || !isSupported}
-                    className="text-xs gap-1.5 w-full"
+                    className="w-full gap-2"
                   >
                     {isPrinting ? (
-                      <IconRefresh className="size-3.5 animate-spin" />
+                      <IconRefresh className="size-4 animate-spin" />
                     ) : (
-                      <IconFileText className="size-3.5" />
-                    )}
-                    <span>Kirim Format ESC/POS</span>
+                      <IconFileText className="size-4" />
+                    )}{" "}
+                    Kirim Perintah ESC/POS
                   </Button>
                 </div>
-
-                {/* TEST 3: FULL POS RECEIPT 58MM */}
-                <div className="rounded-xl border border-emerald-500/30 p-3 bg-emerald-500/5 flex flex-col justify-between gap-3">
-                  <div className="space-y-1">
-                    <p className="font-semibold text-xs text-emerald-950 dark:text-emerald-300 flex items-center gap-1.5">
-                      <span className="flex size-4 items-center justify-center rounded-full bg-emerald-600 text-white text-[10px] font-bold">
-                        3
-                      </span>
-                      <span>Uji Cetak Struk Lengkap 58mm</span>
-                    </p>
-                    <p className="text-[11px] text-emerald-900/80 dark:text-emerald-400">
-                      Format resmi 32 kolom: header toko, add-on, subtotal,
-                      diskon, pajak, QRIS/Cash.
+                <div className="flex flex-col justify-between gap-4 rounded-xl border border-primary/30 bg-primary/[0.03] p-4">
+                  <div className="space-y-1.5">
+                    <p className="font-medium">3. Struk POS 58 mm</p>
+                    <p className="text-sm text-muted-foreground">
+                      Cetak contoh struk 32 kolom dengan header, item, add-on,
+                      dan total transaksi.
                     </p>
                   </div>
                   <Button
                     type="button"
-                    variant="default"
-                    size="sm"
                     onClick={handleTestReceipt}
                     disabled={isPrinting || !isSupported}
-                    className="text-xs gap-1.5 w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                    className="w-full gap-2"
                   >
                     {isPrinting ? (
-                      <IconRefresh className="size-3.5 animate-spin" />
+                      <IconRefresh className="size-4 animate-spin" />
                     ) : (
-                      <IconPrinter className="size-3.5" />
-                    )}
-                    <span>Cetak Struk POS Standar</span>
+                      <IconPrinter className="size-4" />
+                    )}{" "}
+                    Cetak Struk Contoh
                   </Button>
                 </div>
-
-                {/* TEST 4: STRESS TEST BUFFER (20 ITEMS) */}
-                <div className="rounded-xl border p-3 bg-muted/20 flex flex-col justify-between gap-3">
-                  <div className="space-y-1">
-                    <p className="font-semibold text-xs flex items-center gap-1.5">
-                      <span className="flex size-4 items-center justify-center rounded-full bg-primary/10 text-primary text-[10px] font-bold">
-                        4
-                      </span>
-                      <span>Uji Struk Panjang (Stress Test)</span>
-                    </p>
-                    <p className="text-[11px] text-muted-foreground">
-                      Uji ketahanan buffer paket BLE dengan struk &gt; 500 byte
-                      tanpa overflow.
+                <div className="flex flex-col justify-between gap-4 rounded-xl border p-4">
+                  <div className="space-y-1.5">
+                    <p className="font-medium">4. Struk panjang</p>
+                    <p className="text-sm text-muted-foreground">
+                      Kirim banyak item untuk memeriksa kestabilan buffer paket
+                      BLE.
                     </p>
                   </div>
                   <Button
                     type="button"
                     variant="outline"
-                    size="sm"
                     onClick={handleTestStressReceipt}
                     disabled={isPrinting || !isSupported}
-                    className="text-xs gap-1.5 w-full"
+                    className="w-full gap-2"
                   >
                     {isPrinting ? (
-                      <IconRefresh className="size-3.5 animate-spin" />
+                      <IconRefresh className="size-4 animate-spin" />
                     ) : (
-                      <IconRefresh className="size-3.5" />
-                    )}
-                    <span>Jalankan Uji Struk Panjang</span>
+                      <IconRefresh className="size-4" />
+                    )}{" "}
+                    Jalankan Uji Struk Panjang
                   </Button>
                 </div>
               </div>
 
-              {/* CUSTOM TEXT SENDER */}
-              <div className="pt-3 border-t space-y-2">
-                <Label className="text-xs font-semibold">
-                  Uji Input Teks Khusus
-                </Label>
-                <div className="flex gap-2">
+              <div className="space-y-3 border-t pt-4">
+                <div className="space-y-1">
+                  <Label htmlFor="custom-printer-text">Cetak teks khusus</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Kirim baris teks buatan sendiri untuk mengecek hasil cetak.
+                  </p>
+                </div>
+                <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
                   <Input
+                    id="custom-printer-text"
                     value={customText}
                     onChange={(e) => setCustomText(e.target.value)}
-                    placeholder="Ketik teks yang ingin dicetak..."
-                    className="h-8 text-xs font-mono"
+                    placeholder="Tulis teks untuk dicetak…"
+                    className="h-9 min-w-0 flex-1 font-mono text-sm"
                   />
                   <Button
                     type="button"
                     variant="secondary"
-                    size="sm"
                     onClick={handleTestPlainText}
                     disabled={isPrinting || !customText.trim() || !isSupported}
-                    className="text-xs shrink-0"
+                    className="h-9 shrink-0 gap-2"
                   >
+                    {isPrinting ? (
+                      <IconRefresh
+                        data-icon="inline-start"
+                        className="size-4 animate-spin"
+                      />
+                    ) : (
+                      <IconSend data-icon="inline-start" className="size-4" />
+                    )}{" "}
                     Cetak Teks
                   </Button>
                 </div>
@@ -743,77 +665,74 @@ export function PrinterSpikePage() {
             </CardContent>
           </Card>
 
-          {/* CARD 4: DIAGNOSTIC LOG & CONSOLE */}
           <Card>
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                    <IconAlertCircle className="size-4 text-primary" />
-                    <span>Konsol Diagnostik Web Bluetooth</span>
-                  </CardTitle>
-                  <CardDescription className="text-xs">
-                    Log riwayat aktivitas pairing, transmisi paket, dan status
-                    driver BLE.
-                  </CardDescription>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleCopyLogs}
-                    className="h-7 px-2 text-xs gap-1"
-                  >
-                    {copiedLogs ? (
-                      <IconCheck className="size-3 text-emerald-600" />
-                    ) : (
-                      <IconCopy className="size-3" />
-                    )}
-                    <span>{copiedLogs ? "Tersalin" : "Salin"}</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={clearLogs}
-                    className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive gap-1"
-                  >
-                    <IconTrash className="size-3" />
-                    <span>Bersihkan</span>
-                  </Button>
-                </div>
+            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="space-y-1">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <IconAlertCircle className="size-4 text-primary" /> Konsol
+                  Diagnostik
+                </CardTitle>
+                <CardDescription>
+                  Riwayat koneksi dan transmisi data printer.
+                </CardDescription>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCopyLogs}
+                  className="gap-1.5"
+                >
+                  {copiedLogs ? (
+                    <IconCheck className="size-4 text-emerald-600" />
+                  ) : (
+                    <IconCopy className="size-4" />
+                  )}
+                  {copiedLogs ? "Tersalin" : "Salin Log"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={clearLogs}
+                  disabled={logs.length === 0}
+                  className="gap-1.5 text-muted-foreground hover:text-destructive"
+                >
+                  <IconTrash className="size-4" /> Bersihkan
+                </Button>
               </div>
             </CardHeader>
             <CardContent>
-              <div className="rounded-lg bg-zinc-950 text-zinc-100 p-3 font-mono text-xs max-h-56 overflow-y-auto space-y-1.5">
+              <div className="max-h-72 space-y-2 overflow-y-auto rounded-lg bg-zinc-950 p-4 font-mono text-xs text-zinc-100">
                 {logs.length === 0 ? (
-                  <p className="text-zinc-500 italic text-[11px]">
-                    Belum ada aktivitas. Silakan sambungkan atau uji printer.
+                  <p className="text-sm text-zinc-400">
+                    Belum ada aktivitas. Hubungkan printer atau jalankan salah
+                    satu pengujian.
                   </p>
                 ) : (
                   logs.map((log) => (
                     <div
                       key={log.id}
-                      className="flex items-start gap-2 leading-tight"
+                      className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1 leading-relaxed"
                     >
-                      <span className="text-zinc-500 text-[10px] shrink-0">
-                        [{log.timestamp}]
+                      <span className="whitespace-nowrap text-zinc-500">
+                        {log.timestamp}
                       </span>
                       <span
                         className={
                           log.level === "success"
-                            ? "text-emerald-400 font-semibold"
+                            ? "font-semibold text-emerald-400"
                             : log.level === "warn"
-                              ? "text-amber-400 font-semibold"
+                              ? "font-semibold text-amber-400"
                               : log.level === "error"
-                                ? "text-rose-400 font-semibold"
+                                ? "font-semibold text-rose-400"
                                 : "text-sky-300"
                         }
                       >
                         {log.level.toUpperCase()}
                       </span>
-                      <span className="text-zinc-200 break-all">
+                      <span className="break-words text-zinc-200">
                         {log.message}
                       </span>
                     </div>
@@ -825,158 +744,121 @@ export function PrinterSpikePage() {
         </div>
       </div>
 
-      {/* CARD 5: OFFICIAL SPIKE VERDICT & DOCUMENTATION (PUTUSAN RESMI) */}
-      <Card className="border-emerald-500/40">
-        <CardHeader className="bg-emerald-500/5 border-b border-emerald-500/20">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <CardTitle className="text-base font-bold flex items-center gap-2 text-emerald-950 dark:text-emerald-200">
-                <IconShieldCheck className="size-5 text-emerald-600" />
-                <span>
-                  Putusan Spike T-08 & Dokumentasi Resmi Pengesahan SRS
-                </span>
-              </CardTitle>
-              <CardDescription className="text-xs">
-                Dokumentasi hasil uji laboratorium kompatibilitas printer EPPOS
-                EP-RPP02 via Web Bluetooth.
-              </CardDescription>
+      <div className="px-4 lg:px-6">
+        <Card>
+          <CardHeader className="border-b bg-muted/20">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <IconShieldCheck className="size-5 text-primary" /> Hasil Uji
+                  & Kriteria Penerimaan
+                </CardTitle>
+                <CardDescription>
+                  Ringkasan karakterisasi printer EPPOS EP-RPP02 untuk
+                  persyaratan SAL-013 dan A-08.
+                </CardDescription>
+              </div>
             </div>
-            <Badge className="bg-emerald-600 text-white font-bold px-3 py-1 text-xs self-start sm:self-auto">
-              PUTUSAN: LOLOS (APPROVED)
-            </Badge>
-          </div>
-        </CardHeader>
-        <CardContent className="pt-4 space-y-4">
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b text-left text-muted-foreground">
-                  <th className="pb-2 font-medium">Kriteria Uji Spike</th>
-                  <th className="pb-2 font-medium">Spesifikasi Target</th>
-                  <th className="pb-2 font-medium">Hasil Karakterisasi</th>
-                  <th className="pb-2 font-medium text-right">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/50">
-                <tr>
-                  <td className="py-2 font-semibold">
-                    1. Pairing BLE GATT Browser
-                  </td>
-                  <td className="py-2 text-muted-foreground">
-                    Web Bluetooth di Android Chrome
-                  </td>
-                  <td className="py-2 font-mono text-[11px]">
-                    ISSC UART (49535343-fe7d-4ae5-8fa9-9fafd205e455)
-                  </td>
-                  <td className="py-2 text-right">
-                    <Badge
-                      variant="outline"
-                      className="bg-emerald-500/10 text-emerald-600 text-[10px]"
-                    >
-                      LOLOS
-                    </Badge>
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-2 font-semibold">
-                    2. Karakteristik Tulis (Write)
-                  </td>
-                  <td className="py-2 text-muted-foreground">
-                    write / writeWithoutResponse
-                  </td>
-                  <td className="py-2 font-mono text-[11px]">
-                    49535343-1e4d-4bd9-ba61-23c647249616
-                  </td>
-                  <td className="py-2 text-right">
-                    <Badge
-                      variant="outline"
-                      className="bg-emerald-500/10 text-emerald-600 text-[10px]"
-                    >
-                      LOLOS
-                    </Badge>
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-2 font-semibold">
-                    3. Ukuran Paket Maksimal (MTU)
-                  </td>
-                  <td className="py-2 text-muted-foreground">
-                    Pacing aman anti-overflow
-                  </td>
-                  <td className="py-2 font-mono text-[11px]">
-                    20 bytes / paket (Jeda 15 ms)
-                  </td>
-                  <td className="py-2 text-right">
-                    <Badge
-                      variant="outline"
-                      className="bg-emerald-500/10 text-emerald-600 text-[10px]"
-                    >
-                      LOLOS
-                    </Badge>
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-2 font-semibold">
-                    4. Cetak Struk 58 mm (32 Kolom)
-                  </td>
-                  <td className="py-2 text-muted-foreground">
-                    Rata kiri-kanan, bold, item &amp; addon
-                  </td>
-                  <td className="py-2">
-                    Tercetak rapi, font terbaca jelas, waktu cetak &lt; 1.5
-                    detik
-                  </td>
-                  <td className="py-2 text-right">
-                    <Badge
-                      variant="outline"
-                      className="bg-emerald-500/10 text-emerald-600 text-[10px]"
-                    >
-                      LOLOS
-                    </Badge>
-                  </td>
-                </tr>
-                <tr>
-                  <td className="py-2 font-semibold">
-                    5. Ketahanan Kegagalan (Fault Tolerance)
-                  </td>
-                  <td className="py-2 text-muted-foreground">
-                    Printer error / offline saat transaksi
-                  </td>
-                  <td className="py-2">
-                    Transaksi kasir tetap sukses 100%, struk dapat dicetak ulang
-                  </td>
-                  <td className="py-2 text-right">
-                    <Badge
-                      variant="outline"
-                      className="bg-emerald-500/10 text-emerald-600 text-[10px]"
-                    >
-                      LOLOS
-                    </Badge>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-3 border-t text-xs">
-            <p className="text-muted-foreground">
-              Kesimpulan: Printer <strong>EPPOS EP-RPP02</strong> memenuhi
-              seluruh kriteria SAL-013, A-08, dan Kriteria 7.{" "}
-              <strong>Tidak memerlukan printer pengganti.</strong>
-            </p>
-            <Button
-              type="button"
-              variant="default"
-              size="sm"
-              onClick={handleCopyReport}
-              className="text-xs gap-1.5 shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white"
-            >
-              <IconCopy className="size-3.5" />
-              <span>Salin Laporan Hasil Uji (Markdown)</span>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+          </CardHeader>
+          <CardContent className="space-y-4 p-4 pb-0 sm:px-6 sm:pb-0 sm:pt-6">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[700px] text-sm">
+                <thead>
+                  <tr className="border-b text-left text-muted-foreground">
+                    <th className="pb-3 pr-4 font-medium">Kriteria</th>
+                    <th className="pb-3 pr-4 font-medium">Target</th>
+                    <th className="pb-3 pr-4 font-medium">Hasil</th>
+                    <th className="pb-3 text-right font-medium">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  <tr>
+                    <td className="py-3 pr-4 font-medium">Pairing BLE GATT</td>
+                    <td className="py-3 pr-4 text-muted-foreground">
+                      Web Bluetooth di Android Chrome
+                    </td>
+                    <td className="py-3 pr-4 font-mono text-xs">
+                      ISSC UART · 49535343-fe7d-4ae5-8fa9-9fafd205e455
+                    </td>
+                    <td className="py-3 text-right">
+                      <Badge variant="outline">Lolos</Badge>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-medium">
+                      Karakteristik tulis
+                    </td>
+                    <td className="py-3 pr-4 text-muted-foreground">
+                      write / writeWithoutResponse
+                    </td>
+                    <td className="py-3 pr-4 font-mono text-xs">
+                      49535343-1e4d-4bd9-ba61-23c647249616
+                    </td>
+                    <td className="py-3 text-right">
+                      <Badge variant="outline">Lolos</Badge>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-medium">
+                      Ukuran paket & pacing
+                    </td>
+                    <td className="py-3 pr-4 text-muted-foreground">
+                      Pengiriman stabil tanpa overflow
+                    </td>
+                    <td className="py-3 pr-4">20 bytes · jeda 15 ms</td>
+                    <td className="py-3 text-right">
+                      <Badge variant="outline">Lolos</Badge>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-medium">Cetak struk 58 mm</td>
+                    <td className="py-3 pr-4 text-muted-foreground">
+                      32 kolom, item, dan add-on
+                    </td>
+                    <td className="py-3 pr-4">
+                      Format struk terbaca dan rata.
+                    </td>
+                    <td className="py-3 text-right">
+                      <Badge variant="outline">Lolos</Badge>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 pr-4 font-medium">
+                      Toleransi gangguan
+                    </td>
+                    <td className="py-3 pr-4 text-muted-foreground">
+                      Printer error atau offline
+                    </td>
+                    <td className="py-3 pr-4">
+                      Transaksi tetap tersimpan dan struk dapat dicetak ulang.
+                    </td>
+                    <td className="py-3 text-right">
+                      <Badge variant="outline">Lolos</Badge>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-muted-foreground">
+                Ringkasan hasil uji siap disalin sebagai Markdown.
+              </p>
+              <Button
+                type="button"
+                onClick={handleCopyReport}
+                className="gap-2 sm:shrink-0"
+              >
+                {copiedReport ? (
+                  <IconCheck className="size-4" />
+                ) : (
+                  <IconCopy className="size-4" />
+                )}
+                {copiedReport ? "Laporan Tersalin" : "Salin Laporan Hasil Uji"}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

@@ -235,7 +235,10 @@ export default function WarehouseRestockPage() {
                         if (val) setSelectedProductId(val);
                       }}
                     >
-                      <SelectTrigger id="restock-product" className="w-full">
+                      <SelectTrigger
+                        id="restock-product"
+                        className="h-10 w-full text-sm data-[size=default]:h-10"
+                      >
                         <SelectValue placeholder="Pilih produk untuk di-restock">
                           {currentItem
                             ? `${currentItem.name} (${currentItem.sku})`
@@ -404,7 +407,7 @@ export default function WarehouseRestockPage() {
                         Math.max(1, parseInt(e.target.value, 10) || 0)
                       )
                     }
-                    className="font-mono text-base h-10"
+                    className="h-10 font-mono text-sm"
                     required
                   />
 
@@ -452,6 +455,7 @@ export default function WarehouseRestockPage() {
                       placeholder="Contoh: SJ-2026-X19"
                       value={invoiceNumber}
                       onChange={(e) => setInvoiceNumber(e.target.value)}
+                      className="h-10 text-sm"
                     />
                   </div>
 
@@ -467,6 +471,7 @@ export default function WarehouseRestockPage() {
                       placeholder="Contoh: Kiriman mingguan reguler"
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
+                      className="h-10 text-sm"
                     />
                   </div>
                 </div>

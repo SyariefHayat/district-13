@@ -45,7 +45,7 @@ export function DiscountStatus({
                 }
               }}
             >
-              <SelectTrigger className="h-10 w-full text-sm">
+              <SelectTrigger className="h-10 w-full text-sm data-[size=default]:h-10">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent

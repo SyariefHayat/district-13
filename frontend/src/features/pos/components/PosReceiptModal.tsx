@@ -24,12 +24,14 @@ import {
   useBluetoothPrinter,
   mapPosTransactionToReceipt,
   getCachedStoreConfig,
+  type ReceiptField,
 } from "@/lib/escpos-printer";
 
 interface PosReceiptModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   transaction: PosCompletedTransaction | null;
+  receiptFields: ReceiptField[];
   onStartNewTransaction: () => void;
 }
 
@@ -37,10 +39,12 @@ export function PosReceiptModal({
   open,
   onOpenChange,
   transaction,
+  receiptFields,
   onStartNewTransaction,
 }: PosReceiptModalProps) {
   const receiptRef = useRef<HTMLDivElement>(null);
   const storeConfig = getCachedStoreConfig();
+  const displayFields = new Set(receiptFields);
 
   const {
     isSupported: isBtSupported,
@@ -152,139 +156,204 @@ export function PosReceiptModal({
             className="p-5 rounded-xl border border-dashed border-border bg-muted/20 font-mono text-xs flex flex-col gap-3 shadow-2xs print:border-none print:p-0 print:bg-white print:text-black"
           >
             {/* Store Branding */}
-            <div className="text-center flex flex-col items-center gap-0.5">
-              <h3 className="font-bold text-sm tracking-wider uppercase text-foreground print:text-black">
-                {storeConfig.storeName || "DISTRICT 13 CAFE & WARKOP"}
-              </h3>
-              <p className="text-[10px] text-muted-foreground print:text-gray-600">
-                {storeConfig.storeAddress ||
-                  "Jl. Boulevard No. 13 · District 13 POS"}
-              </p>
-              {storeConfig.storePhone && (
-                <p className="text-[10px] text-muted-foreground print:text-gray-600">
-                  Telp: {storeConfig.storePhone}
-                </p>
-              )}
-            </div>
+            {(displayFields.has("logo") ||
+              displayFields.has("storeName") ||
+              displayFields.has("storeAddress")) && (
+              <div className="text-center flex flex-col items-center gap-0.5">
+                {displayFields.has("logo") && (
+                  <img
+                    src="/logo/logo.png"
+                    alt="Logo toko"
+                    className="mb-1 h-8 w-auto max-w-36 object-contain brightness-0 print:brightness-0"
+                  />
+                )}
+                {displayFields.has("storeName") && (
+                  <h3 className="font-bold text-sm tracking-wider uppercase text-foreground print:text-black">
+                    {storeConfig.storeName || "DISTRICT 13 CAFE & WARKOP"}
+                  </h3>
+                )}
+                {displayFields.has("storeAddress") && (
+                  <p className="text-[10px] text-muted-foreground print:text-gray-600">
+                    {storeConfig.storeAddress ||
+                      "Jl. Boulevard No. 13 · District 13 POS"}
+                  </p>
+                )}
+              </div>
+            )}
 
-            <Separator className="border-dashed" />
+            {(displayFields.has("storeName") ||
+              displayFields.has("storeAddress")) &&
+              (displayFields.has("transactionNumber") ||
+                displayFields.has("date") ||
+                displayFields.has("cashierName") ||
+                displayFields.has("paymentMethod")) && (
+                <Separator className="border-dashed" />
+              )}
 
             {/* Meta Information */}
-            <div className="flex flex-col gap-1 text-[11px] text-muted-foreground print:text-gray-700">
-              <div className="flex justify-between">
-                <span>No. Transaksi:</span>
-                <span className="font-bold text-foreground print:text-black">
-                  {transaction.transactionNumber}
-                </span>
+            {(displayFields.has("transactionNumber") ||
+              displayFields.has("date") ||
+              displayFields.has("cashierName") ||
+              displayFields.has("paymentMethod")) && (
+              <div className="flex flex-col gap-1 text-[11px] text-muted-foreground print:text-gray-700">
+                {displayFields.has("transactionNumber") && (
+                  <div className="flex justify-between">
+                    <span>No. Transaksi:</span>
+                    <span className="font-bold text-foreground print:text-black">
+                      {transaction.transactionNumber}
+                    </span>
+                  </div>
+                )}
+                {displayFields.has("date") && (
+                  <div className="flex justify-between">
+                    <span>Tanggal & Waktu:</span>
+                    <span>{formatSaleDate(transaction.createdAt)}</span>
+                  </div>
+                )}
+                {displayFields.has("cashierName") && (
+                  <div className="flex justify-between">
+                    <span>Kasir:</span>
+                    <span>{transaction.cashierName}</span>
+                  </div>
+                )}
+                {displayFields.has("paymentMethod") && (
+                  <div className="flex justify-between">
+                    <span>Metode Bayar:</span>
+                    <span className="font-semibold text-foreground print:text-black">
+                      {transaction.paymentMethod}
+                    </span>
+                  </div>
+                )}
               </div>
-              <div className="flex justify-between">
-                <span>Tanggal & Waktu:</span>
-                <span>{formatSaleDate(transaction.createdAt)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Kasir:</span>
-                <span>{transaction.cashierName}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Metode Bayar:</span>
-                <span className="font-semibold text-foreground print:text-black">
-                  {transaction.paymentMethod}
-                </span>
-              </div>
-            </div>
+            )}
 
-            <Separator className="border-dashed" />
+            {(displayFields.has("transactionNumber") ||
+              displayFields.has("date") ||
+              displayFields.has("cashierName") ||
+              displayFields.has("paymentMethod")) &&
+              (displayFields.has("items") ||
+                displayFields.has("subtotal") ||
+                displayFields.has("discount") ||
+                displayFields.has("total")) && (
+                <Separator className="border-dashed" />
+              )}
 
             {/* Itemized Table */}
-            <div className="flex flex-col gap-2 py-1">
-              {transaction.items.map((item, idx) => (
-                <div key={idx} className="flex flex-col gap-0.5">
-                  <div className="flex justify-between font-medium text-foreground print:text-black">
-                    <span className="truncate pr-2">
-                      {item.quantity}x {item.productName}
-                    </span>
-                    <span>{formatIDR(item.subtotalPrice)}</span>
+            {displayFields.has("items") && (
+              <div className="flex flex-col gap-2 py-1">
+                {transaction.items.map((item, idx) => (
+                  <div key={idx} className="flex flex-col gap-0.5">
+                    <div className="flex justify-between font-medium text-foreground print:text-black">
+                      <span className="truncate pr-2">
+                        {item.quantity}x {item.productName}
+                      </span>
+                      <span>{formatIDR(item.subtotalPrice)}</span>
+                    </div>
+
+                    {item.addons && item.addons.length > 0 && (
+                      <div className="pl-3 text-[10px] text-muted-foreground print:text-gray-600">
+                        {item.addons.map((a) => (
+                          <div key={a.id} className="flex justify-between">
+                            <span>+ {a.name}</span>
+                            <span>{formatIDR(a.price * item.quantity)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {item.notes && (
+                      <div className="pl-3 text-[10px] italic text-amber-600 dark:text-amber-400 print:text-gray-600">
+                        Note: &ldquo;{item.notes}&rdquo;
+                      </div>
+                    )}
                   </div>
+                ))}
+              </div>
+            )}
 
-                  {/* Addons List */}
-                  {item.addons && item.addons.length > 0 && (
-                    <div className="pl-3 text-[10px] text-muted-foreground print:text-gray-600">
-                      {item.addons.map((a) => (
-                        <div key={a.id} className="flex justify-between">
-                          <span>+ {a.name}</span>
-                          <span>{formatIDR(a.price * item.quantity)}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Notes */}
-                  {item.notes && (
-                    <div className="pl-3 text-[10px] italic text-amber-600 dark:text-amber-400 print:text-gray-600">
-                      Note: &ldquo;{item.notes}&rdquo;
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <Separator className="border-dashed" />
+            {displayFields.has("items") &&
+              (displayFields.has("subtotal") ||
+                displayFields.has("discount") ||
+                displayFields.has("total") ||
+                displayFields.has("paidAmount") ||
+                displayFields.has("change")) && (
+                <Separator className="border-dashed" />
+              )}
 
             {/* Total Calculations */}
-            <div className="flex flex-col gap-1 text-xs">
-              <div className="flex justify-between text-muted-foreground print:text-gray-700">
-                <span>Subtotal</span>
-                <span>{formatIDR(transaction.subtotalAmount)}</span>
-              </div>
+            {(displayFields.has("subtotal") ||
+              displayFields.has("discount") ||
+              displayFields.has("total") ||
+              displayFields.has("paidAmount") ||
+              displayFields.has("change")) && (
+              <div className="flex flex-col gap-1 text-xs">
+                {displayFields.has("subtotal") && (
+                  <div className="flex justify-between text-muted-foreground print:text-gray-700">
+                    <span>Subtotal</span>
+                    <span>{formatIDR(transaction.subtotalAmount)}</span>
+                  </div>
+                )}
 
-              {transaction.discountAmount > 0 && (
-                <div className="flex justify-between text-emerald-600 dark:text-emerald-400 print:text-gray-800 font-medium">
-                  <span>
-                    Diskon{" "}
-                    {transaction.discountReason
-                      ? `(${transaction.discountReason})`
-                      : ""}
-                  </span>
-                  <span>-{formatIDR(transaction.discountAmount)}</span>
+                {displayFields.has("discount") &&
+                  transaction.discountAmount > 0 && (
+                    <div className="flex justify-between font-medium text-emerald-600 dark:text-emerald-400 print:text-gray-800">
+                      <span>
+                        Diskon{" "}
+                        {transaction.discountReason
+                          ? `(${transaction.discountReason})`
+                          : ""}
+                      </span>
+                      <span>-{formatIDR(transaction.discountAmount)}</span>
+                    </div>
+                  )}
+
+                {displayFields.has("total") && (
+                  <div className="flex justify-between border-t border-dashed pt-1 text-sm font-bold text-foreground print:text-black">
+                    <span>TOTAL TAGIHAN</span>
+                    <span className="font-black text-primary print:text-black">
+                      {formatIDR(transaction.totalAmount)}
+                    </span>
+                  </div>
+                )}
+
+                {displayFields.has("paidAmount") && (
+                  <div className="flex justify-between pt-1 text-muted-foreground print:text-gray-700">
+                    <span>
+                      {transaction.paymentMethod === "CASH"
+                        ? "Tunai Diterima"
+                        : "Jumlah QRIS"}
+                    </span>
+                    <span>{formatIDR(transaction.paidAmount)}</span>
+                  </div>
+                )}
+
+                {displayFields.has("change") &&
+                  transaction.paymentMethod === "CASH" && (
+                    <div className="flex justify-between font-bold text-foreground print:text-black">
+                      <span>Kembalian</span>
+                      <span>{formatIDR(transaction.changeAmount)}</span>
+                    </div>
+                  )}
+              </div>
+            )}
+
+            {displayFields.has("footer") && (
+              <>
+                <Separator className="border-dashed" />
+                <div className="flex flex-col gap-0.5 pt-1 text-center text-[10px] text-muted-foreground print:text-gray-600">
+                  <p className="whitespace-pre-line font-semibold">
+                    {storeConfig.receiptFooter ||
+                      "Terima Kasih Atas Kunjungan Anda!"}
+                  </p>
                 </div>
-              )}
+              </>
+            )}
 
-              <div className="flex justify-between font-bold text-foreground print:text-black text-sm pt-1 border-t border-dashed">
-                <span>TOTAL TAGIHAN</span>
-                <span className="font-black text-primary print:text-black">
-                  {formatIDR(transaction.totalAmount)}
-                </span>
-              </div>
-
-              <div className="flex justify-between text-muted-foreground print:text-gray-700 pt-1">
-                <span>
-                  {transaction.paymentMethod === "CASH"
-                    ? "Tunai Diterima"
-                    : "Jumlah QRIS"}
-                </span>
-                <span>{formatIDR(transaction.paidAmount)}</span>
-              </div>
-
-              {transaction.paymentMethod === "CASH" && (
-                <div className="flex justify-between font-bold text-foreground print:text-black">
-                  <span>Kembalian</span>
-                  <span>{formatIDR(transaction.changeAmount)}</span>
-                </div>
-              )}
-            </div>
-
-            <Separator className="border-dashed" />
-
-            {/* Receipt Footer */}
-            <div className="text-center text-[10px] text-muted-foreground print:text-gray-600 flex flex-col gap-0.5 pt-1">
-              <p className="font-semibold whitespace-pre-line">
-                {storeConfig.receiptFooter ||
-                  "Terima Kasih Atas Kunjungan Anda!"}
-              </p>
-              <p className="font-mono text-[9px] mt-1">
+            {displayFields.has("shiftId") && (
+              <div className="text-center font-mono text-[9px] text-muted-foreground print:text-gray-600">
                 ID Shift: {transaction.shiftId.slice(0, 8)}...
-              </p>
-            </div>
+              </div>
+            )}
           </div>
         </div>
 

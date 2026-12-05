@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useOutletContext, useParams } from "react-router";
 import {
   IconCheck,
   IconChevronLeft,
@@ -34,6 +34,10 @@ import {
 } from "../data/userData";
 import { EditUserSkeleton } from "../components/EditUserSkeleton";
 
+interface EditUserOutletContext {
+  setBreadcrumbTitle: (title: string | null) => void;
+}
+
 function formatAccountDate(value?: string) {
   if (!value) return "-";
 
@@ -49,6 +53,8 @@ function formatAccountDate(value?: string) {
 export default function EditUserPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const outletContext = useOutletContext<EditUserOutletContext | undefined>();
+  const setBreadcrumbTitle = outletContext?.setBreadcrumbTitle;
   const { user: authUser, authorizedFetch } = useAuth();
 
   const [user, setUser] = React.useState<UserItem | null>(null);
@@ -60,6 +66,13 @@ export default function EditUserPage() {
   const [isActive, setIsActive] = React.useState(true);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!setBreadcrumbTitle || isLoading || !user?.username.trim()) return;
+
+    setBreadcrumbTitle(user.username);
+    return () => setBreadcrumbTitle(null);
+  }, [isLoading, setBreadcrumbTitle, user?.username]);
 
   const availableRoles: UserRole[] =
     authUser?.role === "ADMIN" ? ["CASHIER"] : ["CASHIER", "ADMIN", "OWNER"];

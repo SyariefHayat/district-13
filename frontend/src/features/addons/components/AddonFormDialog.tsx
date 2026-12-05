@@ -124,6 +124,7 @@ export function AddonFormDialog({
               onChange={(e) => setName(e.target.value)}
               required
               autoFocus
+              className="h-10 text-sm"
             />
           </div>
 
@@ -147,6 +148,7 @@ export function AddonFormDialog({
                 }
               }}
               required
+              className="h-10 text-sm"
             />
           </div>
 
@@ -164,7 +166,7 @@ export function AddonFormDialog({
             </Label>
           </div>
 
-          <DialogFooter className="pt-3">
+          <DialogFooter className="pb-2">
             <Button
               type="button"
               variant="outline"

@@ -1,5 +1,10 @@
 import * as React from "react";
-import { useLocation, useNavigate, useParams } from "react-router";
+import {
+  useLocation,
+  useNavigate,
+  useOutletContext,
+  useParams,
+} from "react-router";
 import { id as idLocale } from "date-fns/locale";
 import { cn } from "cn";
 import {
@@ -56,6 +61,10 @@ interface UserOption {
   username: string;
   role: "OWNER" | "ADMIN" | "CASHIER";
   isActive: boolean;
+}
+
+interface AddScheduleOutletContext {
+  setBreadcrumbTitle: (title: string | null) => void;
 }
 
 const SHIFT_TILES: {
@@ -115,6 +124,10 @@ function calculateDuration(startTime: string, endTime: string): string | null {
 
 export default function AddSchedulePage() {
   const navigate = useNavigate();
+  const outletContext = useOutletContext<
+    AddScheduleOutletContext | undefined
+  >();
+  const setBreadcrumbTitle = outletContext?.setBreadcrumbTitle;
   const { id } = useParams<{ id?: string }>();
   const location = useLocation();
   const { authorizedFetch } = useAuth();
@@ -145,6 +158,20 @@ export default function AddSchedulePage() {
   const [isLoadingSchedule, setIsLoadingSchedule] = React.useState(Boolean(id));
   const [isScheduleLoaded, setIsScheduleLoaded] = React.useState(!id);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!setBreadcrumbTitle) return;
+
+    if (!isEditing) {
+      setBreadcrumbTitle("Tambah Jadwal Shift");
+      return () => setBreadcrumbTitle(null);
+    }
+
+    if (!isScheduleLoaded || !userName.trim()) return;
+
+    setBreadcrumbTitle(userName.trim());
+    return () => setBreadcrumbTitle(null);
+  }, [isEditing, isScheduleLoaded, setBreadcrumbTitle, userName]);
 
   const applySchedule = React.useCallback((schedule: ScheduleItem) => {
     setAvailableUsers((users) =>
@@ -515,7 +542,7 @@ export default function AddSchedulePage() {
                   >
                     <SelectTrigger
                       id="employee-select"
-                      className="w-full flex items-center justify-between text-sm h-10"
+                      className="h-10 w-full flex items-center justify-between text-sm data-[size=default]:h-10"
                     >
                       <SelectValue
                         placeholder={
@@ -753,7 +780,7 @@ export default function AddSchedulePage() {
                   }}
                   disabled={isSubmitting}
                 >
-                  <SelectTrigger className="w-full flex items-center justify-between text-sm h-10">
+                  <SelectTrigger className="h-10 w-full flex items-center justify-between text-sm data-[size=default]:h-10">
                     <SelectValue>
                       {SCHEDULE_STATUS_CONFIG[status]?.label || status}
                     </SelectValue>

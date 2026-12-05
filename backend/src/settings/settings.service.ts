@@ -14,7 +14,11 @@ import { queueCounters } from '../drizzle/schema/queue-counters.schema.js';
 import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
 import type { AuthenticatedUser } from '../auth/types/auth.types.js';
 import { getWibBusinessDate } from '../common/utils/formatters.js';
-import { TaxMode, UpdateSettingsDto } from './dto/update-settings.dto.js';
+import {
+  ReceiptField,
+  TaxMode,
+  UpdateSettingsDto,
+} from './dto/update-settings.dto.js';
 import { CreateDeviceDto } from './dto/create-device.dto.js';
 import { UpdateDeviceDto } from './dto/update-device.dto.js';
 import { ResetQueueCounterDto } from './dto/reset-queue-counter.dto.js';
@@ -23,6 +27,8 @@ export interface StoreSettingsResponse {
   storeName: string;
   storeAddress: string;
   receiptFooter: string;
+  receiptFields: ReceiptField[];
+  receiptLabels: Record<string, string>;
   taxMode: TaxMode;
   taxRate: number;
   defaultMinStock: number;
@@ -30,6 +36,8 @@ export interface StoreSettingsResponse {
   updatedBy?: string | null;
   updatedSeq?: number;
 }
+
+const DEFAULT_RECEIPT_FIELDS = Object.values(ReceiptField);
 
 function parseJsonbValue<T>(val: unknown, fallback: T): T {
   if (val === undefined || val === null) return fallback;
@@ -106,6 +114,11 @@ export class SettingsService {
         storeName: parseJsonbValue(map.get('store_name')?.value, 'District 13'),
         storeAddress: parseJsonbValue(map.get('store_address')?.value, ''),
         receiptFooter: parseJsonbValue(map.get('receipt_footer')?.value, ''),
+        receiptFields: parseJsonbValue(
+          map.get('receipt_fields')?.value,
+          DEFAULT_RECEIPT_FIELDS,
+        ),
+        receiptLabels: parseJsonbValue(map.get('receipt_labels')?.value, {}),
         taxMode: parseJsonbValue(map.get('tax_mode')?.value, TaxMode.NONE),
         taxRate: Number(parseJsonbValue(map.get('tax_rate')?.value, 0)),
         defaultMinStock: Number(
@@ -142,6 +155,11 @@ export class SettingsService {
 
     const receiptFooter = input.receiptFooter ?? input.receipt_footer;
     if (receiptFooter !== undefined) updates['receipt_footer'] = receiptFooter;
+
+    if (input.receiptFields !== undefined)
+      updates['receipt_fields'] = input.receiptFields;
+    if (input.receiptLabels !== undefined)
+      updates['receipt_labels'] = input.receiptLabels;
 
     const taxMode = input.taxMode ?? input.tax_mode;
     if (taxMode !== undefined) updates['tax_mode'] = taxMode;

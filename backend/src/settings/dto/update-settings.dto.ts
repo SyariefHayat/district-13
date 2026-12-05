@@ -3,7 +3,10 @@ import {
   IsInt,
   IsNumber,
   IsOptional,
+  IsArray,
+  ArrayUnique,
   IsString,
+  IsObject,
   Min,
 } from 'class-validator';
 import { Type } from 'class-transformer';
@@ -12,6 +15,24 @@ export enum TaxMode {
   EXCLUSIVE = 'exclusive',
   INCLUSIVE = 'inclusive',
   NONE = 'none',
+}
+
+export enum ReceiptField {
+  LOGO = 'logo',
+  STORE_NAME = 'storeName',
+  STORE_ADDRESS = 'storeAddress',
+  TRANSACTION_NUMBER = 'transactionNumber',
+  DATE = 'date',
+  CASHIER_NAME = 'cashierName',
+  PAYMENT_METHOD = 'paymentMethod',
+  SHIFT_ID = 'shiftId',
+  ITEMS = 'items',
+  SUBTOTAL = 'subtotal',
+  DISCOUNT = 'discount',
+  TOTAL = 'total',
+  PAID_AMOUNT = 'paidAmount',
+  CHANGE = 'change',
+  FOOTER = 'footer',
 }
 
 export class UpdateSettingsDto {
@@ -38,6 +59,17 @@ export class UpdateSettingsDto {
   @IsOptional()
   @IsString()
   receipt_footer?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @IsEnum(ReceiptField, { each: true })
+  receiptFields?: ReceiptField[];
+
+  @IsOptional()
+  @IsObject()
+  @IsString({ each: true })
+  receiptLabels?: Record<string, string>;
 
   @IsOptional()
   @IsEnum(TaxMode)
