@@ -45,7 +45,7 @@ export default function ProductDetailPage() {
       return;
     }
 
-    setBreadcrumbTitle(detailData.name);
+    setBreadcrumbTitle(detailData.name ?? cachedProduct?.name ?? null);
     return () => setBreadcrumbTitle(null);
   }, [
     cachedProduct,

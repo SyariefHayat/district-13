@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/auth-context";
-import { toast } from "@/components/ui/toast";
 import {
   DEFAULT_PAYMENT_METHODS,
   type PaymentMethodItem,
