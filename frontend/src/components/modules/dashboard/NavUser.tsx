@@ -1,11 +1,6 @@
-import {
-  IconCreditCard,
-  IconLogout,
-  IconNotification,
-  IconUserCircle,
-} from "@tabler/icons-react";
+import { IconLogout, IconNotification } from "@tabler/icons-react";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router";
 
 export function NavUser({
   user,
@@ -26,14 +22,35 @@ export function NavUser({
     onLogout: () => void;
   };
 }) {
+  const navigate = useNavigate();
+  const initials =
+    user.name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0))
+      .join("")
+      .toUpperCase() || "D13";
+  const roleLabel: Record<string, string> = {
+    OWNER: "Pemilik",
+    ADMIN: "Admin",
+    CASHIER: "Kasir",
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="ghost" size="icon" className="rounded-full">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="cursor-pointer rounded-full"
+            aria-label={`Menu akun ${user.name}`}
+          >
             <Avatar>
-              <AvatarImage src="https://github.com/shadcn.png" alt="shadcn" />
-              <AvatarFallback>LR</AvatarFallback>
+              <AvatarFallback className="bg-muted text-xs font-semibold text-muted-foreground">
+                {initials}
+              </AvatarFallback>
             </Avatar>
           </Button>
         }
@@ -47,15 +64,16 @@ export function NavUser({
           <DropdownMenuLabel className="p-0 font-normal">
             <div className="flex items-center gap-2 px-2 py-1.5 text-left text-sm">
               <Avatar className="size-8 rounded-lg">
-                <AvatarImage alt={user.name} />
-                <AvatarFallback className="rounded-lg">
-                  {user.name.slice(0, 2).toUpperCase()}
+                <AvatarFallback className="rounded-lg bg-muted font-semibold text-muted-foreground">
+                  {initials}
                 </AvatarFallback>
               </Avatar>
               <div className="grid min-w-0 flex-1 leading-tight">
-                <span className="truncate font-medium">{user.name}</span>
+                <span className="truncate font-medium text-foreground">
+                  {user.name}
+                </span>
                 <span className="truncate text-xs text-muted-foreground">
-                  {user.role}
+                  {roleLabel[user.role] ?? user.role}
                 </span>
               </div>
             </div>
@@ -63,23 +81,21 @@ export function NavUser({
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem>
-            <IconUserCircle />
-            Account
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <IconCreditCard />
-            Billing
-          </DropdownMenuItem>
-          <DropdownMenuItem>
+          <DropdownMenuItem
+            className="cursor-pointer"
+            onClick={() => navigate("/dashboard/notifications")}
+          >
             <IconNotification />
-            Notifications
+            Notifikasi
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={user.onLogout}>
+        <DropdownMenuItem
+          onClick={user.onLogout}
+          className="cursor-pointer gap-2"
+        >
           <IconLogout />
-          Log out
+          Keluar
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

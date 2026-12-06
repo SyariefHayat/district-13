@@ -1,0 +1,18 @@
+$kind: http-example
+name: Notification marked read
+request:
+  url: '{{base_url}}/notifications/a2d617b4-9df7-4db2-9f0a-b95c151aa790/read'
+  method: POST
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true
+      }
+order: 1000

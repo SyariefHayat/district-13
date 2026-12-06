@@ -23,6 +23,22 @@ async function runMigrations(): Promise<void> {
 
   try {
     await migrate(db, { migrationsFolder });
+    const [notificationReads] = await sql<{ table_name: string | null }[]>`
+      SELECT to_regclass('public.notification_reads') AS table_name
+    `;
+    if (!notificationReads?.table_name) {
+      throw new Error(
+        'Migration runner completed, but public.notification_reads is missing. Check DATABASE_URL and the Drizzle migration history.',
+      );
+    }
+    const [notificationDeliveries] = await sql<{ table_name: string | null }[]>`
+      SELECT to_regclass('public.notification_deliveries') AS table_name
+    `;
+    if (!notificationDeliveries?.table_name) {
+      throw new Error(
+        'Migration runner completed, but public.notification_deliveries is missing. Run db:migrate:notifications against the same database.',
+      );
+    }
     console.log('Semua migrasi database berhasil diterapkan ✅');
   } catch (error) {
     console.error('Galat saat menjalankan migrasi:', error);

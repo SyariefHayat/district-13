@@ -21,6 +21,7 @@ import { SettingsModule } from './settings/settings.module.js';
 import { BrandsModule } from './brands/brands.module.js';
 import { SyncModule } from './sync/sync.module.js';
 import { MaintenanceModule } from './maintenance/maintenance.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { MaintenanceModule } from './maintenance/maintenance.module.js';
     SettingsModule,
     SyncModule,
     MaintenanceModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
   providers: [

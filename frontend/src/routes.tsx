@@ -40,6 +40,7 @@ import { AdminDashboardPage } from "./features/admin";
 import { SettingsPage } from "./features/settings";
 import { HelpPage } from "./features/help";
 import { PrinterSpikePage } from "./features/printer-spike";
+import NotificationsPage from "./features/notifications/pages/NotificationsPage";
 import DashboardLayout from "./components/layouts/DashboardLayout";
 import { RequireAuth } from "./context/RequireAuth";
 import { RequireRole } from "./context/RequireRole";
@@ -69,6 +70,7 @@ export const router = createBrowserRouter([
           { path: "transactions", Component: SalesPage },
           { path: "sales", Component: SalesPage },
           { path: "printer-spike", Component: PrinterSpikePage },
+          { path: "notifications", Component: NotificationsPage },
           { path: "help", Component: HelpPage },
           { path: "forbidden", Component: ForbiddenPage },
 

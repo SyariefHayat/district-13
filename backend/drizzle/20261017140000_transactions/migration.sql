@@ -1,6 +1,14 @@
-CREATE TYPE "transaction_payment_method" AS ENUM ('CASH', 'QRIS');
+DO $$ BEGIN
+  CREATE TYPE "transaction_payment_method" AS ENUM ('CASH', 'QRIS');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 --> statement-breakpoint
-CREATE TYPE "transaction_status" AS ENUM ('VALID', 'VOID');
+DO $$ BEGIN
+  CREATE TYPE "transaction_status" AS ENUM ('VALID', 'VOID');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 --> statement-breakpoint
 CREATE TABLE "transactions" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,

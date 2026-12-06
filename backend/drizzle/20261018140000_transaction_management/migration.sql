@@ -96,7 +96,7 @@ CREATE TABLE "transaction_audit_logs" (
 --> statement-breakpoint
 CREATE INDEX "idempotency_keys_expires_at_idx" ON "idempotency_keys" ("expires_at");
 --> statement-breakpoint
-ALTER TYPE "inventory_movement_type" ADD VALUE 'VOID_RETURN';
+ALTER TYPE "inventory_movement_type" ADD VALUE IF NOT EXISTS 'VOID_RETURN';
 --> statement-breakpoint
 ALTER TABLE "inventory_movements" ADD CONSTRAINT "inventory_movements_transaction_id_transactions_id_fk"
 	FOREIGN KEY ("transaction_id") REFERENCES "transactions"("id");

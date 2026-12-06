@@ -1,6 +1,14 @@
-CREATE TYPE "inventory_location" AS ENUM ('WAREHOUSE', 'DISPLAY');
+DO $$ BEGIN
+  CREATE TYPE "inventory_location" AS ENUM ('WAREHOUSE', 'DISPLAY');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 --> statement-breakpoint
-CREATE TYPE "inventory_movement_type" AS ENUM ('STOCK_IN', 'TRANSFER', 'SALE');
+DO $$ BEGIN
+  CREATE TYPE "inventory_movement_type" AS ENUM ('STOCK_IN', 'TRANSFER', 'SALE');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 --> statement-breakpoint
 CREATE TABLE "inventories" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,

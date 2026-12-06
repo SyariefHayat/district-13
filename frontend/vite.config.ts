@@ -33,6 +33,7 @@ export default defineConfig({
       "/shifts": process.env.BACKEND_URL ?? "http://localhost:3000",
       "/schedules": process.env.BACKEND_URL ?? "http://localhost:3000",
       "/audit-logs": process.env.BACKEND_URL ?? "http://localhost:3000",
+      "/notifications": process.env.BACKEND_URL ?? "http://localhost:3000",
     },
   },
 });

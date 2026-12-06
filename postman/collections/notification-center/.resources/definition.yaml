@@ -1,0 +1,11 @@
+$kind: collection
+name: District 13 Notification Center
+description: >-
+  Checks notification listing, unread filters, and per-user read state. Feed items
+  are derived from operational audit events and require an authenticated account.
+variables:
+  - key: base_url
+    value: 'http://localhost:3000'
+  - key: access_token
+    value: ''
+    description: Access token for an owner, admin, or cashier account.

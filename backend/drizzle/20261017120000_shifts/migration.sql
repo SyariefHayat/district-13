@@ -1,4 +1,8 @@
-CREATE TYPE "cash_movement_type" AS ENUM ('IN', 'OUT');
+DO $$ BEGIN
+  CREATE TYPE "cash_movement_type" AS ENUM ('IN', 'OUT');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 --> statement-breakpoint
 CREATE TABLE "shifts" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,

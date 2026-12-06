@@ -89,8 +89,13 @@ export class HttpExceptionFilter implements ExceptionFilter {
         }
       }
     } else if (exception instanceof Error) {
-      details =
-        process.env.NODE_ENV !== 'production' ? exception.message : null;
+      if (process.env.NODE_ENV !== 'production') {
+        const cause = (exception as Error & { cause?: unknown }).cause;
+        details = {
+          message: exception.message,
+          cause: cause instanceof Error ? cause.message : undefined,
+        };
+      }
     }
 
     const requestId =

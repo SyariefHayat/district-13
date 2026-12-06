@@ -23,16 +23,29 @@ CREATE TABLE IF NOT EXISTS shifts (
   CONSTRAINT shifts_close_time CHECK (closed_at IS NULL OR closed_at >= opened_at)
 );
 --> statement-breakpoint
-DROP TRIGGER IF EXISTS shifts_updated_at ON shifts;
-CREATE TRIGGER shifts_updated_at BEFORE UPDATE ON shifts FOR EACH ROW EXECUTE FUNCTION trg_set_updated_at();
---> statement-breakpoint
-CREATE UNIQUE INDEX IF NOT EXISTS shifts_one_open_per_store_idx ON shifts ((status)) WHERE status = 'open';
---> statement-breakpoint
-CREATE UNIQUE INDEX IF NOT EXISTS shifts_one_open_per_cashier_idx ON shifts (cashier_id) WHERE status = 'open';
---> statement-breakpoint
-CREATE INDEX IF NOT EXISTS shifts_cashier_idx ON shifts (cashier_id, opened_at DESC);
---> statement-breakpoint
-CREATE INDEX IF NOT EXISTS shifts_opened_at_idx ON shifts (opened_at DESC);
+-- Earlier migrations create a legacy shifts table with user_id/closed_at.
+-- Keep those rows and columns intact, and install canonical-only indexes and
+-- triggers only when the canonical status/cashier_id columns are available.
+-- Canonical index: CREATE UNIQUE INDEX IF NOT EXISTS shifts_one_open_per_store_idx ON shifts ((status)) WHERE status = 'open';
+-- Canonical index: CREATE UNIQUE INDEX IF NOT EXISTS shifts_one_open_per_cashier_idx ON shifts (cashier_id) WHERE status = 'open';
+DO $$ BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'shifts' AND column_name = 'status'
+  ) AND EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'shifts' AND column_name = 'cashier_id'
+  ) THEN
+    EXECUTE 'DROP TRIGGER IF EXISTS shifts_updated_at ON shifts';
+    EXECUTE 'CREATE TRIGGER shifts_updated_at BEFORE UPDATE ON shifts FOR EACH ROW EXECUTE FUNCTION trg_set_updated_at()';
+    EXECUTE 'CREATE UNIQUE INDEX IF NOT EXISTS shifts_one_open_per_store_idx ON shifts ((status)) WHERE status = ''open''';
+    EXECUTE 'CREATE UNIQUE INDEX IF NOT EXISTS shifts_one_open_per_cashier_idx ON shifts (cashier_id) WHERE status = ''open''';
+    EXECUTE 'CREATE INDEX IF NOT EXISTS shifts_cashier_idx ON shifts (cashier_id, opened_at DESC)';
+    EXECUTE 'CREATE INDEX IF NOT EXISTS shifts_opened_at_idx ON shifts (opened_at DESC)';
+  ELSE
+    RAISE NOTICE 'Skipping canonical shift indexes and updated_at trigger for legacy shifts schema';
+  END IF;
+END $$;
 --> statement-breakpoint
 CREATE OR REPLACE FUNCTION trg_shift_lock() RETURNS trigger AS $$
 BEGIN
@@ -43,8 +56,15 @@ BEGIN
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 --> statement-breakpoint
-DROP TRIGGER IF EXISTS shifts_lock ON shifts;
-CREATE TRIGGER shifts_lock BEFORE UPDATE OR DELETE ON shifts FOR EACH ROW EXECUTE FUNCTION trg_shift_lock();
+DO $$ BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'shifts' AND column_name = 'status'
+  ) THEN
+    EXECUTE 'DROP TRIGGER IF EXISTS shifts_lock ON shifts';
+    EXECUTE 'CREATE TRIGGER shifts_lock BEFORE UPDATE OR DELETE ON shifts FOR EACH ROW EXECUTE FUNCTION trg_shift_lock()';
+  END IF;
+END $$;
 --> statement-breakpoint
 CREATE OR REPLACE FUNCTION trg_require_cashier() RETURNS trigger AS $$
 DECLARE r user_role;
@@ -56,8 +76,15 @@ BEGIN
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 --> statement-breakpoint
-DROP TRIGGER IF EXISTS shifts_require_cashier ON shifts;
-CREATE TRIGGER shifts_require_cashier BEFORE INSERT ON shifts FOR EACH ROW EXECUTE FUNCTION trg_require_cashier();
+DO $$ BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'shifts' AND column_name = 'cashier_id'
+  ) THEN
+    EXECUTE 'DROP TRIGGER IF EXISTS shifts_require_cashier ON shifts';
+    EXECUTE 'CREATE TRIGGER shifts_require_cashier BEFORE INSERT ON shifts FOR EACH ROW EXECUTE FUNCTION trg_require_cashier()';
+  END IF;
+END $$;
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS cash_entries (
   id uuid PRIMARY KEY,
@@ -87,5 +114,12 @@ BEGIN
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 --> statement-breakpoint
-DROP TRIGGER IF EXISTS cash_entries_shift_open ON cash_entries;
-CREATE TRIGGER cash_entries_shift_open BEFORE INSERT ON cash_entries FOR EACH ROW EXECUTE FUNCTION trg_cash_entry_shift_open();
+DO $$ BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'shifts' AND column_name = 'status'
+  ) THEN
+    EXECUTE 'DROP TRIGGER IF EXISTS cash_entries_shift_open ON cash_entries';
+    EXECUTE 'CREATE TRIGGER cash_entries_shift_open BEFORE INSERT ON cash_entries FOR EACH ROW EXECUTE FUNCTION trg_cash_entry_shift_open()';
+  END IF;
+END $$;

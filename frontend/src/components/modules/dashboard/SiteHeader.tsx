@@ -25,12 +25,15 @@ import {
 import { NavUser } from "./NavUser";
 import { IconBell, IconWifi, IconWifiOff } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { dashboardMenu } from "@/constants/dashboard-menu";
 import { useConnectivity } from "@/context/connectivity-context";
+import { useAuth } from "@/context/auth-context";
+import { useCallback, useEffect, useState } from "react";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
 type SiteHeaderProps = {
   isLoading?: boolean;
@@ -48,7 +51,46 @@ export function SiteHeader({
   breadcrumbTitle,
 }: SiteHeaderProps) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { authorizedFetch } = useAuth();
   const { isOnline, checkConnectivity } = useConnectivity();
+  const [notificationSummary, setNotificationSummary] = useState<{
+    unreadCount: number;
+    data: { id: string; title: string; description: string; isRead: boolean }[];
+  }>({ unreadCount: 0, data: [] });
+  const refreshNotificationSummary = useCallback(async () => {
+    try {
+      const response = await authorizedFetch("/notifications?limit=4");
+      if (!response.ok) return;
+      const result = await response.json();
+      if (!result || typeof result !== "object") return;
+      setNotificationSummary({
+        unreadCount: Number(result.unreadCount) || 0,
+        data: Array.isArray(result.data) ? result.data : [],
+      });
+    } catch {
+      // Keep the last known notification state if the server is unavailable.
+    }
+  }, [authorizedFetch]);
+
+  useEffect(() => {
+    void refreshNotificationSummary();
+    const interval = window.setInterval(
+      () => void refreshNotificationSummary(),
+      60_000
+    );
+    window.addEventListener(
+      "notifications:updated",
+      refreshNotificationSummary
+    );
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener(
+        "notifications:updated",
+        refreshNotificationSummary
+      );
+    };
+  }, [refreshNotificationSummary]);
   const isPrinterSpikePage = pathname === "/dashboard/printer-spike";
   const isAddProductPage = pathname === "/dashboard/products/new";
   const isAddDiscountPage = pathname === "/dashboard/discounts/new";
@@ -98,6 +140,7 @@ export function SiteHeader({
   );
   const currentTitle =
     (isPrinterSpikePage ? "Printer Spike" : undefined) ??
+    (pathname === "/dashboard/notifications" ? "Notifikasi" : undefined) ??
     (pathname === "/dashboard/settings" ? "Pengaturan" : undefined) ??
     (pathname === "/dashboard/help" ? "Pusat Bantuan" : undefined) ??
     (isProductEditPage ||
@@ -318,7 +361,7 @@ export function SiteHeader({
                         ? "Terhubung ke server"
                         : "Koneksi terputus, klik untuk cek ulang"
                     }
-                    className="shrink-0"
+                    className="shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground"
                   >
                     {isOnline ? (
                       <IconWifi className="size-4.5 text-emerald-500" />
@@ -336,37 +379,82 @@ export function SiteHeader({
             </Tooltip>
           </TooltipProvider>
 
-          <DropdownMenu>
+          <DropdownMenu
+            onOpenChange={(open) => {
+              if (open) void refreshNotificationSummary();
+            }}
+          >
             <DropdownMenuTrigger
               render={
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Buka notifikasi"
-                  className="shrink-0 relative"
+                  aria-label={
+                    notificationSummary.unreadCount > 0
+                      ? `Buka notifikasi, ${notificationSummary.unreadCount} belum dibaca`
+                      : "Buka notifikasi"
+                  }
+                  className="relative shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground"
                 >
                   <IconBell className="size-4.5" />
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0 right-0 flex size-2"
-                  >
-                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-300 opacity-75" />
-                    <span className="relative inline-flex size-2 rounded-full bg-red-400" />
-                  </span>
+                  {notificationSummary.unreadCount > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -right-0.5 -top-0.5 size-2 rounded-full border border-background bg-red-500"
+                    />
+                  )}
                 </Button>
               }
             />
             <DropdownMenuContent align="end" className="w-72" sideOffset={8}>
               <DropdownMenuGroup>
-                <DropdownMenuLabel>Notifikasi</DropdownMenuLabel>
+                <DropdownMenuLabel className="flex items-center justify-between">
+                  Notifikasi
+                  {notificationSummary.unreadCount > 0 && (
+                    <span className="font-normal text-muted-foreground">
+                      {notificationSummary.unreadCount} belum dibaca
+                    </span>
+                  )}
+                </DropdownMenuLabel>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
-              <div className="px-3 py-8 text-center">
-                <p className="text-sm font-medium">Tidak ada notifikasi</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Notifikasi terbaru akan muncul di sini.
-                </p>
-              </div>
+              {notificationSummary.data.length ? (
+                <DropdownMenuGroup>
+                  {notificationSummary.data.slice(0, 4).map((notification) => (
+                    <DropdownMenuItem
+                      key={notification.id}
+                      className="cursor-pointer items-start py-2"
+                      onClick={() => navigate("/dashboard/notifications")}
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">
+                          {notification.title}
+                        </span>
+                        <span className="mt-0.5 block line-clamp-2 whitespace-normal text-xs text-muted-foreground">
+                          {notification.description}
+                        </span>
+                      </span>
+                      {!notification.isRead && (
+                        <span className="mt-1 size-1.5 shrink-0 rounded-full bg-blue-500" />
+                      )}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuGroup>
+              ) : (
+                <div className="px-3 py-6 text-center">
+                  <p className="text-sm font-medium">Tidak ada notifikasi</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Aktivitas toko terbaru akan muncul di sini.
+                  </p>
+                </div>
+              )}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className="cursor-pointer justify-center font-medium"
+                onClick={() => navigate("/dashboard/notifications")}
+              >
+                Lihat semua notifikasi
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           <Separator

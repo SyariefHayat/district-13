@@ -1,0 +1,20 @@
+$kind: http-request
+name: Mark notification read
+method: POST
+url: '{{base_url}}/notifications/:id/read'
+order: 2000
+examples: './.resources/mark-notification-read.resources/examples'
+headers:
+  - key: Authorization
+    value: 'Bearer {{access_token}}'
+pathVariables:
+  - key: id
+    value: '00000000-0000-4000-8000-000000000001'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('marks a visible notification as read', function () {
+        pm.response.to.have.status(201);
+        pm.expect(pm.response.json().success).to.eql(true);
+      });

@@ -24,6 +24,8 @@ export * from './schedules.schema.js';
 export * from './store-settings.schema.js';
 export * from './queue-counters.schema.js';
 export * from './audit-logs.schema.js';
+export * from './notification-reads.schema.js';
+export * from './notification-deliveries.schema.js';
 export * from './auth-login-attempts.schema.js';
 export * from './auth-audit-logs.schema.js';
 export * from './derived-summaries.schema.js';

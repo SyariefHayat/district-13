@@ -1,0 +1,35 @@
+$kind: http-example
+name: Paginated notification feed
+request:
+  url: '{{base_url}}/notifications?page=1&limit=10'
+  method: GET
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": "a2d617b4-9df7-4db2-9f0a-b95c151aa790",
+            "type": "transaction",
+            "title": "Transaksi baru",
+            "description": "Transaction TX-20261206-0001 created",
+            "actorName": "Kasir Toko",
+            "actorUsername": "kasir.toko",
+            "actorRole": "CASHIER",
+            "createdAt": "2026-12-06T08:00:00.000Z",
+            "isRead": false
+          }
+        ],
+        "page": 1,
+        "limit": 10,
+        "total": 1,
+        "unreadCount": 1,
+        "hasMore": false
+      }
+order: 1000

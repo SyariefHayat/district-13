@@ -19,6 +19,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:migrate:run": "node --experimental-strip-types src/drizzle/migrate.ts",
+    "db:migrate:notifications": "node --experimental-strip-types src/drizzle/migrate-notifications.ts",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "db:check": "drizzle-kit check",

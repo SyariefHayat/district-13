@@ -241,7 +241,7 @@ export class SchedulesService {
       entityType: 'SCHEDULE',
       entityId: id,
       description: `Jadwal shift diperbarui`,
-      metadata: input,
+      metadata: { ...input, userId: full?.userId ?? existing.userId },
     });
 
     return full;
@@ -300,6 +300,15 @@ export class SchedulesService {
       .where(eq(schedules.id, id))
       .limit(1);
 
+    await this.auditLogs?.record({
+      userId: actor.id,
+      action: 'SCHEDULE_UPDATED',
+      entityType: 'SCHEDULE',
+      entityId: id,
+      description: 'Status jadwal shift diperbarui',
+      metadata: { userId: existing.userId, status },
+    });
+
     return full;
   }
 
@@ -322,6 +331,7 @@ export class SchedulesService {
       entityType: 'SCHEDULE',
       entityId: id,
       description: `Jadwal shift dihapus`,
+      metadata: { userId: existing.userId },
     });
 
     return { success: true, id };
@@ -330,6 +340,11 @@ export class SchedulesService {
   async removeMultiple(ids: string[], actor: AuthenticatedUser) {
     if (!ids.length) return { success: true, count: 0 };
 
+    const affectedSchedules = await this.database.db
+      .select({ userId: schedules.userId })
+      .from(schedules)
+      .where(inArray(schedules.id, ids));
+
     await this.database.db.delete(schedules).where(inArray(schedules.id, ids));
 
     await this.auditLogs?.record({
@@ -337,7 +352,12 @@ export class SchedulesService {
       action: 'SCHEDULES_BATCH_DELETED',
       entityType: 'SCHEDULE',
       description: `${ids.length} jadwal shift dihapus`,
-      metadata: { ids },
+      metadata: {
+        ids,
+        userIds: [
+          ...new Set(affectedSchedules.map((schedule) => schedule.userId)),
+        ],
+      },
     });
 
     return { success: true, count: ids.length };

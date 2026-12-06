@@ -1,0 +1,17 @@
+$kind: http-request
+name: Mark all notifications read
+method: POST
+url: '{{base_url}}/notifications/read-all'
+order: 3000
+examples: './.resources/mark-all-read.resources/examples'
+headers:
+  - key: Authorization
+    value: 'Bearer {{access_token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('marks visible unread notifications as read for this user', function () {
+        pm.response.to.have.status(201);
+        pm.expect(pm.response.json().updated).to.be.a('number');
+      });

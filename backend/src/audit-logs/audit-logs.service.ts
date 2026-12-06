@@ -1,7 +1,11 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { and, count, desc, eq, gte, lt, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gte, inArray, lt, sql } from 'drizzle-orm';
 import { DatabaseService } from '../drizzle/database/database.service.js';
-import { auditLogs, users } from '../drizzle/schema/index.js';
+import {
+  auditLogs,
+  notificationDeliveries,
+  users,
+} from '../drizzle/schema/index.js';
 import { AUDIT_ACTIONS, type AuditLogsQueryDto } from './audit-logs.dto.js';
 
 const SECRET_KEY = /password|token|cookie|secret|credential/i;
@@ -35,15 +39,79 @@ export class AuditLogsService {
   ) {
     if (!(AUDIT_ACTIONS as readonly string[]).includes(input.action))
       throw new BadRequestException('Unsupported audit action');
-    return executor
+    const metadata = sanitizedAuditMetadata(input.metadata);
+    const rows = await executor
       .insert(auditLogs)
       .values({
         ...input,
         userId: input.userId ?? null,
         entityId: input.entityId ?? null,
-        metadata: sanitizedAuditMetadata(input.metadata),
+        metadata,
       })
       .returning();
+
+    const log = rows[0];
+    if (!log || input.action.startsWith('AUTH_')) return rows;
+
+    const managers = await executor
+      .select({ id: users.id })
+      .from(users)
+      .where(
+        and(
+          eq(users.isActive, true),
+          inArray(users.role, ['owner', 'OWNER', 'admin', 'ADMIN']),
+        ),
+      );
+    const recipientIds = new Set(
+      managers.map(({ id }) => id).filter((id) => id !== input.userId),
+    );
+
+    const userAccountActions = [
+      'USER_CREATED',
+      'USER_UPDATED',
+      'USER_ACTIVATED',
+      'USER_DEACTIVATED',
+      'USER_PASSWORD_RESET',
+      'USER_ROLE_CHANGED',
+    ];
+    if (
+      userAccountActions.includes(input.action) &&
+      input.entityId &&
+      input.entityId !== input.userId
+    ) {
+      recipientIds.add(input.entityId);
+    }
+
+    const scheduleActions = [
+      'SCHEDULE_CREATED',
+      'SCHEDULE_UPDATED',
+      'SCHEDULE_DELETED',
+      'SCHEDULES_BATCH_DELETED',
+    ];
+    if (scheduleActions.includes(input.action) && metadata) {
+      const targets = [
+        ...(typeof metadata.userId === 'string' ? [metadata.userId] : []),
+        ...(Array.isArray(metadata.userIds)
+          ? metadata.userIds.filter(
+              (id): id is string => typeof id === 'string',
+            )
+          : []),
+      ];
+      for (const userId of targets) {
+        if (userId !== input.userId) recipientIds.add(userId);
+      }
+    }
+
+    if (recipientIds.size > 0) {
+      await executor
+        .insert(notificationDeliveries)
+        .values(
+          [...recipientIds].map((userId) => ({ userId, auditLogId: log.id })),
+        )
+        .onConflictDoNothing();
+    }
+
+    return rows;
   }
   async list(q: AuditLogsQueryDto, operational: boolean) {
     if (

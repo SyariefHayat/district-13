@@ -1,0 +1,18 @@
+$kind: http-example
+name: All notifications marked read for current user
+request:
+  url: '{{base_url}}/notifications/read-all'
+  method: POST
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "updated": 4
+      }
+order: 1000

@@ -26,9 +26,20 @@ CREATE TABLE IF NOT EXISTS schedules (
   CONSTRAINT schedules_user_date_shift_unique UNIQUE (user_id, work_date, shift_type_code)
 );
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS schedules_work_date_idx ON schedules (work_date);
---> statement-breakpoint
-CREATE INDEX IF NOT EXISTS schedules_user_date_idx ON schedules (user_id, work_date);
+-- The earlier application schema uses schedules.date (varchar), while the
+-- canonical T-15 schema uses work_date. Retain the existing date indexes when
+-- migrating that legacy table; create canonical indexes only for work_date.
+DO $$ BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'schedules' AND column_name = 'work_date'
+  ) THEN
+    EXECUTE 'CREATE INDEX IF NOT EXISTS schedules_work_date_idx ON schedules (work_date)';
+    EXECUTE 'CREATE INDEX IF NOT EXISTS schedules_user_date_idx ON schedules (user_id, work_date)';
+  ELSE
+    RAISE NOTICE 'Skipping canonical schedule date indexes for legacy schedules schema';
+  END IF;
+END $$;
 --> statement-breakpoint
 DROP TRIGGER IF EXISTS schedules_updated_at ON schedules;
 CREATE TRIGGER schedules_updated_at BEFORE UPDATE ON schedules FOR EACH ROW EXECUTE FUNCTION trg_set_updated_at();
@@ -75,7 +86,20 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS audit_logs_created_idx ON audit_logs (created_at DESC);
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS audit_logs_entity_idx ON audit_logs (entity, entity_id);
+-- Older application audit logs name this field entity_type instead of entity.
+DO $$ BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'audit_logs' AND column_name = 'entity'
+  ) THEN
+    EXECUTE 'CREATE INDEX IF NOT EXISTS audit_logs_entity_idx ON audit_logs (entity, entity_id)';
+  ELSIF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'audit_logs' AND column_name = 'entity_type'
+  ) THEN
+    EXECUTE 'CREATE INDEX IF NOT EXISTS audit_logs_entity_idx ON audit_logs (entity_type, entity_id)';
+  END IF;
+END $$;
 --> statement-breakpoint
 DROP TRIGGER IF EXISTS audit_logs_append_only ON audit_logs;
 CREATE TRIGGER audit_logs_append_only BEFORE UPDATE OR DELETE ON audit_logs FOR EACH ROW EXECUTE FUNCTION trg_append_only();
