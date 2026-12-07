@@ -466,6 +466,7 @@ export class ShiftsService {
             closingCash: input.closingCash,
             cashDifference: closedShift.cashDifference,
             reason: input.reason,
+            targetUserId: shift.userId,
           },
         },
         tx,

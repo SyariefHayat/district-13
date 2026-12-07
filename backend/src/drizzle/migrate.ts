@@ -39,6 +39,14 @@ async function runMigrations(): Promise<void> {
         'Migration runner completed, but public.notification_deliveries is missing. Run db:migrate:notifications against the same database.',
       );
     }
+    const [notifications] = await sql<{ table_name: string | null }[]>`
+      SELECT to_regclass('public.notifications') AS table_name
+    `;
+    if (!notifications?.table_name) {
+      throw new Error(
+        'Migration runner completed, but public.notifications is missing. Run db:migrate:notifications against the same database.',
+      );
+    }
     console.log('Semua migrasi database berhasil diterapkan ✅');
   } catch (error) {
     console.error('Galat saat menjalankan migrasi:', error);

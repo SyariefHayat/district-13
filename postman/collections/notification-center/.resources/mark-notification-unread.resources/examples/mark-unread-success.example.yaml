@@ -1,0 +1,18 @@
+$kind: http-example
+name: Notification marked unread
+request:
+  url: '{{base_url}}/notifications/00000000-0000-4000-8000-000000000001/unread'
+  method: POST
+response:
+  statusCode: 201
+  statusText: Created
+  headers:
+    - key: Content-Type
+      value: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "success": true
+      }
+order: 1000

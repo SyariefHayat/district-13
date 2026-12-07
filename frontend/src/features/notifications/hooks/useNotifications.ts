@@ -195,6 +195,60 @@ export function useNotifications() {
     }
   };
 
+  const markUnread = async (item: NotificationItem) => {
+    if (!item.isRead) return;
+    try {
+      const response = await authorizedFetch(
+        `/notifications/${item.id}/unread`,
+        {
+          method: "POST",
+        }
+      );
+      if (!response.ok)
+        throw new Error("Gagal menandai notifikasi sebagai belum dibaca.");
+      setNotifications((current) =>
+        current.map((row) =>
+          row.id === item.id ? { ...row, isRead: false } : row
+        )
+      );
+      setUnreadCount((current) => current + 1);
+      window.dispatchEvent(new Event("notifications:updated"));
+      toast.add({
+        title: "Notifikasi diperbarui",
+        description: "Notifikasi ditandai belum dibaca.",
+      });
+    } catch (err) {
+      toast.add({
+        title: "Gagal memperbarui notifikasi",
+        description: err instanceof Error ? err.message : "Coba lagi sebentar.",
+      });
+    }
+  };
+
+  const deleteNotification = async (item: NotificationItem) => {
+    try {
+      const response = await authorizedFetch(`/notifications/${item.id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error("Gagal menghapus notifikasi.");
+      setNotifications((current) =>
+        current.filter((row) => row.id !== item.id)
+      );
+      setTotal((current) => Math.max(0, current - 1));
+      if (!item.isRead) setUnreadCount((current) => Math.max(0, current - 1));
+      window.dispatchEvent(new Event("notifications:updated"));
+      toast.add({
+        title: "Notifikasi dihapus",
+        description: "Notifikasi berhasil dihapus.",
+      });
+    } catch (err) {
+      toast.add({
+        title: "Gagal menghapus notifikasi",
+        description: err instanceof Error ? err.message : "Coba lagi sebentar.",
+      });
+    }
+  };
+
   const loadMore = async () => {
     setIsLoadingMore(true);
     try {
@@ -227,6 +281,8 @@ export function useNotifications() {
     search,
     markAllRead,
     markRead,
+    markUnread,
+    deleteNotification,
     loadMore,
     retry,
   };

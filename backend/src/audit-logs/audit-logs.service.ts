@@ -1,12 +1,9 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { and, count, desc, eq, gte, inArray, lt, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gte, lt, sql } from 'drizzle-orm';
 import { DatabaseService } from '../drizzle/database/database.service.js';
-import {
-  auditLogs,
-  notificationDeliveries,
-  users,
-} from '../drizzle/schema/index.js';
+import { auditLogs, notifications, users } from '../drizzle/schema/index.js';
 import { AUDIT_ACTIONS, type AuditLogsQueryDto } from './audit-logs.dto.js';
+import { notificationPolicy } from '../notifications/notification-policy.js';
 
 const SECRET_KEY = /password|token|cookie|secret|credential/i;
 function scrub(value: unknown): unknown {
@@ -53,62 +50,65 @@ export class AuditLogsService {
     const log = rows[0];
     if (!log || input.action.startsWith('AUTH_')) return rows;
 
-    const managers = await executor
-      .select({ id: users.id })
-      .from(users)
-      .where(
-        and(
-          eq(users.isActive, true),
-          inArray(users.role, ['owner', 'OWNER', 'admin', 'ADMIN']),
-        ),
-      );
-    const recipientIds = new Set(
-      managers.map(({ id }) => id).filter((id) => id !== input.userId),
-    );
+    const policy = notificationPolicy(input.action);
+    if (!policy) return rows;
 
-    const userAccountActions = [
-      'USER_CREATED',
-      'USER_UPDATED',
-      'USER_ACTIVATED',
-      'USER_DEACTIVATED',
-      'USER_PASSWORD_RESET',
-      'USER_ROLE_CHANGED',
-    ];
-    if (
-      userAccountActions.includes(input.action) &&
-      input.entityId &&
-      input.entityId !== input.userId
-    ) {
-      recipientIds.add(input.entityId);
+    const roleRecipients = await executor
+      .select({ id: users.id, role: users.role })
+      .from(users)
+      .where(eq(users.isActive, true));
+    const recipientIds = new Set<string>();
+    for (const recipient of roleRecipients) {
+      const role = recipient.role.toLowerCase();
+      const isOwner = role === 'owner' && policy.notifyOwner;
+      const isAdmin = role === 'admin' && policy.notifyAdmin;
+      if ((isOwner || isAdmin) && recipient.id !== input.userId) {
+        recipientIds.add(recipient.id);
+      }
     }
 
-    const scheduleActions = [
-      'SCHEDULE_CREATED',
-      'SCHEDULE_UPDATED',
-      'SCHEDULE_DELETED',
-      'SCHEDULES_BATCH_DELETED',
-    ];
-    if (scheduleActions.includes(input.action) && metadata) {
-      const targets = [
-        ...(typeof metadata.userId === 'string' ? [metadata.userId] : []),
-        ...(Array.isArray(metadata.userIds)
-          ? metadata.userIds.filter(
-              (id): id is string => typeof id === 'string',
-            )
+    if (policy.notifyAffectedUser && metadata) {
+      const affectedUserIds = [
+        ...(input.action.startsWith('USER_') &&
+        input.action !== 'USER_DELETED' &&
+        input.entityId
+          ? [input.entityId]
+          : []),
+        ...(input.action.startsWith('SCHEDULE_') ||
+        input.action === 'SCHEDULES_BATCH_DELETED'
+          ? [
+              ...(typeof metadata.userId === 'string' ? [metadata.userId] : []),
+              ...(Array.isArray(metadata.userIds)
+                ? metadata.userIds.filter(
+                    (id): id is string => typeof id === 'string',
+                  )
+                : []),
+            ]
+          : []),
+        ...(['TRANSACTION_VOIDED', 'SHIFT_CLOSED_BY_SUPERVISOR'].includes(
+          input.action,
+        ) && typeof metadata.targetUserId === 'string'
+          ? [metadata.targetUserId]
           : []),
       ];
-      for (const userId of targets) {
+      for (const userId of affectedUserIds) {
         if (userId !== input.userId) recipientIds.add(userId);
       }
     }
 
     if (recipientIds.size > 0) {
-      await executor
-        .insert(notificationDeliveries)
-        .values(
-          [...recipientIds].map((userId) => ({ userId, auditLogId: log.id })),
-        )
-        .onConflictDoNothing();
+      await executor.insert(notifications).values(
+        [...recipientIds].map((recipientId) => ({
+          recipientId,
+          actorUserId: input.userId ?? null,
+          action: input.action,
+          type: policy.content.type,
+          title: policy.content.title,
+          description: policy.content.description,
+          entityType: input.entityType,
+          entityId: input.entityId ?? null,
+        })),
+      );
     }
 
     return rows;

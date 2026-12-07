@@ -1,0 +1,20 @@
+$kind: http-request
+name: Delete notification
+method: DELETE
+url: '{{base_url}}/notifications/:id'
+order: 3000
+examples: './.resources/delete-notification.resources/examples'
+headers:
+  - key: Authorization
+    value: 'Bearer {{access_token}}'
+pathVariables:
+  - key: id
+    value: '00000000-0000-4000-8000-000000000001'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('deletes a notification owned by the authenticated user', function () {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().success).to.eql(true);
+      });

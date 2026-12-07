@@ -426,7 +426,11 @@ export class SyncService {
               entityType: 'TRANSACTION',
               entityId: saleId,
               description: 'Transaction voided (offline sync)',
-              metadata: { reason, offlineSync: true },
+              metadata: {
+                reason,
+                offlineSync: true,
+                targetUserId: sale.userId,
+              },
             },
             tx,
           );

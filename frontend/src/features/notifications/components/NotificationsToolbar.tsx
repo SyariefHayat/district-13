@@ -1,4 +1,5 @@
-import { IconCheck, IconSearch } from "@tabler/icons-react";
+import { IconSearch } from "@tabler/icons-react";
+import { CheckCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -131,7 +132,7 @@ export function MarkAllReadButton({
       disabled={unreadCount === 0 || disabled}
       onClick={onClick}
     >
-      <IconCheck className="size-4" /> Tandai semua dibaca
+      <CheckCheck className="size-4" /> Tandai semua dibaca
     </Button>
   );
 }

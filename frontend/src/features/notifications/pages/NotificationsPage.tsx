@@ -54,6 +54,8 @@ export default function NotificationsPage() {
             )}
             onRetry={() => void state.retry()}
             onMarkRead={(item) => void state.markRead(item)}
+            onMarkUnread={(item) => void state.markUnread(item)}
+            onDelete={(item) => void state.deleteNotification(item)}
             onLoadMore={() => void state.loadMore()}
           />
         </Card>

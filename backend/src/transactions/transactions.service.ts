@@ -671,7 +671,11 @@ export class TransactionsService {
           entityType: 'TRANSACTION',
           entityId: id,
           description: `Transaction ${transaction.transactionNumber} voided: ${normalizedReason}`,
-          metadata: { reason: normalizedReason, shiftId: shift.id },
+          metadata: {
+            reason: normalizedReason,
+            shiftId: shift.id,
+            targetUserId: transaction.userId,
+          },
         },
         tx,
       );
