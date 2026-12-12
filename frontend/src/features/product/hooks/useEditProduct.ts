@@ -45,6 +45,8 @@ const EMPTY_FORM_VALUES: AddProductFormData = {
   inStock: true,
   warehouseStock: 0,
   displayStock: 0,
+  minStock: 0,
+  maxStock: undefined,
   status: "published",
   category: "",
   subCategory: "",
@@ -316,6 +318,11 @@ export function useEditProduct({
               inStock: product.inStock ?? Boolean(product.isAvailable),
               warehouseStock: whStock,
               displayStock: dpStock,
+              minStock: Number(product.minStock ?? 0),
+              maxStock:
+                product.maxStock === null || product.maxStock === undefined
+                  ? undefined
+                  : Number(product.maxStock),
               status:
                 product.status || (product.isActive ? "published" : "draft"),
               category: product.categoryId || "",
@@ -756,6 +763,8 @@ export function useEditProduct({
             status: targetStatus,
             images: data.images ?? [],
             variants: validVariants,
+            minStock: data.minStock,
+            maxStock: data.maxStock ?? null,
             isActive: targetStatus === "published",
             isAvailable: data.inStock,
           };

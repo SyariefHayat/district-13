@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { format } from "date-fns";
+import { format, subDays } from "date-fns";
 import { useAuth } from "@/context/auth-context";
 import { toast } from "@/components/ui/toast";
 import type { WarehouseInventoryItem } from "@/features/warehouse/data/warehouseData";
+import type { MovementChartPoint } from "../components/AdminMovementChart";
 import type {
   AdminActiveShift,
   AdminLowStockItem,
@@ -41,6 +42,15 @@ export function useAdminDashboard() {
   );
   const [hourlyTraffic, setHourlyTraffic] = useState<HourlyTrafficData[]>([]);
 
+  const [todayInbound, setTodayInbound] = useState(0);
+  const [todayOutbound, setTodayOutbound] = useState(0);
+  const [yesterdayInbound, setYesterdayInbound] = useState(0);
+  const [yesterdayOutbound, setYesterdayOutbound] = useState(0);
+  const [todayStockValueDelta, setTodayStockValueDelta] = useState(0);
+  const [movementChartData, setMovementChartData] = useState<
+    MovementChartPoint[]
+  >([]);
+
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,6 +59,7 @@ export function useAdminDashboard() {
   const isInitialMount = useRef(true);
 
   const todayStr = format(new Date(), "yyyy-MM-dd");
+  const yesterdayStr = format(subDays(new Date(), 1), "yyyy-MM-dd");
 
   const loadData = useCallback(
     async (isSilent = false) => {
@@ -213,13 +224,134 @@ export function useAdminDashboard() {
         // 4. Fetch Inventory Items & Check Low Stock
         const lowItems: AdminLowStockItem[] = [];
         const whItems: WarehouseInventoryItem[] = [];
+        const priceMap = new Map<
+          string,
+          { costPrice: number; sellingPrice: number }
+        >();
         try {
-          const invRes = await authorizedFetch(
-            "/inventory/dashboard?limit=100",
-            {
+          const [invRes, prodRes, movRes] = await Promise.all([
+            authorizedFetch("/inventory/dashboard?limit=100", {
               signal: controller.signal,
-            }
+            }),
+            authorizedFetch("/products?limit=100", {
+              signal: controller.signal,
+            }).catch(() => null),
+            authorizedFetch("/inventory/movements?limit=500", {
+              signal: controller.signal,
+            }).catch(() => null),
+          ]);
+
+          if (prodRes && prodRes.ok) {
+            const prodJson = await prodRes.json();
+            const prodList = Array.isArray(prodJson.data)
+              ? prodJson.data
+              : Array.isArray(prodJson)
+                ? prodJson
+                : [];
+            prodList.forEach((p: any) => {
+              if (p?.id) {
+                priceMap.set(p.id, {
+                  costPrice: Number(p.costPrice) || 0,
+                  sellingPrice: Number(p.price) || 0,
+                });
+              }
+            });
+          }
+
+          let inboundTotal = 0;
+          let outboundTotal = 0;
+          let prevInboundTotal = 0;
+          let prevOutboundTotal = 0;
+          let valueDeltaTotal = 0;
+
+          const chartMap = new Map<
+            string,
+            { inbound: number; outbound: number }
+          >();
+          const nowDate = new Date();
+          for (let i = 29; i >= 0; i--) {
+            const dayKey = format(subDays(nowDate, i), "yyyy-MM-dd");
+            chartMap.set(dayKey, { inbound: 0, outbound: 0 });
+          }
+
+          if (movRes && movRes.ok) {
+            const movJson = await movRes.json();
+            const movList = Array.isArray(movJson.data)
+              ? movJson.data
+              : Array.isArray(movJson)
+                ? movJson
+                : [];
+            movList.forEach((m: any) => {
+              const rawDate = m.occurredAt || m.createdAt;
+              if (!rawDate) return;
+              const movDay = format(new Date(rawDate), "yyyy-MM-dd");
+              const isToday = movDay === todayStr;
+              const isYesterday = movDay === yesterdayStr;
+
+              let inDelta = 0;
+              let outDelta = 0;
+              if (
+                m.warehouseDelta !== undefined ||
+                m.displayDelta !== undefined
+              ) {
+                const netDelta =
+                  Number(m.warehouseDelta ?? 0) + Number(m.displayDelta ?? 0);
+                if (netDelta > 0) {
+                  inDelta = netDelta;
+                } else if (netDelta < 0) {
+                  outDelta = Math.abs(netDelta);
+                }
+              } else {
+                const mType = String(m.type || "").toUpperCase();
+                const qty = Number(m.quantity ?? 0);
+                if (
+                  mType === "STOCK_IN" ||
+                  mType === "RESTOCK" ||
+                  mType === "VOID" ||
+                  mType === "VOID_RETURN"
+                ) {
+                  inDelta = qty;
+                } else if (mType === "SALE") {
+                  outDelta = qty;
+                }
+              }
+
+              const dayEntry = chartMap.get(movDay);
+              if (dayEntry) {
+                dayEntry.inbound += inDelta;
+                dayEntry.outbound += outDelta;
+              }
+
+              if (isToday) {
+                inboundTotal += inDelta;
+                outboundTotal += outDelta;
+                const prices = priceMap.get(m.productId);
+                if (prices) {
+                  const unitValue =
+                    prices.costPrice > 0
+                      ? prices.costPrice
+                      : prices.sellingPrice;
+                  valueDeltaTotal += (inDelta - outDelta) * unitValue;
+                }
+              } else if (isYesterday) {
+                prevInboundTotal += inDelta;
+                prevOutboundTotal += outDelta;
+              }
+            });
+          }
+          setTodayInbound(inboundTotal);
+          setTodayOutbound(outboundTotal);
+          setYesterdayInbound(prevInboundTotal);
+          setYesterdayOutbound(prevOutboundTotal);
+          setTodayStockValueDelta(valueDeltaTotal);
+          setMovementChartData(
+            Array.from(chartMap.entries()).map(([label, vals]) => ({
+              label,
+              inbound: vals.inbound,
+              outbound: vals.outbound,
+            }))
           );
+
           if (invRes.ok) {
             const invJson = await invRes.json();
             const rawItems = Array.isArray(invJson.data)
@@ -237,10 +369,12 @@ export function useAdminDashboard() {
                 id: string;
                 productId: string;
                 name: string;
+                sku: string;
                 category: string;
                 displayStock: number;
                 warehouseStock: number;
                 minStockThreshold: number;
+                maxStockThreshold: number | null;
                 updatedAt: string;
               }
             >();
@@ -253,10 +387,15 @@ export function useAdminDashboard() {
                 id: inv.id || pId,
                 productId: pId,
                 name: pName,
+                sku: String(inv.sku ?? ""),
                 category: cat,
                 displayStock: 0,
                 warehouseStock: 0,
-                minStockThreshold: 5,
+                minStockThreshold: Number(inv.minStock ?? 5),
+                maxStockThreshold:
+                  inv.maxStock === null || inv.maxStock === undefined
+                    ? null
+                    : Number(inv.maxStock),
                 updatedAt: inv.updatedAt || new Date().toISOString(),
               };
 
@@ -266,12 +405,28 @@ export function useAdminDashboard() {
                 existing.displayStock = stock;
               } else if (loc === "WAREHOUSE") {
                 existing.warehouseStock = stock;
+              } else if (
+                inv.displayQty !== undefined ||
+                inv.warehouseQty !== undefined
+              ) {
+                existing.displayStock = Number(inv.displayQty ?? 0);
+                existing.warehouseStock = Number(inv.warehouseQty ?? 0);
               } else {
-                // If single record with displayStock & warehouseStock
+                // Accept combined stock rows used by inventory dashboard APIs.
                 if (inv.displayStock !== undefined)
                   existing.displayStock = Number(inv.displayStock);
                 if (inv.warehouseStock !== undefined)
                   existing.warehouseStock = Number(inv.warehouseStock);
+              }
+              if (inv.minStock !== undefined) {
+                existing.minStockThreshold = Number(inv.minStock);
+              }
+              if (inv.maxStock !== undefined) {
+                existing.maxStockThreshold =
+                  inv.maxStock === null ? null : Number(inv.maxStock);
+              }
+              if (inv.sku !== undefined) {
+                existing.sku = String(inv.sku ?? "");
               }
               productStockMap.set(pId, existing);
             });
@@ -300,18 +455,20 @@ export function useAdminDashboard() {
                 });
               }
 
+              const prices = priceMap.get(item.productId);
               whItems.push({
                 id: item.id,
                 productId: item.productId,
                 name: item.name,
-                sku: "",
+                sku: item.sku,
                 category: item.category,
                 warehouseStock: item.warehouseStock,
                 displayStock: item.displayStock,
                 totalStock: item.displayStock + item.warehouseStock,
                 minStockThreshold: item.minStockThreshold,
-                costPrice: 0,
-                sellingPrice: 0,
+                maxStockThreshold: item.maxStockThreshold,
+                costPrice: prices?.costPrice ?? 0,
+                sellingPrice: prices?.sellingPrice ?? 0,
                 updatedAt: item.updatedAt,
               });
             });
@@ -608,6 +765,12 @@ export function useAdminDashboard() {
     activeShifts,
     lowStockItems,
     warehouseItems,
+    todayInbound,
+    todayOutbound,
+    yesterdayInbound,
+    yesterdayOutbound,
+    todayStockValueDelta,
+    movementChartData,
     recentTransactions,
     todaySchedules,
     hourlyTraffic,

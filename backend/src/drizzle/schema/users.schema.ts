@@ -20,8 +20,6 @@ export const users = pgTable(
 
     passwordHash: text('password_hash').notNull(),
 
-    fullName: text('full_name').default('').notNull(),
-
     role: userRoleEnum('role').notNull(),
 
     isActive: boolean('is_active').default(true).notNull(),

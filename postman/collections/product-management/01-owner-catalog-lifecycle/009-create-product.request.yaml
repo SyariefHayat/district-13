@@ -14,7 +14,9 @@ body:
     {
       "name": "PM {{run_id}} Product",
       "price": "18000.50",
-      "categoryId": "{{category_id}}"
+      "categoryId": "{{category_id}}",
+      "minStock": 5,
+      "maxStock": 40
     }
 scripts:
   - type: afterResponse
@@ -24,4 +26,5 @@ scripts:
       const body = pm.response.json();
       pm.test('product defaults active and available', function () { pm.expect(body.isActive).to.eql(true); pm.expect(body.isAvailable).to.eql(true); });
       pm.test('product price is returned as a decimal string', function () { pm.expect(body.price).to.eql('18000.50'); });
+      pm.test('product returns its stock thresholds', function () { pm.expect(body.minStock).to.eql(5); pm.expect(body.maxStock).to.eql(40); });
       pm.variables.set('product_id', body.id);

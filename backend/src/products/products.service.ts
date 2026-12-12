@@ -88,6 +88,12 @@ export class ProductsService {
         }
       }
 
+      if (input.maxStock != null && input.maxStock < (input.minStock ?? 0)) {
+        throw new BadRequestException(
+          'Maximum stock must be greater than or equal to minimum stock',
+        );
+      }
+
       // Check unique SKU
       if (input.sku?.trim()) {
         const sku = input.sku.trim();
@@ -141,6 +147,8 @@ export class ProductsService {
           description: input.description?.trim() || null,
           images: input.images ?? [],
           variants: input.variants ?? [],
+          minStock: input.minStock ?? 0,
+          maxStock: input.maxStock ?? null,
           isActive: input.status ? input.status === 'published' : true,
           isAvailable: true,
         })
@@ -246,6 +254,8 @@ export class ProductsService {
           costPrice: products.costPrice,
           chargeTax: products.chargeTax,
           inStock: products.inStock,
+          minStock: products.minStock,
+          maxStock: products.maxStock,
           status: products.status,
           variants: products.variants,
           isActive: products.isActive,
@@ -360,6 +370,8 @@ export class ProductsService {
         subCategoryName: subcategories.name,
         brandId: products.brandId,
         brandName: brands.name,
+        minStock: products.minStock,
+        maxStock: products.maxStock,
         warehouseStock: sql<number>`coalesce(${invSubquery.warehouseStock}, 0)::int`,
         displayStock: sql<number>`coalesce(${invSubquery.displayStock}, 0)::int`,
         stock: sql<number>`coalesce(${invSubquery.totalStock}, 0)::int`,
@@ -604,6 +616,8 @@ export class ProductsService {
         input.chargeTax,
         input.inStock,
         input.status,
+        input.minStock,
+        input.maxStock,
         input.images,
         input.variants,
       ].some((value) => value !== undefined) &&
@@ -638,6 +652,8 @@ export class ProductsService {
     if (input.status !== undefined) changes.status = input.status;
     if (input.images !== undefined) changes.images = input.images;
     if (input.variants !== undefined) changes.variants = input.variants;
+    if (input.minStock !== undefined) changes.minStock = input.minStock;
+    if (input.maxStock !== undefined) changes.maxStock = input.maxStock;
     if (input.isActive !== undefined) changes.isActive = input.isActive;
     if (input.isAvailable !== undefined)
       changes.isAvailable = input.isAvailable;
@@ -650,6 +666,15 @@ export class ProductsService {
         .for('update')
         .limit(1);
       if (!existing) throw new NotFoundException('Product not found');
+
+      const effectiveMinStock = input.minStock ?? existing.minStock;
+      const effectiveMaxStock =
+        input.maxStock !== undefined ? input.maxStock : existing.maxStock;
+      if (effectiveMaxStock != null && effectiveMaxStock < effectiveMinStock) {
+        throw new BadRequestException(
+          'Maximum stock must be greater than or equal to minimum stock',
+        );
+      }
 
       // Check SKU duplicate
       if (input.sku !== undefined && input.sku?.trim()) {

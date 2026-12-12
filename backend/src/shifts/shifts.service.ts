@@ -124,7 +124,7 @@ export class ShiftsService {
         user: {
           id: users.id,
           username: users.username,
-          fullName: users.fullName,
+          fullName: users.username,
           role: users.role,
         },
       })
@@ -168,7 +168,7 @@ export class ShiftsService {
         user: {
           id: users.id,
           username: users.username,
-          fullName: users.fullName,
+          fullName: users.username,
           role: users.role,
         },
       })

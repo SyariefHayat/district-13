@@ -66,6 +66,11 @@ export class CreateProductDto {
   minStock?: number;
 
   @IsOptional()
+  @IsInt()
+  @Min(0)
+  maxStock?: number | null;
+
+  @IsOptional()
   @IsString()
   @MaxLength(50)
   sku?: string;

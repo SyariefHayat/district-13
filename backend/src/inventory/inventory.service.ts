@@ -355,6 +355,7 @@ export class InventoryService {
           displayQty: sql<number>`coalesce(${stock.displayQty}, 0)::int`,
           totalStock: sql<number>`(coalesce(${stock.warehouseQty}, 0) + coalesce(${stock.displayQty}, 0))::int`,
           minStock: products.minStock,
+          maxStock: products.maxStock,
           isLowStock: sql<boolean>`(coalesce(${stock.warehouseQty}, 0) + coalesce(${stock.displayQty}, 0)) <= ${products.minStock}`,
           needsReview: sql<boolean>`coalesce(${stock.needsReview}, false)`,
           updatedAt: stock.updatedAt,

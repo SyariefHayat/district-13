@@ -442,7 +442,6 @@ describe('AuthService', () => {
       const user = {
         id: 'user-cashier',
         username: 'kasir1',
-        fullName: 'Kasir Satu',
         role: 'CASHIER',
         isActive: true,
       };
@@ -464,7 +463,7 @@ describe('AuthService', () => {
       expect(me).toEqual({
         id: 'user-cashier',
         username: 'kasir1',
-        fullName: 'Kasir Satu',
+        fullName: 'kasir1',
         role: 'CASHIER',
         permissions: expect.arrayContaining([
           'shifts.open',

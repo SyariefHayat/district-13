@@ -49,7 +49,6 @@ export class AuthService {
         id: users.id,
         username: users.username,
         passwordHash: users.passwordHash,
-        fullName: users.fullName,
         role: users.role,
         isActive: users.isActive,
         failedLoginCount: users.failedLoginCount,
@@ -279,7 +278,6 @@ export class AuthService {
       .select({
         id: users.id,
         username: users.username,
-        fullName: users.fullName,
         role: users.role,
         isActive: users.isActive,
       })
@@ -301,7 +299,7 @@ export class AuthService {
     return {
       id: user.id,
       username: user.username,
-      fullName: user.fullName,
+      fullName: user.username,
       role: user.role,
       permissions: [...permissions],
     };

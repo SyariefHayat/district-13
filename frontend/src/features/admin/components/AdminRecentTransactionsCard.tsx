@@ -40,7 +40,7 @@ export function AdminRecentTransactionsCard({
             <CardTitle className="text-base font-semibold">
               Transaksi Terkini Toko
             </CardTitle>
-            <CardDescription className="text-xs">
+            <CardDescription className="text-sm">
               Pantau struk penjualan kasir dan pembatalan transaksi (VOID)
             </CardDescription>
           </div>
@@ -50,7 +50,7 @@ export function AdminRecentTransactionsCard({
           className={buttonVariants({
             variant: "outline",
             size: "sm",
-            className: "h-8 text-xs",
+            className: "text-sm",
           })}
         >
           Semua Transaksi
@@ -84,7 +84,7 @@ export function AdminRecentTransactionsCard({
             <h3 className="mt-2 text-sm font-semibold text-foreground">
               Belum Ada Transaksi
             </h3>
-            <p className="mt-1 text-xs text-muted-foreground max-w-sm">
+            <p className="mt-1 max-w-sm text-sm text-muted-foreground">
               Transaksi baru yang diproses oleh kasir akan otomatis tampil di
               sini.
             </p>
@@ -97,7 +97,7 @@ export function AdminRecentTransactionsCard({
               return (
                 <div
                   key={tx.id}
-                  className="flex flex-col gap-2 p-3 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between text-xs"
+                  className="flex flex-col gap-2 p-3 text-sm transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
@@ -106,7 +106,7 @@ export function AdminRecentTransactionsCard({
                       </span>
                       <Badge
                         variant={isVoided ? "destructive" : "outline"}
-                        className={`text-[10px] px-1.5 py-0 ${
+                        className={`px-1.5 py-0 text-xs ${
                           !isVoided
                             ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                             : ""
@@ -116,7 +116,7 @@ export function AdminRecentTransactionsCard({
                       </Badge>
                       <Badge
                         variant="secondary"
-                        className="text-[10px] px-1.5 py-0 font-mono"
+                        className="px-1.5 py-0 text-xs font-mono"
                       >
                         {tx.paymentMethod}
                       </Badge>

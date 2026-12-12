@@ -23,7 +23,12 @@ import {
 } from "@/components/ui/tooltip";
 
 import { NavUser } from "./NavUser";
-import { IconBell, IconWifi, IconWifiOff } from "@tabler/icons-react";
+import {
+  IconBell,
+  IconClock,
+  IconWifi,
+  IconWifiOff,
+} from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Link, useLocation, useNavigate } from "react-router";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -54,6 +59,7 @@ export function SiteHeader({
   const navigate = useNavigate();
   const { authorizedFetch } = useAuth();
   const { isOnline, checkConnectivity } = useConnectivity();
+  const [headerDateTime, setHeaderDateTime] = useState(() => new Date());
   const [notificationSummary, setNotificationSummary] = useState<{
     unreadCount: number;
     data: { id: string; title: string; description: string; isRead: boolean }[];
@@ -91,6 +97,14 @@ export function SiteHeader({
       );
     };
   }, [refreshNotificationSummary]);
+
+  useEffect(() => {
+    const interval = window.setInterval(
+      () => setHeaderDateTime(new Date()),
+      60_000
+    );
+    return () => window.clearInterval(interval);
+  }, []);
   const isPrinterSpikePage = pathname === "/dashboard/printer-spike";
   const isAddProductPage = pathname === "/dashboard/products/new";
   const isAddDiscountPage = pathname === "/dashboard/discounts/new";
@@ -347,6 +361,31 @@ export function SiteHeader({
         </Breadcrumb>
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
+          <div
+            className="hidden h-8 items-center gap-1.5 whitespace-nowrap rounded-md border bg-background px-2.5 text-xs text-muted-foreground shadow-xs lg:flex"
+            title={headerDateTime.toLocaleDateString("id-ID", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+          >
+            <IconClock className="size-3.5" />
+            <span className="font-medium text-foreground">
+              {headerDateTime.toLocaleTimeString("id-ID", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              {headerDateTime.toLocaleDateString("id-ID", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })}
+            </span>
+          </div>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger

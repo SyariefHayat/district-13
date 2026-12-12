@@ -91,7 +91,6 @@ export class NotificationsService {
         or(
           ilike(notifications.title, `%${search}%`),
           ilike(notifications.description, `%${search}%`),
-          ilike(users.fullName, `%${search}%`),
           ilike(users.username, `%${search}%`),
         )!,
       );
@@ -106,7 +105,7 @@ export class NotificationsService {
           type: notifications.type,
           title: notifications.title,
           description: notifications.description,
-          actorName: sql<string>`coalesce(nullif(${users.fullName}, ''), ${users.username}, 'Sistem')`,
+          actorName: sql<string>`coalesce(nullif(${users.username}, ''), 'Sistem')`,
           actorUsername: users.username,
           actorRole: users.role,
           createdAt: notifications.createdAt,

@@ -38,7 +38,7 @@ export function AdminLowStockCard({
             <CardTitle className="text-base font-semibold">
               Peringatan Stok Etalase Display
             </CardTitle>
-            <CardDescription className="text-xs">
+            <CardDescription className="text-sm">
               Produk dengan stok display menipis yang perlu segera diisi dari
               gudang
             </CardDescription>
@@ -49,7 +49,7 @@ export function AdminLowStockCard({
           className={buttonVariants({
             variant: "outline",
             size: "sm",
-            className: "h-8 text-xs",
+            className: "text-sm",
           })}
         >
           Inventori Lengkap
@@ -80,7 +80,7 @@ export function AdminLowStockCard({
             <h3 className="mt-2 text-sm font-semibold text-foreground">
               Semua Stok Etalase Aman
             </h3>
-            <p className="mt-1 text-xs text-muted-foreground max-w-sm">
+            <p className="mt-1 max-w-sm text-sm text-muted-foreground">
               Tidak ada produk dengan stok display kritis. Semua display rak
               terisi dengan baik.
             </p>
@@ -94,7 +94,7 @@ export function AdminLowStockCard({
               return (
                 <div
                   key={item.productId}
-                  className="flex flex-col gap-2 p-3 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between text-xs"
+                  className="flex flex-col gap-2 p-3 text-sm transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
@@ -103,7 +103,7 @@ export function AdminLowStockCard({
                       </span>
                       <Badge
                         variant="secondary"
-                        className="text-[10px] px-1.5 py-0"
+                        className="px-1.5 py-0 text-xs"
                       >
                         {item.category}
                       </Badge>
@@ -138,7 +138,7 @@ export function AdminLowStockCard({
                         size="sm"
                         variant="default"
                         onClick={() => onTransferClick(item)}
-                        className="h-7 gap-1 text-[11px] font-medium"
+                        className="h-8 gap-1.5 text-sm font-medium"
                       >
                         <IconArrowsExchange className="size-3.5" />
                         Transfer ke Display
@@ -146,7 +146,7 @@ export function AdminLowStockCard({
                     ) : (
                       <Badge
                         variant="outline"
-                        className="border-destructive/30 bg-destructive/10 text-destructive text-[11px]"
+                        className="border-destructive/30 bg-destructive/10 text-destructive text-xs"
                       >
                         Gudang Habis
                       </Badge>

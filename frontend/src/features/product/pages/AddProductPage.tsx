@@ -104,6 +104,8 @@ export default function AddProductPage({
       inStock: true,
       warehouseStock: 0,
       displayStock: 0,
+      minStock: 0,
+      maxStock: undefined,
       status: "published",
       category: "",
       subCategory: "",
@@ -644,6 +646,8 @@ export default function AddProductPage({
           status?: "draft" | "published" | "archived";
           images?: string[];
           variants?: typeof validVariants;
+          minStock?: number;
+          maxStock?: number;
         } = {
           name: data.name.trim(),
           price: Number(sellingPrice).toFixed(2),
@@ -656,7 +660,11 @@ export default function AddProductPage({
               ? data.images
               : [primaryImage],
           variants: validVariants,
+          minStock: data.minStock,
         };
+        if (data.maxStock !== undefined) {
+          productPayload.maxStock = data.maxStock;
+        }
         if (validSubCategoryId) {
           productPayload.subCategoryId = validSubCategoryId;
         }

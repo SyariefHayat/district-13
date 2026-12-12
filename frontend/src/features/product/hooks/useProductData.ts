@@ -31,6 +31,8 @@ export interface BackendProduct {
   stock?: number;
   soldCount?: number;
   displayStock?: number;
+  minStock?: number;
+  maxStock?: number | null;
 }
 
 export interface BackendCategory {

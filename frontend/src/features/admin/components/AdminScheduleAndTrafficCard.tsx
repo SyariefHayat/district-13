@@ -54,7 +54,7 @@ export function AdminScheduleAndTrafficCard({
               <CardTitle className="text-base font-semibold">
                 Jadwal Kerja Karyawan Hari Ini
               </CardTitle>
-              <CardDescription className="text-xs">
+              <CardDescription className="text-sm">
                 Roster penugasan shift kasir & staf operasional
               </CardDescription>
             </div>
@@ -64,7 +64,7 @@ export function AdminScheduleAndTrafficCard({
             className={buttonVariants({
               variant: "outline",
               size: "sm",
-              className: "h-8 text-xs",
+              className: "text-sm",
             })}
           >
             Atur Jadwal
@@ -95,7 +95,7 @@ export function AdminScheduleAndTrafficCard({
               <h3 className="mt-2 text-sm font-semibold text-foreground">
                 Belum Ada Jadwal Hari Ini
               </h3>
-              <p className="mt-1 text-xs text-muted-foreground max-w-sm">
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                 Tidak ada staf yang dijadwalkan hari ini. Klik "Atur Jadwal"
                 untuk membuat penugasan shift.
               </p>
@@ -105,7 +105,7 @@ export function AdminScheduleAndTrafficCard({
               {schedules.slice(0, 5).map((sched) => (
                 <div
                   key={sched.id}
-                  className="flex items-center justify-between p-3 text-xs"
+                  className="flex items-center justify-between p-3 text-sm"
                 >
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
@@ -114,7 +114,7 @@ export function AdminScheduleAndTrafficCard({
                       </span>
                       <Badge
                         variant="secondary"
-                        className="text-[10px] px-1.5 py-0"
+                        className="px-1.5 py-0 text-xs"
                       >
                         {sched.shiftName}
                       </Badge>
@@ -135,7 +135,7 @@ export function AdminScheduleAndTrafficCard({
                           ? "default"
                           : "secondary"
                     }
-                    className="text-[10px]"
+                    className="text-xs"
                   >
                     {sched.status}
                   </Badge>
@@ -157,7 +157,7 @@ export function AdminScheduleAndTrafficCard({
               <CardTitle className="text-base font-semibold">
                 Tingkat Kepadatan Toko (Jam Ramai)
               </CardTitle>
-              <CardDescription className="text-xs">
+              <CardDescription className="text-sm">
                 Distribusi transaksi per jam untuk optimasi staf register
               </CardDescription>
             </div>
@@ -165,7 +165,7 @@ export function AdminScheduleAndTrafficCard({
           {peakHour && peakHour.transactionCount > 0 && (
             <Badge
               variant="outline"
-              className="border-primary/40 bg-primary/10 text-primary text-[10px]"
+              className="border-primary/40 bg-primary/10 text-primary text-xs"
             >
               Peak: Jam {String(peakHour.hour).padStart(2, "0")}:00 (
               {peakHour.transactionCount} trx)
@@ -187,7 +187,7 @@ export function AdminScheduleAndTrafficCard({
               <h3 className="mt-2 text-sm font-semibold text-foreground">
                 Belum Ada Aktivitas Jam Ramai
               </h3>
-              <p className="mt-1 text-xs text-muted-foreground max-w-sm">
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                 Grafik aktivitas transaksi per jam akan terbentuk seiring
                 berjalannya transaksi hari ini.
               </p>
@@ -226,7 +226,7 @@ export function AdminScheduleAndTrafficCard({
                             }`}
                           />
                         </div>
-                        <span className="text-[10px] text-muted-foreground font-mono">
+                        <span className="text-xs font-mono text-muted-foreground">
                           {String(h.hour).padStart(2, "0")}
                         </span>
                       </div>
@@ -234,7 +234,7 @@ export function AdminScheduleAndTrafficCard({
                   })}
               </div>
 
-              <div className="flex items-center justify-between text-[11px] text-muted-foreground border-t pt-2">
+              <div className="flex items-center justify-between border-t pt-2 text-xs text-muted-foreground">
                 <span>Jam Operasional (08:00 - 22:00 WIB)</span>
                 <span className="flex items-center gap-1.5">
                   <span className="size-2 rounded-xs bg-primary inline-block" />

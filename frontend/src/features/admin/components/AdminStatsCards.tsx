@@ -1,200 +1,247 @@
 import {
-  IconAlertTriangle,
   IconArrowDownLeft,
   IconArrowUpRight,
-  IconBox,
-  IconCash,
-  IconReceipt,
-  IconReceiptOff,
-  IconUsers,
+  IconCoin,
+  IconInfoCircle,
+  IconMinus,
+  IconPackages,
+  IconPlus,
+  IconTrendingDown,
+  IconTrendingUp,
 } from "@tabler/icons-react";
+import type { ComponentType } from "react";
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
-  CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatIDR, type AdminMetrics } from "../data/adminData";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  formatIDR,
+  type WarehouseInventoryItem,
+} from "@/features/warehouse/data/warehouseData";
 
 interface AdminStatsCardsProps {
-  metrics: AdminMetrics;
+  warehouseItems?: WarehouseInventoryItem[];
+  todayInbound?: number;
+  todayOutbound?: number;
+  yesterdayInbound?: number;
+  yesterdayOutbound?: number;
+  todayStockValueDelta?: number;
+  comparisonText?: string;
+  inboundLabel?: string;
+  outboundLabel?: string;
   isLoading: boolean;
 }
 
-export function AdminStatsCards({ metrics, isLoading }: AdminStatsCardsProps) {
-  if (isLoading) {
-    return (
-      <div className="grid grid-cols-1 gap-4 px-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 lg:px-6">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Card key={i} className="shadow-xs">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="size-8 rounded-lg" />
+function getYesterdayTrend(current: number, previous: number) {
+  if (previous === 0 && current === 0) {
+    return { trend: "0%", trendPositive: true };
+  }
+  if (previous === 0) {
+    return {
+      trend: current > 0 ? "+100%" : "-100%",
+      trendPositive: current >= 0,
+    };
+  }
+  const pct = ((current - previous) / Math.abs(previous)) * 100;
+  const rounded = pct.toFixed(1).replace(/\.0$/, "");
+  return {
+    trend: `${pct >= 0 ? "+" : ""}${rounded}%`,
+    trendPositive: pct >= 0,
+  };
+}
+
+function getYesterdayNominalTrend(
+  current: number,
+  previous: number,
+  unit = "unit"
+) {
+  const diff = current - previous;
+  const formatted = Math.abs(diff).toLocaleString("id-ID");
+  const prefix = diff > 0 ? "+" : diff < 0 ? "-" : "";
+  return {
+    trend: `${prefix}${formatted} ${unit}`,
+    trendPositive: diff >= 0,
+  };
+}
+
+function MetricLabel({
+  icon: Icon,
+  label,
+  description,
+}: {
+  icon: ComponentType<{ className?: string }>;
+  label: string;
+  description: string;
+}) {
+  return (
+    <CardDescription className="flex min-w-0 items-center gap-2">
+      <Icon className="size-4 shrink-0" />
+      <span className="truncate">{label}</span>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <button
+              type="button"
+              aria-label={`Informasi ${label}`}
+              className="ml-auto inline-flex shrink-0 cursor-help items-center text-muted-foreground/70 transition-colors hover:text-foreground"
+            >
+              <IconInfoCircle className="size-4" />
+            </button>
+          }
+        />
+        <TooltipContent side="top" className="max-w-60 text-pretty">
+          {description}
+        </TooltipContent>
+      </Tooltip>
+    </CardDescription>
+  );
+}
+
+export function AdminStatsCards({
+  warehouseItems = [],
+  todayInbound = 0,
+  todayOutbound = 0,
+  yesterdayInbound = 0,
+  yesterdayOutbound = 0,
+  todayStockValueDelta = 0,
+  comparisonText = "vs kemarin",
+  inboundLabel = "Inbound",
+  outboundLabel = "Outbound",
+  isLoading,
+}: AdminStatsCardsProps) {
+  const gridClassName =
+    "grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:bg-none dark:*:data-[slot=card]:bg-card";
+
+  const safeWarehouseItems = Array.isArray(warehouseItems)
+    ? warehouseItems
+    : [];
+  const totalStockValue = safeWarehouseItems.reduce((total, item) => {
+    const qty = Number(item.totalStock) || 0;
+    const unitValue =
+      Number(item.costPrice) > 0
+        ? Number(item.costPrice)
+        : Number(item.sellingPrice) || 0;
+    return total + qty * unitValue;
+  }, 0);
+  const yesterdayStockValue = Math.max(
+    0,
+    totalStockValue - todayStockValueDelta
+  );
+
+  const inboundTrend = getYesterdayNominalTrend(todayInbound, yesterdayInbound);
+  const outboundTrend = getYesterdayNominalTrend(
+    todayOutbound,
+    yesterdayOutbound
+  );
+  const stockValueTrend = getYesterdayTrend(
+    totalStockValue,
+    yesterdayStockValue
+  );
+
+  const cards = [
+    {
+      label: "Total SKU",
+      value: safeWarehouseItems.length.toLocaleString("id-ID"),
+      icon: IconPackages,
+      description: "Jumlah seluruh SKU produk yang terpantau di inventori.",
+      trend: "0 SKU",
+      trendPositive: true,
+      footer: comparisonText,
+    },
+    {
+      label: inboundLabel,
+      value: `+${todayInbound.toLocaleString("id-ID")} unit`,
+      icon: IconArrowDownLeft,
+      description:
+        "Total unit stok yang masuk pada periode yang dipilih dari restock maupun retur/penyesuaian.",
+      trend: inboundTrend.trend,
+      trendPositive: inboundTrend.trendPositive,
+      footer: comparisonText,
+    },
+    {
+      label: outboundLabel,
+      value: `${todayOutbound.toLocaleString("id-ID")} unit`,
+      icon: IconArrowUpRight,
+      description:
+        "Total unit stok yang keluar pada periode yang dipilih dari penjualan maupun penyesuaian.",
+      trend: outboundTrend.trend,
+      trendPositive: outboundTrend.trendPositive,
+      footer: comparisonText,
+    },
+    {
+      label: "Stock Value",
+      value: formatIDR(totalStockValue),
+      icon: IconCoin,
+      description:
+        "Estimasi nilai seluruh stok di gudang dan etalase berdasarkan harga modal.",
+      trend: stockValueTrend.trend,
+      trendPositive: stockValueTrend.trendPositive,
+      isPercentTrend: true,
+      footer: comparisonText,
+    },
+  ];
+
+  return (
+    <TooltipProvider>
+      <div className={gridClassName}>
+        {cards.map((card) => (
+          <Card key={card.label} className="@container/card">
+            <CardHeader className="min-w-0">
+              <MetricLabel
+                icon={card.icon}
+                label={card.label}
+                description={card.description}
+              />
+              <CardTitle className="truncate text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
+                {isLoading ? <Skeleton className="h-8 w-36" /> : card.value}
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
-              <Skeleton className="h-7 w-32" />
-              <Skeleton className="h-3 w-40" />
-            </CardContent>
+            <CardFooter className="min-w-0 items-center gap-2 text-sm text-muted-foreground">
+              {isLoading ? (
+                <Skeleton className="h-5 w-40" />
+              ) : (
+                <>
+                  <Badge
+                    variant="outline"
+                    className={
+                      card.trendPositive
+                        ? "shrink-0 whitespace-nowrap border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+                        : "shrink-0 whitespace-nowrap border-rose-500/30 text-rose-600 dark:text-rose-400"
+                    }
+                  >
+                    {card.isPercentTrend ? (
+                      card.trendPositive ? (
+                        <IconTrendingUp className="size-4" />
+                      ) : (
+                        <IconTrendingDown className="size-4" />
+                      )
+                    ) : card.trendPositive ? (
+                      <IconPlus className="size-4" />
+                    ) : (
+                      <IconMinus className="size-4" />
+                    )}
+                    {card.trend}
+                  </Badge>
+                  <span title={card.footer} className="min-w-0 truncate">
+                    {card.footer}
+                  </span>
+                </>
+              )}
+            </CardFooter>
           </Card>
         ))}
       </div>
-    );
-  }
-
-  return (
-    <div className="grid grid-cols-1 gap-4 px-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 lg:px-6">
-      {/* 1. Today's Total Sales */}
-      <Card className="border-l-4 border-l-primary shadow-xs">
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Penjualan Hari Ini
-          </CardTitle>
-          <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <IconReceipt className="size-4" />
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-1">
-          <div className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            {formatIDR(metrics.todaySales)}
-          </div>
-          <CardDescription className="text-xs text-muted-foreground flex flex-col gap-0.5">
-            <span>{metrics.todayTransactions} total transaksi</span>
-            <span className="text-[11px] text-muted-foreground/80">
-              Cash: {formatIDR(metrics.cashSales)} • QRIS:{" "}
-              {formatIDR(metrics.qrisSales)}
-            </span>
-          </CardDescription>
-        </CardContent>
-      </Card>
-
-      {/* 2. Active Cashier Shifts */}
-      <Card className="border-l-4 border-l-emerald-500 shadow-xs">
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Shift Kasir Aktif
-          </CardTitle>
-          <div className="flex size-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-            <IconUsers className="size-4" />
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              {metrics.activeShiftsCount} Register
-            </span>
-            {metrics.activeShiftsCount > 0 && (
-              <span className="inline-flex size-2 rounded-full bg-emerald-500 animate-ping" />
-            )}
-          </div>
-          <CardDescription className="text-xs text-muted-foreground">
-            {metrics.activeShiftsCount > 0
-              ? `${metrics.activeShiftsCount} kasir sedang bertugas saat ini`
-              : "Tidak ada shift kasir yang sedang buka"}
-          </CardDescription>
-        </CardContent>
-      </Card>
-
-      {/* 3. Low Display Stock Alerts */}
-      <Card
-        className={`border-l-4 shadow-xs ${
-          metrics.lowStockCount > 0
-            ? "border-l-amber-500 bg-amber-500/5 dark:bg-amber-500/10"
-            : "border-l-muted"
-        }`}
-      >
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Stok Display Menipis
-          </CardTitle>
-          <div
-            className={`flex size-8 items-center justify-center rounded-lg ${
-              metrics.lowStockCount > 0
-                ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                : "bg-muted text-muted-foreground"
-            }`}
-          >
-            {metrics.lowStockCount > 0 ? (
-              <IconAlertTriangle className="size-4" />
-            ) : (
-              <IconBox className="size-4" />
-            )}
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-1">
-          <div className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            {metrics.lowStockCount} Produk
-          </div>
-          <CardDescription className="text-xs text-muted-foreground">
-            {metrics.lowStockCount > 0
-              ? "Perlu di-transfer dari gudang ke etalase"
-              : "Semua stok etalase dalam batas aman"}
-          </CardDescription>
-        </CardContent>
-      </Card>
-
-      {/* 4. Petty Cash In / Out */}
-      <Card className="border-l-4 border-l-blue-500 shadow-xs">
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Kas Operasional
-          </CardTitle>
-          <div className="flex size-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
-            <IconCash className="size-4" />
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-1">
-          <div className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-            <span className="flex items-center text-emerald-600 dark:text-emerald-400">
-              <IconArrowDownLeft className="size-3.5 mr-0.5 inline" />
-              {formatIDR(metrics.cashIn)}
-            </span>
-            <span className="text-muted-foreground/50">|</span>
-            <span className="flex items-center text-red-600 dark:text-red-400">
-              <IconArrowUpRight className="size-3.5 mr-0.5 inline" />
-              {formatIDR(metrics.cashOut)}
-            </span>
-          </div>
-          <CardDescription className="text-xs text-muted-foreground">
-            Kas Masuk vs Kas Keluar hari ini
-          </CardDescription>
-        </CardContent>
-      </Card>
-
-      {/* 5. Voids Today */}
-      <Card
-        className={`border-l-4 shadow-xs ${
-          metrics.voidCount > 0
-            ? "border-l-red-500 bg-red-500/5 dark:bg-red-500/10"
-            : "border-l-muted"
-        }`}
-      >
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Void Hari Ini
-          </CardTitle>
-          <div
-            className={`flex size-8 items-center justify-center rounded-lg ${
-              metrics.voidCount > 0
-                ? "bg-red-500/10 text-red-600 dark:text-red-400"
-                : "bg-muted text-muted-foreground"
-            }`}
-          >
-            <IconReceiptOff className="size-4" />
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-1">
-          <div className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-            {metrics.voidCount} Void
-          </div>
-          <CardDescription className="text-xs text-muted-foreground">
-            {metrics.voidCount > 0
-              ? `Total batal: ${formatIDR(metrics.voidValue)}`
-              : "Tidak ada pembatalan transaksi"}
-          </CardDescription>
-        </CardContent>
-      </Card>
-    </div>
+    </TooltipProvider>
   );
 }

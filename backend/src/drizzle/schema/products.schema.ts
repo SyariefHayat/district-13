@@ -48,6 +48,7 @@ export const products = pgTable(
     }),
     unit: text('unit').default('pcs').notNull(),
     minStock: integer('min_stock').default(0).notNull(),
+    maxStock: integer('max_stock'),
     variants: jsonb('variants')
       .$type<ProductVariantItem[]>()
       .default([])
@@ -62,6 +63,14 @@ export const products = pgTable(
     check(
       'products_cost_price_nonnegative',
       sql`${table.costPrice} IS NULL OR ${table.costPrice} >= 0`,
+    ),
+    check(
+      'products_max_stock_nonnegative',
+      sql`${table.maxStock} IS NULL OR ${table.maxStock} >= 0`,
+    ),
+    check(
+      'products_stock_range_valid',
+      sql`${table.maxStock} IS NULL OR ${table.maxStock} >= ${table.minStock}`,
     ),
   ],
 );

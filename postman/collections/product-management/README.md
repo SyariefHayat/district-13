@@ -15,4 +15,4 @@ postman collection run postman/collections/product-management \
   --no-report-events
 ```
 
-The run checks unauthenticated access, category and add-on detail routes, case-insensitive category uniqueness, string decimal prices, product availability, atomic add-on replacement validation, category lifecycle rules, and soft deactivation. Tokens and generated IDs stay in run-local variables.
+The run checks unauthenticated access, category and add-on detail routes, case-insensitive category uniqueness, string decimal prices, product availability, atomic add-on replacement validation, category lifecycle rules, and soft deactivation. Product records may set a nonnegative `minStock` threshold and an optional nonnegative `maxStock` target; when set, `maxStock` must be greater than or equal to `minStock`. Tokens and generated IDs stay in run-local variables.

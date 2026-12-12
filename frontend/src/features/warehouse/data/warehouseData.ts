@@ -9,6 +9,7 @@ export interface WarehouseInventoryItem {
   displayStock: number;
   totalStock: number;
   minStockThreshold: number;
+  maxStockThreshold?: number | null;
   costPrice: number;
   sellingPrice: number;
   updatedAt: string;

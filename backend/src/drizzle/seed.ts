@@ -614,36 +614,29 @@ export async function runDatabaseSeed(databaseUrl = process.env.DATABASE_URL) {
 
     // Default Owner
     await sql`
-      INSERT INTO users (username, full_name, password_hash, role, is_active)
-      VALUES ('owner', 'Pemilik Toko', ${ownerHash}, 'owner', true)
+      INSERT INTO users (username, password_hash, role, is_active)
+      VALUES ('owner', ${ownerHash}, 'owner', true)
       ON CONFLICT (username) DO UPDATE
-      SET full_name = EXCLUDED.full_name,
-          is_active = true;
+      SET is_active = true;
     `;
 
     // Default Admin
     await sql`
-      INSERT INTO users (username, full_name, password_hash, role, is_active)
-      VALUES ('admin', 'Admin Toko', ${standardHash}, 'admin', true)
+      INSERT INTO users (username, password_hash, role, is_active)
+      VALUES ('admin', ${standardHash}, 'admin', true)
       ON CONFLICT (username) DO UPDATE
-      SET full_name = EXCLUDED.full_name,
-          is_active = true;
+      SET is_active = true;
     `;
 
     // Default Cashiers 1, 2, and 3
-    const cashiers = [
-      { username: 'kasir1', fullName: 'Budi Kasir Satu' },
-      { username: 'kasir2', fullName: 'Siti Kasir Dua' },
-      { username: 'kasir3', fullName: 'Andi Kasir Tiga' },
-    ];
+    const cashiers = ['kasir1', 'kasir2', 'kasir3'];
 
     for (const cashier of cashiers) {
       await sql`
-        INSERT INTO users (username, full_name, password_hash, role, is_active)
-        VALUES (${cashier.username}, ${cashier.fullName}, ${standardHash}, 'cashier', true)
+        INSERT INTO users (username, password_hash, role, is_active)
+        VALUES (${cashier}, ${standardHash}, 'cashier', true)
         ON CONFLICT (username) DO UPDATE
-        SET full_name = EXCLUDED.full_name,
-            is_active = true;
+        SET is_active = true;
       `;
     }
     console.log(
