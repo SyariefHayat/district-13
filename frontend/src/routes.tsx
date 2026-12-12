@@ -36,7 +36,7 @@ import {
 } from "./features/payments";
 import { CashierDashboardPage } from "./features/cashier";
 import { PosPage } from "./features/pos";
-import { AdminDashboardPage } from "./features/admin";
+import { AdminDashboardPage, ShiftManagementPage } from "./features/admin";
 import { SettingsPage } from "./features/settings";
 import { HelpPage } from "./features/help";
 import { PrinterSpikePage } from "./features/printer-spike";
@@ -100,6 +100,7 @@ export const router = createBrowserRouter([
               // Reports & Audits
               { path: "reports", Component: SalesReportPage },
               { path: "shifts", Component: ShiftReportPage },
+              { path: "shifts/manage", Component: ShiftManagementPage },
               { path: "cash", Component: CashReportPage },
               { path: "cashiers", Component: CashierAuditPage },
               { path: "audits", Component: AuditLogPage },

@@ -28,6 +28,7 @@ type AuthContextValue = {
   logout: () => Promise<void>;
   lockSession: () => void;
   unlockSession: (password: string) => Promise<void>;
+  updateUsername: (newUsername: string) => void;
   authorizedFetch: (
     input: RequestInfo | URL,
     init?: RequestInit
@@ -362,6 +363,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [user, isLocked, inactivityTimeoutMs, lockSession]);
 
+  const updateUsername = useCallback((newUsername: string) => {
+    const trimmed = newUsername.trim();
+    if (!trimmed) return;
+    localStorage.setItem(USERNAME_KEY, trimmed);
+    setUser((prev) => (prev ? { ...prev, username: trimmed } : prev));
+  }, []);
+
   const value = useMemo(
     () => ({
       user,
@@ -373,6 +381,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       lockSession,
       unlockSession,
+      updateUsername,
       authorizedFetch,
     }),
     [
@@ -385,6 +394,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       lockSession,
       unlockSession,
+      updateUsername,
       authorizedFetch,
     ]
   );

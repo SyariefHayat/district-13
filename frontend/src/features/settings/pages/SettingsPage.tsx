@@ -6,11 +6,11 @@ import {
   IconNumber,
   IconPlus,
   IconRefresh,
-  IconShieldLock,
   IconCheck,
   IconX,
   IconBluetooth,
   IconPrinter,
+  IconUser,
 } from "@tabler/icons-react";
 import { useAuth } from "@/context/auth-context";
 import {
@@ -103,7 +103,7 @@ function PreviewReceiptLine({
 }
 
 export default function SettingsPage() {
-  const { user, authorizedFetch } = useAuth();
+  const { user, authorizedFetch, updateUsername } = useAuth();
   const isOwner = user?.role === "OWNER";
   const [previewPaymentMethod, setPreviewPaymentMethod] = React.useState<
     "CASH" | "QRIS"
@@ -132,6 +132,17 @@ export default function SettingsPage() {
 
   // Queue state
   const [isResettingQueue, setIsResettingQueue] = React.useState(false);
+
+  // User profile state
+  const [profileUserId, setProfileUserId] = React.useState<string | null>(null);
+  const [profileUsername, setProfileUsername] = React.useState(
+    user?.username ?? ""
+  );
+  const [isSavingProfile, setIsSavingProfile] = React.useState(false);
+  const [currentPassword, setCurrentPassword] = React.useState("");
+  const [newPassword, setNewPassword] = React.useState("");
+  const [confirmPassword, setConfirmPassword] = React.useState("");
+  const [isChangingPassword, setIsChangingPassword] = React.useState(false);
 
   // Bluetooth Printer Driver
   const {
@@ -264,10 +275,142 @@ export default function SettingsPage() {
     }
   }, [authorizedFetch]);
 
+  const loadProfile = React.useCallback(async () => {
+    try {
+      const res = await authorizedFetch("/auth/me");
+      if (res.ok) {
+        const data = (await res.json()) as { id?: string; username?: string };
+        if (data.id) setProfileUserId(data.id);
+        if (data.username) setProfileUsername(data.username);
+      }
+    } catch {
+      // Keep fallback from auth context
+    }
+  }, [authorizedFetch]);
+
   React.useEffect(() => {
     void loadSettings();
     void loadDevices();
-  }, [loadSettings, loadDevices]);
+    void loadProfile();
+  }, [loadSettings, loadDevices, loadProfile]);
+
+  const handleSaveUsername = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = profileUsername.trim();
+    if (trimmed.length < 3) {
+      toast.add({
+        title: "Username Terlalu Pendek",
+        description: "Username minimal harus 3 karakter.",
+        type: "warning",
+      });
+      return;
+    }
+    if (!profileUserId) {
+      toast.add({
+        title: "Profil Belum Siap",
+        description: "Gagal memuat ID pengguna. Muat ulang halaman.",
+        type: "error",
+      });
+      return;
+    }
+
+    try {
+      setIsSavingProfile(true);
+      const res = await authorizedFetch(`/users/${profileUserId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: trimmed }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        throw new Error(
+          err?.message || `Gagal memperbarui username (${res.status})`
+        );
+      }
+
+      updateUsername(trimmed);
+      toast.add({
+        title: "Username Diperbarui",
+        description: `Username berhasil diubah menjadi "${trimmed}".`,
+        type: "success",
+      });
+    } catch (err) {
+      toast.add({
+        title: "Gagal Memperbarui Profil",
+        description:
+          err instanceof Error ? err.message : "Terjadi kesalahan sistem.",
+        type: "error",
+      });
+    } finally {
+      setIsSavingProfile(false);
+    }
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentPassword) {
+      toast.add({
+        title: "Kata Sandi Diperlukan",
+        description: "Masukkan kata sandi saat ini.",
+        type: "warning",
+      });
+      return;
+    }
+    if (newPassword.length < 8) {
+      toast.add({
+        title: "Kata Sandi Terlalu Pendek",
+        description: "Kata sandi baru minimal harus 8 karakter.",
+        type: "warning",
+      });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.add({
+        title: "Konfirmasi Tidak Cocok",
+        description: "Konfirmasi kata sandi baru tidak sesuai.",
+        type: "warning",
+      });
+      return;
+    }
+
+    try {
+      setIsChangingPassword(true);
+      const res = await authorizedFetch("/users/me/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentPassword,
+          newPassword,
+        }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        throw new Error(
+          err?.message || `Gagal mengubah kata sandi (${res.status})`
+        );
+      }
+
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      toast.add({
+        title: "Kata Sandi Diperbarui",
+        description: "Kata sandi akun Anda berhasil diubah.",
+        type: "success",
+      });
+    } catch (err) {
+      toast.add({
+        title: "Gagal Mengubah Kata Sandi",
+        description:
+          err instanceof Error ? err.message : "Terjadi kesalahan sistem.",
+        type: "error",
+      });
+    } finally {
+      setIsChangingPassword(false);
+    }
+  };
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -447,584 +590,596 @@ export default function SettingsPage() {
       </div>
 
       <div className="mx-4 flex flex-col gap-6 md:mx-6">
-        {!isOwner && (
-          <div className="flex items-center gap-2 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-xs text-amber-700 dark:text-amber-300 sm:text-sm">
-            <IconShieldLock className="size-5 shrink-0" />
-            <span>
-              <strong>Mode Terbatas:</strong> Anda masuk sebagai Admin. Hak
-              akses Anda dibatasi untuk melihat konfigurasi toko dan mengelola
-              perangkat kasir.
-            </span>
-          </div>
-        )}
-
         <Tabs
-          defaultValue="store"
+          key={isOwner ? "owner" : "admin"}
+          defaultValue={isOwner ? "store" : "devices"}
           orientation="vertical"
           className="grid w-full grid-cols-1 items-start gap-6 md:grid-cols-[12rem_minmax(0,1fr)]"
         >
           <TabsList className="h-fit w-full items-stretch gap-1 bg-transparent p-0 md:flex md:flex-col">
-            <TabsTrigger value="store" className={settingsTabClassName}>
-              <IconBuildingStore className="size-4" />
-              <span>Profil Toko</span>
-            </TabsTrigger>
-            <TabsTrigger value="receipt" className={settingsTabClassName}>
-              <IconPrinter className="size-4" />
-              <span>Struk</span>
-            </TabsTrigger>
+            {isOwner && (
+              <>
+                <TabsTrigger value="store" className={settingsTabClassName}>
+                  <IconBuildingStore className="size-4" />
+                  <span>Profil Toko</span>
+                </TabsTrigger>
+                <TabsTrigger value="receipt" className={settingsTabClassName}>
+                  <IconPrinter className="size-4" />
+                  <span>Struk</span>
+                </TabsTrigger>
+              </>
+            )}
             <TabsTrigger value="devices" className={settingsTabClassName}>
               <IconDeviceTablet className="size-4" />
               <span>Perangkat</span>
             </TabsTrigger>
-            <TabsTrigger value="queue" className={settingsTabClassName}>
-              <IconNumber className="size-4" />
-              <span>Antrean</span>
+            {isOwner && (
+              <TabsTrigger value="queue" className={settingsTabClassName}>
+                <IconNumber className="size-4" />
+                <span>Antrean</span>
+              </TabsTrigger>
+            )}
+            <TabsTrigger value="profile" className={settingsTabClassName}>
+              <IconUser className="size-4" />
+              <span>Profil Pengguna</span>
             </TabsTrigger>
           </TabsList>
 
           {/* TAB 1: STORE & TAX SETTINGS */}
-          <TabsContent value="store" className="mt-0 min-w-0">
-            <Card className="overflow-hidden rounded-xl">
-              <CardHeader className="border-b">
-                <CardTitle className="text-base font-semibold">
-                  Profil Toko
-                </CardTitle>
-                <CardDescription>
-                  Informasi yang tampil pada struk dan digunakan dalam
-                  transaksi.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-0">
-                {isLoadingSettings ? (
-                  <div className="flex items-center justify-center py-10">
-                    <Spinner className="size-6 text-muted-foreground" />
-                  </div>
-                ) : (
-                  <form onSubmit={handleSaveSettings}>
-                    <div className="divide-y">
-                      <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
-                        <div className="space-y-1">
-                          <Label
-                            htmlFor="defaultMinStock"
-                            className="text-sm font-medium"
-                          >
-                            Batas Stok Minimum
-                          </Label>
-                          <p className="text-xs leading-relaxed text-muted-foreground">
-                            Peringatan stok rendah menggunakan batas ini.
-                          </p>
-                        </div>
-                        <Input
-                          id="defaultMinStock"
-                          type="number"
-                          min="0"
-                          value={settings.defaultMinStock}
-                          onChange={(e) =>
-                            setSettings({
-                              ...settings,
-                              defaultMinStock:
-                                Number.parseInt(e.target.value, 10) || 0,
-                            })
-                          }
-                          disabled={!isOwner || isSavingSettings}
-                          className="h-10 text-sm"
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
-                        <div className="space-y-1">
-                          <Label
-                            htmlFor="taxMode"
-                            className="text-sm font-medium"
-                          >
-                            Mode Pajak (PPN)
-                          </Label>
-                          <p className="text-xs leading-relaxed text-muted-foreground">
-                            Tentukan cara pajak dihitung pada transaksi.
-                          </p>
-                        </div>
-                        <Select
-                          value={settings.taxMode}
-                          onValueChange={(val) =>
-                            setSettings({
-                              ...settings,
-                              taxMode:
-                                (val as StoreSettings["taxMode"]) || "none",
-                            })
-                          }
-                          disabled={!isOwner || isSavingSettings}
-                        >
-                          <SelectTrigger
-                            id="taxMode"
-                            className="h-10 w-full text-sm data-[size=default]:h-10"
-                          >
-                            <SelectValue placeholder="Pilih mode pajak" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="none">
-                              Tanpa Pajak (0%)
-                            </SelectItem>
-                            <SelectItem value="inclusive">
-                              Termasuk Pajak (Inclusive)
-                            </SelectItem>
-                            <SelectItem value="exclusive">
-                              Pajak Tambahan (Exclusive)
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
-                        <div className="space-y-1">
-                          <Label
-                            htmlFor="taxRate"
-                            className="text-sm font-medium"
-                          >
-                            Tarif Pajak (%)
-                          </Label>
-                          <p className="text-xs leading-relaxed text-muted-foreground">
-                            Digunakan saat mode pajak tidak dinonaktifkan.
-                          </p>
-                        </div>
-                        <Input
-                          id="taxRate"
-                          type="number"
-                          min="0"
-                          max="100"
-                          step="0.1"
-                          value={settings.taxRate}
-                          onChange={(e) =>
-                            setSettings({
-                              ...settings,
-                              taxRate: Number.parseFloat(e.target.value) || 0,
-                            })
-                          }
-                          disabled={
-                            !isOwner ||
-                            settings.taxMode === "none" ||
-                            isSavingSettings
-                          }
-                          className="h-10 text-sm"
-                        />
-                      </div>
+          {isOwner && (
+            <TabsContent value="store" className="mt-0 min-w-0">
+              <Card className="overflow-hidden rounded-xl">
+                <CardHeader className="border-b">
+                  <CardTitle className="text-base font-semibold">
+                    Profil Toko
+                  </CardTitle>
+                  <CardDescription>
+                    Informasi yang tampil pada struk dan digunakan dalam
+                    transaksi.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="p-0">
+                  {isLoadingSettings ? (
+                    <div className="flex items-center justify-center py-10">
+                      <Spinner className="size-6 text-muted-foreground" />
                     </div>
-
-                    {isOwner && (
-                      <div className="flex flex-col gap-3 border-t bg-muted/20 px-4 pb-0 pt-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                        <p className="text-xs text-muted-foreground">
-                          Pengaturan ini berlaku untuk seluruh transaksi toko.
-                        </p>
-                        <div className="flex items-center justify-end gap-2">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            onClick={() => void loadSettings()}
-                            disabled={isLoadingSettings || isSavingSettings}
-                          >
-                            Atur Ulang
-                          </Button>
-                          <Button type="submit" disabled={isSavingSettings}>
-                            {isSavingSettings ? (
-                              <Spinner className="mr-2 size-4" />
-                            ) : null}
-                            Simpan Perubahan
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-                  </form>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="receipt" className="mt-0 min-w-0">
-            <Card className="overflow-hidden rounded-xl">
-              <CardHeader className="border-b">
-                <CardTitle className="text-base font-semibold">
-                  Pengaturan Struk
-                </CardTitle>
-                <CardDescription>
-                  Atur informasi, label, dan pesan yang dicetak pada struk.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-0">
-                {isLoadingSettings ? (
-                  <div className="flex items-center justify-center py-10">
-                    <Spinner className="size-6 text-muted-foreground" />
-                  </div>
-                ) : (
-                  <form onSubmit={handleSaveSettings}>
-                    <div className="divide-y">
-                      <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
-                        <div className="space-y-1">
-                          <Label htmlFor="storeName">Nama Toko</Label>
-                          <p className="text-xs text-muted-foreground">
-                            Nama usaha yang tercetak pada struk.
-                          </p>
-                        </div>
-                        <Input
-                          id="storeName"
-                          value={settings.storeName}
-                          onChange={(e) =>
-                            setSettings({
-                              ...settings,
-                              storeName: e.target.value,
-                            })
-                          }
-                          disabled={!isOwner || isSavingSettings}
-                          className="h-10 text-sm"
-                          required
-                        />
-                      </div>
-                      <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
-                        <div className="space-y-1">
-                          <Label htmlFor="storeAddress">Alamat Toko</Label>
-                          <p className="text-xs text-muted-foreground">
-                            Alamat yang tercetak pada struk.
-                          </p>
-                        </div>
-                        <Textarea
-                          id="storeAddress"
-                          rows={2}
-                          value={settings.storeAddress}
-                          onChange={(e) =>
-                            setSettings({
-                              ...settings,
-                              storeAddress: e.target.value,
-                            })
-                          }
-                          disabled={!isOwner || isSavingSettings}
-                          className="min-h-20 resize-none text-sm"
-                          required
-                        />
-                      </div>
-                      <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
-                        <div className="space-y-1">
-                          <Label htmlFor="receiptFooter">
-                            Catatan kaki struk
-                          </Label>
-                          <p className="text-xs text-muted-foreground">
-                            Pesan bebas di bagian bawah struk. Baris baru akan
-                            ikut dicetak.
-                          </p>
-                        </div>
-                        <Textarea
-                          id="receiptFooter"
-                          rows={3}
-                          value={settings.receiptFooter}
-                          onChange={(e) =>
-                            setSettings({
-                              ...settings,
-                              receiptFooter: e.target.value,
-                            })
-                          }
-                          disabled={!isOwner || isSavingSettings}
-                          className="resize-y text-sm"
-                        />
-                      </div>
-                      <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
-                        <div className="space-y-1">
-                          <p className="text-sm font-medium">
-                            Teks label struk
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            Ubah tulisan di depan nilai pada struk. Kosongkan
-                            jika label tidak diperlukan.
-                          </p>
-                        </div>
-                        <div className="grid gap-3 sm:grid-cols-2">
-                          {(
-                            [
-                              ["transactionNumber", "Nomor transaksi"],
-                              ["date", "Waktu"],
-                              ["cashierName", "Kasir"],
-                              ["paymentMethod", "Metode pembayaran"],
-                              ["shiftId", "ID shift"],
-                              ["subtotal", "Subtotal"],
-                              ["discount", "Diskon"],
-                              ["total", "Total"],
-                              ["paidAmountCash", "Pembayaran tunai"],
-                              ["paidAmountOther", "Pembayaran non-tunai"],
-                              ["change", "Kembalian"],
-                              ["itemNote", "Catatan produk"],
-                            ] as const
-                          ).map(([key, label]) => (
-                            <div key={key} className="space-y-1">
-                              <Label
-                                htmlFor={`receipt-label-${key}`}
-                                className="text-xs"
-                              >
-                                {label}
-                              </Label>
-                              <Input
-                                id={`receipt-label-${key}`}
-                                value={settings.receiptLabels[key]}
-                                onChange={(e) =>
-                                  setSettings((current) => ({
-                                    ...current,
-                                    receiptLabels: {
-                                      ...current.receiptLabels,
-                                      [key]: e.target.value,
-                                    },
-                                  }))
-                                }
-                                disabled={!isOwner || isSavingSettings}
-                                className="h-9 text-sm"
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
-                        <div className="space-y-1">
-                          <p className="text-sm font-medium">Isi struk</p>
-                          <p className="text-xs text-muted-foreground">
-                            Pilih bagian yang akan dicetak.
-                          </p>
-                        </div>
-                        <div className="grid gap-3 sm:grid-cols-2">
-                          {RECEIPT_DISPLAY_FIELDS.map((field) => (
+                  ) : (
+                    <form onSubmit={handleSaveSettings}>
+                      <div className="divide-y">
+                        <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
+                          <div className="space-y-1">
                             <Label
-                              key={field.key}
-                              htmlFor={`receipt-field-${field.key}`}
-                              className="flex min-h-10 items-center gap-3 rounded-md border px-3 py-2 text-sm font-normal"
+                              htmlFor="defaultMinStock"
+                              className="text-sm font-medium"
                             >
-                              <Switch
-                                id={`receipt-field-${field.key}`}
-                                checked={settings.receiptFields.includes(
-                                  field.key
-                                )}
-                                onCheckedChange={(checked) =>
-                                  setSettings((current) => ({
-                                    ...current,
-                                    receiptFields: checked
-                                      ? [...current.receiptFields, field.key]
-                                      : current.receiptFields.filter(
-                                          (item) => item !== field.key
-                                        ),
-                                  }))
-                                }
-                                disabled={!isOwner || isSavingSettings}
-                              />
-                              <span>{field.label}</span>
+                              Batas Stok Minimum
                             </Label>
-                          ))}
+                            <p className="text-xs leading-relaxed text-muted-foreground">
+                              Peringatan stok rendah menggunakan batas ini.
+                            </p>
+                          </div>
+                          <Input
+                            id="defaultMinStock"
+                            type="number"
+                            min="0"
+                            value={settings.defaultMinStock}
+                            onChange={(e) =>
+                              setSettings({
+                                ...settings,
+                                defaultMinStock:
+                                  Number.parseInt(e.target.value, 10) || 0,
+                              })
+                            }
+                            disabled={!isOwner || isSavingSettings}
+                            className="h-10 text-sm"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
+                          <div className="space-y-1">
+                            <Label
+                              htmlFor="taxMode"
+                              className="text-sm font-medium"
+                            >
+                              Mode Pajak (PPN)
+                            </Label>
+                            <p className="text-xs leading-relaxed text-muted-foreground">
+                              Tentukan cara pajak dihitung pada transaksi.
+                            </p>
+                          </div>
+                          <Select
+                            value={settings.taxMode}
+                            onValueChange={(val) =>
+                              setSettings({
+                                ...settings,
+                                taxMode:
+                                  (val as StoreSettings["taxMode"]) || "none",
+                              })
+                            }
+                            disabled={!isOwner || isSavingSettings}
+                          >
+                            <SelectTrigger
+                              id="taxMode"
+                              className="h-10 w-full text-sm data-[size=default]:h-10"
+                            >
+                              <SelectValue placeholder="Pilih mode pajak" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="none">
+                                Tanpa Pajak (0%)
+                              </SelectItem>
+                              <SelectItem value="inclusive">
+                                Termasuk Pajak (Inclusive)
+                              </SelectItem>
+                              <SelectItem value="exclusive">
+                                Pajak Tambahan (Exclusive)
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
+                          <div className="space-y-1">
+                            <Label
+                              htmlFor="taxRate"
+                              className="text-sm font-medium"
+                            >
+                              Tarif Pajak (%)
+                            </Label>
+                            <p className="text-xs leading-relaxed text-muted-foreground">
+                              Digunakan saat mode pajak tidak dinonaktifkan.
+                            </p>
+                          </div>
+                          <Input
+                            id="taxRate"
+                            type="number"
+                            min="0"
+                            max="100"
+                            step="0.1"
+                            value={settings.taxRate}
+                            onChange={(e) =>
+                              setSettings({
+                                ...settings,
+                                taxRate: Number.parseFloat(e.target.value) || 0,
+                              })
+                            }
+                            disabled={
+                              !isOwner ||
+                              settings.taxMode === "none" ||
+                              isSavingSettings
+                            }
+                            className="h-10 text-sm"
+                          />
                         </div>
                       </div>
-                      <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
-                        <div className="space-y-1">
-                          <p className="text-sm font-medium">
-                            Pratinjau langsung
-                          </p>
+
+                      {isOwner && (
+                        <div className="flex flex-col gap-3 border-t bg-muted/20 px-4 pb-0 pt-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                           <p className="text-xs text-muted-foreground">
-                            Pratinjau mengikuti perubahan teks dan isi struk di
-                            atas.
+                            Pengaturan ini berlaku untuk seluruh transaksi toko.
                           </p>
-                        </div>
-                        <div className="rounded-xl bg-muted/40 p-4 sm:p-6">
-                          <div className="mx-auto mb-3 flex max-w-[280px] justify-end gap-2">
+                          <div className="flex items-center justify-end gap-2">
                             <Button
                               type="button"
-                              size="sm"
-                              variant={
-                                previewPaymentMethod === "CASH"
-                                  ? "default"
-                                  : "outline"
-                              }
-                              onClick={() => setPreviewPaymentMethod("CASH")}
+                              variant="ghost"
+                              onClick={() => void loadSettings()}
+                              disabled={isLoadingSettings || isSavingSettings}
                             >
-                              Tunai
+                              Atur Ulang
                             </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant={
-                                previewPaymentMethod === "QRIS"
-                                  ? "default"
-                                  : "outline"
-                              }
-                              onClick={() => setPreviewPaymentMethod("QRIS")}
-                            >
-                              QRIS
+                            <Button type="submit" disabled={isSavingSettings}>
+                              {isSavingSettings ? (
+                                <Spinner className="mr-2 size-4" />
+                              ) : null}
+                              Simpan Perubahan
                             </Button>
                           </div>
-                          <div className="mx-auto w-full max-w-[280px] space-y-2 bg-white px-5 py-6 font-mono text-[11px] leading-relaxed text-black shadow-md">
-                            {(settings.receiptFields.includes("logo") ||
-                              settings.receiptFields.includes("storeName") ||
-                              settings.receiptFields.includes(
-                                "storeAddress"
-                              )) && (
-                              <div className="space-y-1 text-center">
-                                {settings.receiptFields.includes("logo") && (
-                                  <img
-                                    src="/logo/logo.png"
-                                    alt="Logo toko pada struk"
-                                    className="mx-auto mb-3 max-h-14 max-w-36 object-contain brightness-0"
-                                  />
-                                )}
-                                {settings.receiptFields.includes(
-                                  "storeName"
-                                ) && (
-                                  <p className="font-bold uppercase">
-                                    {settings.storeName || "Nama Toko"}
-                                  </p>
-                                )}
-                                {settings.receiptFields.includes(
-                                  "storeAddress"
-                                ) && (
-                                  <p className="whitespace-pre-line text-[10px]">
-                                    {settings.storeAddress || "Alamat Toko"}
-                                  </p>
-                                )}
-                              </div>
-                            )}
-                            {(settings.receiptFields.includes(
-                              "transactionNumber"
-                            ) ||
-                              settings.receiptFields.includes("date") ||
-                              settings.receiptFields.includes("cashierName") ||
-                              settings.receiptFields.includes(
-                                "paymentMethod"
-                              ) ||
-                              settings.receiptFields.includes("shiftId")) && (
-                              <div className="space-y-0.5 border-y border-dashed py-2">
-                                {settings.receiptFields.includes(
-                                  "transactionNumber"
-                                ) && (
-                                  <PreviewReceiptLine
-                                    label={
-                                      settings.receiptLabels.transactionNumber
-                                    }
-                                    value="TRX-CONTOH-001"
-                                  />
-                                )}
-                                {settings.receiptFields.includes("date") && (
-                                  <PreviewReceiptLine
-                                    label={settings.receiptLabels.date}
-                                    value="05/12/2026 10.30"
-                                  />
-                                )}
-                                {settings.receiptFields.includes(
-                                  "cashierName"
-                                ) && (
-                                  <PreviewReceiptLine
-                                    label={settings.receiptLabels.cashierName}
-                                    value="Nama Kasir"
-                                  />
-                                )}
-                                {settings.receiptFields.includes(
-                                  "paymentMethod"
-                                ) && (
-                                  <PreviewReceiptLine
-                                    label={settings.receiptLabels.paymentMethod}
-                                    value={
-                                      previewPaymentMethod === "CASH"
-                                        ? "Tunai"
-                                        : "QRIS"
-                                    }
-                                  />
-                                )}
-                                {settings.receiptFields.includes("shiftId") && (
-                                  <PreviewReceiptLine
-                                    label={settings.receiptLabels.shiftId}
-                                    value="SHIFT-001"
-                                  />
-                                )}
-                              </div>
-                            )}
-                            {settings.receiptFields.includes("items") && (
-                              <div className="space-y-1 border-b border-dashed pb-2">
-                                <PreviewReceiptLine
-                                  label="2x Kopi Susu"
-                                  value="Rp 36.000"
+                        </div>
+                      )}
+                    </form>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+          )}
+
+          {isOwner && (
+            <TabsContent value="receipt" className="mt-0 min-w-0">
+              <Card className="overflow-hidden rounded-xl">
+                <CardHeader className="border-b">
+                  <CardTitle className="text-base font-semibold">
+                    Pengaturan Struk
+                  </CardTitle>
+                  <CardDescription>
+                    Atur informasi, label, dan pesan yang dicetak pada struk.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="p-0">
+                  {isLoadingSettings ? (
+                    <div className="flex items-center justify-center py-10">
+                      <Spinner className="size-6 text-muted-foreground" />
+                    </div>
+                  ) : (
+                    <form onSubmit={handleSaveSettings}>
+                      <div className="divide-y">
+                        <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
+                          <div className="space-y-1">
+                            <Label htmlFor="storeName">Nama Toko</Label>
+                            <p className="text-xs text-muted-foreground">
+                              Nama usaha yang tercetak pada struk.
+                            </p>
+                          </div>
+                          <Input
+                            id="storeName"
+                            value={settings.storeName}
+                            onChange={(e) =>
+                              setSettings({
+                                ...settings,
+                                storeName: e.target.value,
+                              })
+                            }
+                            disabled={!isOwner || isSavingSettings}
+                            className="h-10 text-sm"
+                            required
+                          />
+                        </div>
+                        <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
+                          <div className="space-y-1">
+                            <Label htmlFor="storeAddress">Alamat Toko</Label>
+                            <p className="text-xs text-muted-foreground">
+                              Alamat yang tercetak pada struk.
+                            </p>
+                          </div>
+                          <Textarea
+                            id="storeAddress"
+                            rows={2}
+                            value={settings.storeAddress}
+                            onChange={(e) =>
+                              setSettings({
+                                ...settings,
+                                storeAddress: e.target.value,
+                              })
+                            }
+                            disabled={!isOwner || isSavingSettings}
+                            className="min-h-20 resize-none text-sm"
+                            required
+                          />
+                        </div>
+                        <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
+                          <div className="space-y-1">
+                            <Label htmlFor="receiptFooter">
+                              Catatan kaki struk
+                            </Label>
+                            <p className="text-xs text-muted-foreground">
+                              Pesan bebas di bagian bawah struk. Baris baru akan
+                              ikut dicetak.
+                            </p>
+                          </div>
+                          <Textarea
+                            id="receiptFooter"
+                            rows={3}
+                            value={settings.receiptFooter}
+                            onChange={(e) =>
+                              setSettings({
+                                ...settings,
+                                receiptFooter: e.target.value,
+                              })
+                            }
+                            disabled={!isOwner || isSavingSettings}
+                            className="resize-y text-sm"
+                          />
+                        </div>
+                        <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
+                          <div className="space-y-1">
+                            <p className="text-sm font-medium">
+                              Teks label struk
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              Ubah tulisan di depan nilai pada struk. Kosongkan
+                              jika label tidak diperlukan.
+                            </p>
+                          </div>
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            {(
+                              [
+                                ["transactionNumber", "Nomor transaksi"],
+                                ["date", "Waktu"],
+                                ["cashierName", "Kasir"],
+                                ["paymentMethod", "Metode pembayaran"],
+                                ["shiftId", "ID shift"],
+                                ["subtotal", "Subtotal"],
+                                ["discount", "Diskon"],
+                                ["total", "Total"],
+                                ["paidAmountCash", "Pembayaran tunai"],
+                                ["paidAmountOther", "Pembayaran non-tunai"],
+                                ["change", "Kembalian"],
+                                ["itemNote", "Catatan produk"],
+                              ] as const
+                            ).map(([key, label]) => (
+                              <div key={key} className="space-y-1">
+                                <Label
+                                  htmlFor={`receipt-label-${key}`}
+                                  className="text-xs"
+                                >
+                                  {label}
+                                </Label>
+                                <Input
+                                  id={`receipt-label-${key}`}
+                                  value={settings.receiptLabels[key]}
+                                  onChange={(e) =>
+                                    setSettings((current) => ({
+                                      ...current,
+                                      receiptLabels: {
+                                        ...current.receiptLabels,
+                                        [key]: e.target.value,
+                                      },
+                                    }))
+                                  }
+                                  disabled={!isOwner || isSavingSettings}
+                                  className="h-9 text-sm"
                                 />
-                                <PreviewReceiptLine
-                                  label="  + Extra shot"
-                                  value="Rp 8.000"
-                                />
                               </div>
-                            )}
-                            {settings.receiptFields.includes("subtotal") && (
-                              <PreviewReceiptLine
-                                label={settings.receiptLabels.subtotal}
-                                value="Rp 45.000"
-                              />
-                            )}
-                            {settings.receiptFields.includes("discount") && (
-                              <PreviewReceiptLine
-                                label={settings.receiptLabels.discount}
-                                value="-Rp 5.000"
-                              />
-                            )}
-                            {settings.receiptFields.includes("total") && (
-                              <div className="border-t border-dashed pt-2 font-bold">
-                                <PreviewReceiptLine
-                                  label={settings.receiptLabels.total}
-                                  value="Rp 40.000"
+                            ))}
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
+                          <div className="space-y-1">
+                            <p className="text-sm font-medium">Isi struk</p>
+                            <p className="text-xs text-muted-foreground">
+                              Pilih bagian yang akan dicetak.
+                            </p>
+                          </div>
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            {RECEIPT_DISPLAY_FIELDS.map((field) => (
+                              <Label
+                                key={field.key}
+                                htmlFor={`receipt-field-${field.key}`}
+                                className="flex min-h-10 items-center gap-3 rounded-md border px-3 py-2 text-sm font-normal"
+                              >
+                                <Switch
+                                  id={`receipt-field-${field.key}`}
+                                  checked={settings.receiptFields.includes(
+                                    field.key
+                                  )}
+                                  onCheckedChange={(checked) =>
+                                    setSettings((current) => ({
+                                      ...current,
+                                      receiptFields: checked
+                                        ? [...current.receiptFields, field.key]
+                                        : current.receiptFields.filter(
+                                            (item) => item !== field.key
+                                          ),
+                                    }))
+                                  }
+                                  disabled={!isOwner || isSavingSettings}
                                 />
-                              </div>
-                            )}
-                            {settings.receiptFields.includes("paidAmount") && (
-                              <PreviewReceiptLine
-                                label={
+                                <span>{field.label}</span>
+                              </Label>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
+                          <div className="space-y-1">
+                            <p className="text-sm font-medium">
+                              Pratinjau langsung
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              Pratinjau mengikuti perubahan teks dan isi struk
+                              di atas.
+                            </p>
+                          </div>
+                          <div className="rounded-xl bg-muted/40 p-4 sm:p-6">
+                            <div className="mx-auto mb-3 flex max-w-[280px] justify-end gap-2">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant={
                                   previewPaymentMethod === "CASH"
-                                    ? settings.receiptLabels.paidAmountCash
-                                    : settings.receiptLabels.paidAmountOther
+                                    ? "default"
+                                    : "outline"
                                 }
-                                value="Rp 50.000"
-                              />
-                            )}
-                            {settings.receiptFields.includes("change") &&
-                              previewPaymentMethod === "CASH" && (
+                                onClick={() => setPreviewPaymentMethod("CASH")}
+                              >
+                                Tunai
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant={
+                                  previewPaymentMethod === "QRIS"
+                                    ? "default"
+                                    : "outline"
+                                }
+                                onClick={() => setPreviewPaymentMethod("QRIS")}
+                              >
+                                QRIS
+                              </Button>
+                            </div>
+                            <div className="mx-auto w-full max-w-[280px] space-y-2 bg-white px-5 py-6 font-mono text-[11px] leading-relaxed text-black shadow-md">
+                              {(settings.receiptFields.includes("logo") ||
+                                settings.receiptFields.includes("storeName") ||
+                                settings.receiptFields.includes(
+                                  "storeAddress"
+                                )) && (
+                                <div className="space-y-1 text-center">
+                                  {settings.receiptFields.includes("logo") && (
+                                    <img
+                                      src="/logo/logo.png"
+                                      alt="Logo toko pada struk"
+                                      className="mx-auto mb-3 max-h-14 max-w-36 object-contain brightness-0"
+                                    />
+                                  )}
+                                  {settings.receiptFields.includes(
+                                    "storeName"
+                                  ) && (
+                                    <p className="font-bold uppercase">
+                                      {settings.storeName || "Nama Toko"}
+                                    </p>
+                                  )}
+                                  {settings.receiptFields.includes(
+                                    "storeAddress"
+                                  ) && (
+                                    <p className="whitespace-pre-line text-[10px]">
+                                      {settings.storeAddress || "Alamat Toko"}
+                                    </p>
+                                  )}
+                                </div>
+                              )}
+                              {(settings.receiptFields.includes(
+                                "transactionNumber"
+                              ) ||
+                                settings.receiptFields.includes("date") ||
+                                settings.receiptFields.includes(
+                                  "cashierName"
+                                ) ||
+                                settings.receiptFields.includes(
+                                  "paymentMethod"
+                                ) ||
+                                settings.receiptFields.includes("shiftId")) && (
+                                <div className="space-y-0.5 border-y border-dashed py-2">
+                                  {settings.receiptFields.includes(
+                                    "transactionNumber"
+                                  ) && (
+                                    <PreviewReceiptLine
+                                      label={
+                                        settings.receiptLabels.transactionNumber
+                                      }
+                                      value="TRX-CONTOH-001"
+                                    />
+                                  )}
+                                  {settings.receiptFields.includes("date") && (
+                                    <PreviewReceiptLine
+                                      label={settings.receiptLabels.date}
+                                      value="05/12/2026 10.30"
+                                    />
+                                  )}
+                                  {settings.receiptFields.includes(
+                                    "cashierName"
+                                  ) && (
+                                    <PreviewReceiptLine
+                                      label={settings.receiptLabels.cashierName}
+                                      value="Nama Kasir"
+                                    />
+                                  )}
+                                  {settings.receiptFields.includes(
+                                    "paymentMethod"
+                                  ) && (
+                                    <PreviewReceiptLine
+                                      label={
+                                        settings.receiptLabels.paymentMethod
+                                      }
+                                      value={
+                                        previewPaymentMethod === "CASH"
+                                          ? "Tunai"
+                                          : "QRIS"
+                                      }
+                                    />
+                                  )}
+                                  {settings.receiptFields.includes(
+                                    "shiftId"
+                                  ) && (
+                                    <PreviewReceiptLine
+                                      label={settings.receiptLabels.shiftId}
+                                      value="SHIFT-001"
+                                    />
+                                  )}
+                                </div>
+                              )}
+                              {settings.receiptFields.includes("items") && (
+                                <div className="space-y-1 border-b border-dashed pb-2">
+                                  <PreviewReceiptLine
+                                    label="2x Kopi Susu"
+                                    value="Rp 36.000"
+                                  />
+                                  <PreviewReceiptLine
+                                    label="  + Extra shot"
+                                    value="Rp 8.000"
+                                  />
+                                </div>
+                              )}
+                              {settings.receiptFields.includes("subtotal") && (
                                 <PreviewReceiptLine
-                                  label={settings.receiptLabels.change}
-                                  value="Rp 10.000"
+                                  label={settings.receiptLabels.subtotal}
+                                  value="Rp 45.000"
                                 />
                               )}
-                            {settings.receiptFields.includes("footer") &&
-                              settings.receiptFooter && (
-                                <p className="whitespace-pre-line border-t border-dashed pt-2 text-center">
-                                  {settings.receiptFooter}
+                              {settings.receiptFields.includes("discount") && (
+                                <PreviewReceiptLine
+                                  label={settings.receiptLabels.discount}
+                                  value="-Rp 5.000"
+                                />
+                              )}
+                              {settings.receiptFields.includes("total") && (
+                                <div className="border-t border-dashed pt-2 font-bold">
+                                  <PreviewReceiptLine
+                                    label={settings.receiptLabels.total}
+                                    value="Rp 40.000"
+                                  />
+                                </div>
+                              )}
+                              {settings.receiptFields.includes(
+                                "paidAmount"
+                              ) && (
+                                <PreviewReceiptLine
+                                  label={
+                                    previewPaymentMethod === "CASH"
+                                      ? settings.receiptLabels.paidAmountCash
+                                      : settings.receiptLabels.paidAmountOther
+                                  }
+                                  value="Rp 50.000"
+                                />
+                              )}
+                              {settings.receiptFields.includes("change") &&
+                                previewPaymentMethod === "CASH" && (
+                                  <PreviewReceiptLine
+                                    label={settings.receiptLabels.change}
+                                    value="Rp 10.000"
+                                  />
+                                )}
+                              {settings.receiptFields.includes("footer") &&
+                                settings.receiptFooter && (
+                                  <p className="whitespace-pre-line border-t border-dashed pt-2 text-center">
+                                    {settings.receiptFooter}
+                                  </p>
+                                )}
+                              {settings.receiptFields.length === 0 && (
+                                <p className="py-8 text-center text-muted-foreground">
+                                  Semua informasi disembunyikan.
                                 </p>
                               )}
-                            {settings.receiptFields.length === 0 && (
-                              <p className="py-8 text-center text-muted-foreground">
-                                Semua informasi disembunyikan.
-                              </p>
-                            )}
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                    {isOwner && (
-                      <div className="flex flex-col gap-3 border-t bg-muted/20 px-4 pb-0 pt-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                        <p className="text-xs text-muted-foreground">
-                          Perubahan berlaku untuk struk berikutnya.
-                        </p>
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            onClick={() => void loadSettings()}
-                            disabled={isLoadingSettings || isSavingSettings}
-                          >
-                            Atur Ulang
-                          </Button>
-                          <Button type="submit" disabled={isSavingSettings}>
-                            {isSavingSettings ? (
-                              <Spinner className="mr-2 size-4" />
-                            ) : null}
-                            Simpan Perubahan
-                          </Button>
+                      {isOwner && (
+                        <div className="flex flex-col gap-3 border-t bg-muted/20 px-4 pb-0 pt-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                          <p className="text-xs text-muted-foreground">
+                            Perubahan berlaku untuk struk berikutnya.
+                          </p>
+                          <div className="flex justify-end gap-2">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              onClick={() => void loadSettings()}
+                              disabled={isLoadingSettings || isSavingSettings}
+                            >
+                              Atur Ulang
+                            </Button>
+                            <Button type="submit" disabled={isSavingSettings}>
+                              {isSavingSettings ? (
+                                <Spinner className="mr-2 size-4" />
+                              ) : null}
+                              Simpan Perubahan
+                            </Button>
+                          </div>
                         </div>
-                      </div>
-                    )}
-                  </form>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
+                      )}
+                    </form>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+          )}
 
           {/* TAB 2: DEVICE MANAGEMENT */}
           <TabsContent value="devices" className="mt-0 min-w-0">
@@ -1237,48 +1392,219 @@ export default function SettingsPage() {
           </TabsContent>
 
           {/* TAB 3: QUEUE COUNTER */}
-          <TabsContent value="queue" className="mt-0 min-w-0">
-            <Card>
-              <CardHeader>
+          {isOwner && (
+            <TabsContent value="queue" className="mt-0 min-w-0">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base font-semibold">
+                    Nomor Antrean Pesanan
+                  </CardTitle>
+                  <CardDescription>
+                    Nomor antrean pesanan bertambah secara berurutan dan dapat
+                    direset setiap awal hari operasional.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="rounded-xl border p-4 bg-muted/40 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+                        Pengaturan Reset Harian
+                      </p>
+                      <p className="text-sm font-semibold mt-0.5">
+                        Reset otomatis setiap pukul 00:00 WIB (atau manual oleh
+                        Pemilik)
+                      </p>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void handleResetQueue()}
+                      disabled={!isOwner || isResettingQueue}
+                      className="gap-1.5"
+                    >
+                      <IconRefresh className="size-4" />
+                      <span>
+                        {isResettingQueue
+                          ? "Mereset…"
+                          : "Reset Antrean Sekarang"}
+                      </span>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          )}
+
+          {/* TAB 4: USER PROFILE */}
+          <TabsContent value="profile" className="mt-0 min-w-0 space-y-6">
+            <Card className="overflow-hidden rounded-xl">
+              <CardHeader className="border-b">
                 <CardTitle className="text-base font-semibold">
-                  Nomor Antrean Pesanan
+                  Profil Akun
                 </CardTitle>
                 <CardDescription>
-                  Nomor antrean pesanan bertambah secara berurutan dan dapat
-                  direset setiap awal hari operasional.
+                  Perbarui username akun {isOwner ? "Pemilik" : "Admin"} Anda.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="rounded-xl border p-4 bg-muted/40 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
-                      Pengaturan Reset Harian
-                    </p>
-                    <p className="text-sm font-semibold mt-0.5">
-                      Reset otomatis setiap pukul 00:00 WIB (atau manual oleh
-                      Pemilik)
-                    </p>
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => void handleResetQueue()}
-                    disabled={!isOwner || isResettingQueue}
-                    className="gap-1.5"
-                  >
-                    <IconRefresh className="size-4" />
-                    <span>
-                      {isResettingQueue ? "Mereset…" : "Reset Antrean Sekarang"}
-                    </span>
-                  </Button>
-                </div>
+              <CardContent className="p-0">
+                <form onSubmit={handleSaveUsername}>
+                  <div className="divide-y">
+                    <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
+                      <div className="space-y-1">
+                        <span className="text-sm font-medium">Peran Akun</span>
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          Hak akses akun saat ini.
+                        </p>
+                      </div>
+                      <div className="flex items-center">
+                        <Badge variant="outline">
+                          {isOwner ? "Owner (Pemilik)" : "Admin"}
+                        </Badge>
+                      </div>
+                    </div>
 
-                {!isOwner && (
-                  <p className="text-xs text-muted-foreground">
-                    * Tombol reset nomor antrean dinonaktifkan karena Anda masuk
-                    sebagai Admin.
-                  </p>
-                )}
+                    <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
+                      <div className="space-y-1">
+                        <Label
+                          htmlFor="profileUsername"
+                          className="text-sm font-medium"
+                        >
+                          Username
+                        </Label>
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          Digunakan untuk masuk ke dashboard.
+                        </p>
+                      </div>
+                      <div>
+                        <Input
+                          id="profileUsername"
+                          value={profileUsername}
+                          onChange={(e) => setProfileUsername(e.target.value)}
+                          disabled={isSavingProfile}
+                          minLength={3}
+                          maxLength={64}
+                          required
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex justify-end border-t bg-muted/20 px-4 pb-0 pt-4 sm:px-5">
+                    <Button
+                      type="submit"
+                      size="sm"
+                      disabled={isSavingProfile || !profileUserId}
+                      className="gap-1.5"
+                    >
+                      {isSavingProfile && <Spinner className="size-3.5" />}
+                      <span>
+                        {isSavingProfile ? "Menyimpan..." : "Simpan Username"}
+                      </span>
+                    </Button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+
+            <Card className="overflow-hidden rounded-xl">
+              <CardHeader className="border-b">
+                <CardTitle className="text-base font-semibold">
+                  Ganti Kata Sandi
+                </CardTitle>
+                <CardDescription>
+                  Gunakan kata sandi yang kuat minimal 8 karakter.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-0">
+                <form onSubmit={handleChangePassword}>
+                  <div className="divide-y">
+                    <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
+                      <div className="space-y-1">
+                        <Label
+                          htmlFor="currentPassword"
+                          className="text-sm font-medium"
+                        >
+                          Kata Sandi Saat Ini
+                        </Label>
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          Verifikasi kata sandi lama Anda.
+                        </p>
+                      </div>
+                      <div>
+                        <Input
+                          id="currentPassword"
+                          type="password"
+                          value={currentPassword}
+                          onChange={(e) => setCurrentPassword(e.target.value)}
+                          disabled={isChangingPassword}
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
+                      <div className="space-y-1">
+                        <Label
+                          htmlFor="newPassword"
+                          className="text-sm font-medium"
+                        >
+                          Kata Sandi Baru
+                        </Label>
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          Minimal 8 karakter.
+                        </p>
+                      </div>
+                      <div>
+                        <Input
+                          id="newPassword"
+                          type="password"
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          disabled={isChangingPassword}
+                          minLength={8}
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6 sm:px-5">
+                      <div className="space-y-1">
+                        <Label
+                          htmlFor="confirmPassword"
+                          className="text-sm font-medium"
+                        >
+                          Konfirmasi Kata Sandi Baru
+                        </Label>
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          Ulangi kata sandi baru Anda.
+                        </p>
+                      </div>
+                      <div>
+                        <Input
+                          id="confirmPassword"
+                          type="password"
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                          disabled={isChangingPassword}
+                          minLength={8}
+                          required
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex justify-end border-t bg-muted/20 px-4 pb-0 pt-4 sm:px-5">
+                    <Button
+                      type="submit"
+                      size="sm"
+                      disabled={isChangingPassword}
+                      className="gap-1.5"
+                    >
+                      {isChangingPassword && <Spinner className="size-3.5" />}
+                      <span>
+                        {isChangingPassword ? "Mengubah..." : "Ubah Kata Sandi"}
+                      </span>
+                    </Button>
+                  </div>
+                </form>
               </CardContent>
             </Card>
           </TabsContent>
