@@ -25,6 +25,7 @@ interface PosPaymentModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   totalAmount: number;
+  initialPaymentMethod?: "CASH" | "QRIS";
   isSubmitting: boolean;
   onConfirmPayment: (
     paymentMethod: "CASH" | "QRIS",
@@ -36,12 +37,19 @@ export function PosPaymentModal({
   open,
   onOpenChange,
   totalAmount,
+  initialPaymentMethod = "CASH",
   isSubmitting,
   onConfirmPayment,
 }: PosPaymentModalProps) {
   const [paymentMethod, setPaymentMethod] = useState<
     "CASH" | "QRIS" | "TRANSFER"
-  >("CASH");
+  >(initialPaymentMethod);
+  useEffect(() => {
+    if (open) {
+      setPaymentMethod(initialPaymentMethod);
+    }
+  }, [open, initialPaymentMethod]);
+
   const [cashReceivedInput, setCashReceivedInput] = useState<string>("");
   const [transferBank, setTransferBank] = useState<string>("BCA");
   const [transferRef, setTransferRef] = useState<string>("");

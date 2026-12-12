@@ -1,9 +1,11 @@
 import {
   IconBox,
+  IconCash,
   IconLayoutDashboard,
   IconPackage,
   IconReceipt,
   IconReportAnalytics,
+  IconShoppingCart,
   IconUsers,
 } from "@tabler/icons-react";
 
@@ -35,6 +37,24 @@ export const dashboardMenu: readonly MenuItem[] = [
     url: "/dashboard",
     icon: IconLayoutDashboard,
     roles: ["OWNER", "ADMIN", "CASHIER"],
+  },
+  {
+    title: "Point of Sale (POS)",
+    url: "/dashboard/pos",
+    icon: IconShoppingCart,
+    roles: ["CASHIER"],
+  },
+  {
+    title: "Kas Shift",
+    url: "/dashboard/cashier/cash",
+    icon: IconCash,
+    roles: ["CASHIER"],
+  },
+  {
+    title: "Penjualan",
+    url: "/dashboard/transactions",
+    icon: IconReceipt,
+    roles: ["CASHIER"],
   },
   {
     title: "Manajemen Produk",
@@ -73,30 +93,25 @@ export const dashboardMenu: readonly MenuItem[] = [
   {
     title: "Manajemen Karyawan",
     icon: IconUsers,
-    roles: ["OWNER", "ADMIN", "CASHIER"],
+    roles: ["OWNER", "ADMIN"],
     items: [
       { title: "Karyawan", url: "/dashboard/users", roles: ["OWNER", "ADMIN"] },
       {
         title: "Jadwal Shift",
         url: "/dashboard/schedules",
-        roles: ["OWNER", "ADMIN", "CASHIER"],
+        roles: ["OWNER", "ADMIN"],
       },
     ],
   },
   {
     title: "Transaksi",
     icon: IconReceipt,
-    roles: ["OWNER", "ADMIN", "CASHIER"],
+    roles: ["OWNER", "ADMIN"],
     items: [
-      {
-        title: "Point of Sale (POS)",
-        url: "/dashboard/pos",
-        roles: ["CASHIER"],
-      },
       {
         title: "Penjualan",
         url: "/dashboard/transactions",
-        roles: ["OWNER", "ADMIN", "CASHIER"],
+        roles: ["OWNER", "ADMIN"],
       },
       {
         title: "Diskon",

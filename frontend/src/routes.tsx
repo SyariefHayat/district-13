@@ -34,7 +34,7 @@ import {
   AddPaymentPage,
   EditPaymentPage,
 } from "./features/payments";
-import { CashierDashboardPage } from "./features/cashier";
+import { CashierDashboardPage, CashierCashPage } from "./features/cashier";
 import { PosPage } from "./features/pos";
 import { AdminDashboardPage, ShiftManagementPage } from "./features/admin";
 import { SettingsPage } from "./features/settings";
@@ -80,6 +80,7 @@ export const router = createBrowserRouter([
             children: [
               { path: "pos", Component: PosPage },
               { path: "cashier/pos", Component: PosPage },
+              { path: "cashier/cash", Component: CashierCashPage },
               { path: "cashier", Component: CashierDashboardPage },
             ],
           },

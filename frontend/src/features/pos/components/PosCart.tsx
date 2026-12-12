@@ -1,377 +1,282 @@
 import { useState } from "react";
 import {
+  IconAlertCircle,
+  IconArrowRight,
+  IconMinus,
+  IconPlus,
   IconShoppingCart,
   IconTrash,
-  IconPlus,
-  IconMinus,
-  IconNote,
-  IconCheck,
-  IconAlertCircle,
-  IconDiscount2,
-  IconReceipt2,
 } from "@tabler/icons-react";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { formatIDR } from "@/features/product/data/productData";
-import type { PosCartItem, PosDiscount } from "../types/posTypes";
+  formatIDR,
+  getPresetImageForCategory,
+} from "@/features/product/data/productData";
+import type { PosCartItem } from "../types/posTypes";
 import type { CashierShift } from "@/features/cashier/data/cashierData";
 
 interface PosCartProps {
   cart: PosCartItem[];
+  productImages?: Record<string, string>;
   currentShift: CashierShift | null;
-  discounts: PosDiscount[];
-  selectedDiscount: PosDiscount | null;
-  onSelectDiscount: (discount: PosDiscount | null) => void;
+  manualDiscount: number;
+  onManualDiscountChange: (value: number) => void;
+  orderNotes: string;
+  onOrderNotesChange: (notes: string) => void;
   subtotal: number;
   discountAmount: number;
   totalAmount: number;
   onUpdateQuantity: (cartItemId: string, delta: number) => void;
-  onUpdateNotes: (cartItemId: string, notes: string) => void;
   onRemoveItem: (cartItemId: string) => void;
   onClearCart: () => void;
   onCheckoutClick: () => void;
-  cashierName: string;
 }
 
 export function PosCart({
   cart,
+  productImages = {},
   currentShift,
-  discounts,
-  selectedDiscount,
-  onSelectDiscount,
+  manualDiscount,
+  onManualDiscountChange,
+  orderNotes,
+  onOrderNotesChange,
   subtotal,
   discountAmount,
   totalAmount,
   onUpdateQuantity,
-  onUpdateNotes,
   onRemoveItem,
   onClearCart,
   onCheckoutClick,
-  cashierName,
 }: PosCartProps) {
-  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
-  const [tempNote, setTempNote] = useState<string>("");
-
+  const [showNoteInput, setShowNoteInput] = useState(false);
+  const [showDiscountInput, setShowDiscountInput] = useState(false);
   const isShiftOpen = Boolean(currentShift && !currentShift.closedAt);
-  const totalItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-
-  const startEditNote = (item: PosCartItem) => {
-    setEditingNoteId(item.cartItemId);
-    setTempNote(item.notes);
-  };
-
-  const saveNote = (cartItemId: string) => {
-    onUpdateNotes(cartItemId, tempNote);
-    setEditingNoteId(null);
-  };
 
   return (
-    <div className="flex flex-col h-full rounded-2xl border bg-card shadow-xs overflow-hidden">
-      {/* 1. Shift & Cashier Status Banner */}
-      <div
-        className={`px-4 py-2.5 flex items-center justify-between text-xs border-b ${
-          isShiftOpen
-            ? "bg-emerald-500/10 text-emerald-950 dark:text-emerald-200 border-emerald-500/20"
-            : "bg-amber-500/10 text-amber-950 dark:text-amber-200 border-amber-500/20"
-        }`}
-      >
-        <div className="flex items-center gap-2">
-          <div
-            className={`size-2 rounded-full ${
-              isShiftOpen ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
-            }`}
-          />
-          <span className="font-semibold">
-            {isShiftOpen ? "Shift Kasir Aktif" : "Shift Belum Dibuka"}
-          </span>
-          <span className="text-muted-foreground">• {cashierName}</span>
-        </div>
-
-        {!isShiftOpen && (
-          <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
-            Perlu buka shift
-          </span>
-        )}
-      </div>
-
-      {/* 2. Cart Header */}
-      <div className="p-4 border-b flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <IconShoppingCart className="size-5 text-primary" />
-          <h2 className="font-bold text-sm sm:text-base text-foreground">
-            Keranjang Belanja
+    <div className="flex flex-col h-full rounded-xl border bg-card shadow-xs overflow-hidden">
+      {/* 1. Header: Pesanan Saat Ini + Shift Badge + Clear */}
+      <div className="px-4 py-3.5 border-b flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
+          <h2 className="font-semibold text-base text-foreground truncate">
+            Pesanan Saat Ini
           </h2>
-          <Badge variant="secondary" className="text-xs px-2 py-0.5">
-            {totalItemCount} item
+          <Badge
+            variant="outline"
+            className={
+              isShiftOpen
+                ? "text-[11px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 shrink-0"
+                : "text-[11px] bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 shrink-0"
+            }
+          >
+            {isShiftOpen ? "Shift Aktif" : "Shift Tutup"}
           </Badge>
         </div>
 
         {cart.length > 0 && (
-          <Button
-            variant="ghost"
-            size="sm"
+          <button
+            type="button"
             onClick={onClearCart}
-            className="min-h-[44px] px-3 text-xs text-muted-foreground hover:text-destructive gap-1.5 font-medium"
+            className="text-xs font-medium text-muted-foreground hover:text-destructive shrink-0 cursor-pointer"
           >
-            <IconTrash className="size-4" />
-            <span>Kosongkan</span>
-          </Button>
+            Hapus semua
+          </button>
         )}
       </div>
 
-      {/* 3. Items List */}
-      <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3">
+      {/* 2. Cart Items List */}
+      <div className="flex-1 overflow-y-auto px-4 divide-y divide-border/50">
         {cart.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full min-h-[220px] text-center p-6 text-muted-foreground">
-            <div className="p-3.5 rounded-full bg-muted/60 mb-3 text-muted-foreground">
-              <IconShoppingCart className="size-8 stroke-[1.5]" />
+          <div className="flex flex-col items-center justify-center h-full min-h-[180px] text-center py-8 text-muted-foreground">
+            <div className="p-3 rounded-full bg-muted/60 mb-2.5">
+              <IconShoppingCart className="size-7 stroke-[1.5]" />
             </div>
-            <p className="font-semibold text-sm text-foreground">
-              Keranjang Masih Kosong
+            <p className="font-medium text-sm text-foreground">
+              Belum ada pesanan
             </p>
-            <p className="text-xs mt-1 max-w-[220px]">
-              Pilih item dari katalog di sebelah kiri untuk menambahkan pesanan
-              pelanggan.
+            <p className="text-xs mt-1 max-w-[210px]">
+              Pilih menu produk di sebelah kiri untuk mulai membuat pesanan.
             </p>
           </div>
         ) : (
-          cart.map((item) => {
-            const addonsTotal = item.selectedAddons.reduce(
-              (sum, a) => sum + a.price,
-              0
-            );
-            const lineUnitPrice = item.unitPrice + addonsTotal;
-            const lineTotal = lineUnitPrice * item.quantity;
-            const isEditingThisNote = editingNoteId === item.cartItemId;
+          <>
+            {cart.map((item) => {
+              const addonSum = item.selectedAddons.reduce(
+                (sum, a) => sum + a.price,
+                0
+              );
+              const itemUnitPrice = item.unitPrice + addonSum;
+              const imgSrc =
+                productImages[item.productId] ||
+                getPresetImageForCategory(item.categoryName);
 
-            return (
-              <div
-                key={item.cartItemId}
-                className="flex flex-col gap-2 p-3 rounded-xl border border-border/70 bg-card hover:bg-muted/20 transition-colors text-xs"
-              >
-                {/* Item Top: Name, Price, Remove */}
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex flex-col">
-                    <span className="font-semibold text-foreground text-sm leading-tight">
+              return (
+                <div
+                  key={item.cartItemId}
+                  className="py-3 flex items-center justify-between gap-2.5"
+                >
+                  <img
+                    src={imgSrc}
+                    alt={item.name}
+                    className="size-10 rounded-lg object-cover border border-border/60 shrink-0 bg-muted"
+                  />
+
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-sm text-foreground truncate">
                       {item.name}
-                    </span>
-                    <span className="text-[11px] text-muted-foreground">
-                      {formatIDR(item.unitPrice)}
-                    </span>
-                  </div>
-
-                  <button
-                    onClick={() => onRemoveItem(item.cartItemId)}
-                    className="text-muted-foreground hover:text-destructive p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-md transition-colors"
-                    title="Hapus item"
-                  >
-                    <IconTrash className="size-4" />
-                  </button>
-                </div>
-
-                {/* Addons List */}
-                {item.selectedAddons.length > 0 && (
-                  <div className="flex flex-wrap gap-1">
-                    {item.selectedAddons.map((addon) => (
-                      <span
-                        key={addon.id}
-                        className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/10 text-primary border border-primary/20"
-                      >
-                        +{addon.name} ({formatIDR(addon.price)})
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {/* Notes Display / Editor */}
-                {isEditingThisNote ? (
-                  <div className="flex items-center gap-1.5 mt-1">
-                    <Input
-                      value={tempNote}
-                      onChange={(e) => setTempNote(e.target.value)}
-                      placeholder="Catatan pesanan..."
-                      className="h-10 text-xs"
-                      autoFocus
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") saveNote(item.cartItemId);
-                      }}
-                    />
-                    <Button
-                      size="sm"
-                      className="min-h-[44px] min-w-[44px] px-2 text-xs"
-                      onClick={() => saveNote(item.cartItemId)}
-                    >
-                      <IconCheck className="size-4" />
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-between text-[11px] text-muted-foreground mt-0.5">
-                    {item.notes ? (
-                      <span
-                        onClick={() => startEditNote(item)}
-                        className="italic truncate max-w-[180px] cursor-pointer hover:underline text-amber-600 dark:text-amber-400 py-1"
-                        title="Klik untuk mengubah catatan"
-                      >
-                        Note: &ldquo;{item.notes}&rdquo;
-                      </span>
-                    ) : (
-                      <button
-                        onClick={() => startEditNote(item)}
-                        className="min-h-[36px] py-1 text-[11px] text-muted-foreground/70 hover:text-primary flex items-center gap-1"
-                      >
-                        <IconNote className="size-3.5" />
-                        <span>+ Catatan</span>
-                      </button>
+                    </p>
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {formatIDR(itemUnitPrice)}
+                    </p>
+                    {item.selectedAddons.length > 0 && (
+                      <p className="text-[11px] text-muted-foreground truncate">
+                        + {item.selectedAddons.map((a) => a.name).join(", ")}
+                      </p>
                     )}
                   </div>
-                )}
 
-                {/* Stock limit warning indicator */}
-                {item.displayStock > 0 &&
-                  item.quantity >= item.displayStock && (
-                    <div className="flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-1 rounded-md">
-                      <IconAlertCircle className="size-3.5 shrink-0" />
-                      <span>
-                        Maksimal stok display tercapai (Sisa:{" "}
-                        {item.displayStock} pcs)
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="inline-flex items-center rounded-md border bg-background">
+                      <button
+                        type="button"
+                        onClick={() => onUpdateQuantity(item.cartItemId, -1)}
+                        aria-label="Kurangi jumlah"
+                        className="size-7 flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+                      >
+                        <IconMinus className="size-3" />
+                      </button>
+                      <span className="w-6 text-center text-xs font-semibold tabular-nums">
+                        {item.quantity}
                       </span>
+                      <button
+                        type="button"
+                        onClick={() => onUpdateQuantity(item.cartItemId, 1)}
+                        disabled={
+                          item.displayStock > 0 &&
+                          item.quantity >= item.displayStock
+                        }
+                        aria-label="Tambah jumlah"
+                        className="size-7 flex items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-40 cursor-pointer"
+                      >
+                        <IconPlus className="size-3" />
+                      </button>
                     </div>
-                  )}
 
-                {/* Item Bottom: Stepper & Line Total */}
-                <div className="flex items-center justify-between pt-2 border-t border-border/50">
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="min-h-[44px] min-w-[44px] rounded-md"
-                      onClick={() => onUpdateQuantity(item.cartItemId, -1)}
+                    <button
+                      type="button"
+                      onClick={() => onRemoveItem(item.cartItemId)}
+                      aria-label="Hapus item"
+                      className="size-7 rounded-md flex items-center justify-center text-destructive/80 hover:text-destructive hover:bg-destructive/10 cursor-pointer transition-colors"
                     >
-                      <IconMinus className="size-4" />
-                    </Button>
-                    <span className="w-8 text-center font-bold text-sm">
-                      {item.quantity}
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="min-h-[44px] min-w-[44px] rounded-md"
-                      onClick={() => onUpdateQuantity(item.cartItemId, 1)}
-                      disabled={
-                        item.displayStock > 0 &&
-                        item.quantity >= item.displayStock
-                      }
-                      title={
-                        item.displayStock > 0 &&
-                        item.quantity >= item.displayStock
-                          ? `Stok display hanya ${item.displayStock}`
-                          : undefined
-                      }
-                    >
-                      <IconPlus className="size-4" />
-                    </Button>
+                      <IconTrash className="size-3.5" />
+                    </button>
                   </div>
-
-                  <span className="font-bold text-foreground text-xs sm:text-sm">
-                    {formatIDR(lineTotal)}
-                  </span>
                 </div>
-              </div>
-            );
-          })
+              );
+            })}
+
+            {/* + Tambah Catatan */}
+            <div className="py-3 space-y-2">
+              <button
+                type="button"
+                onClick={() => setShowNoteInput((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                <IconPlus className="size-3.5" />
+                <span>{orderNotes ? "Ubah Catatan" : "Tambah Catatan"}</span>
+              </button>
+
+              {(showNoteInput || orderNotes.length > 0) && (
+                <Input
+                  value={orderNotes}
+                  onChange={(e) => onOrderNotesChange(e.target.value)}
+                  placeholder="Tambah catatan order (opsional)..."
+                  className="h-8 text-xs"
+                />
+              )}
+            </div>
+          </>
         )}
       </div>
 
-      {/* 4. Cart Summary & Calculations */}
-      <div className="p-4 border-t bg-muted/20 flex flex-col gap-3">
-        {/* Discount Selector */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <IconDiscount2 className="size-4 text-primary" />
-            <span className="font-medium">Diskon:</span>
-          </div>
-
-          <div className="w-52">
-            <Select
-              value={selectedDiscount?.id || "NONE"}
-              onValueChange={(val) => {
-                if (val === "NONE") {
-                  onSelectDiscount(null);
-                } else {
-                  const found = discounts.find((d) => d.id === val);
-                  onSelectDiscount(found || null);
-                }
-              }}
-            >
-              <SelectTrigger className="min-h-[44px] h-11 text-xs">
-                <SelectValue placeholder="Pilih Diskon" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="NONE" className="text-xs">
-                  Tanpa Diskon
-                </SelectItem>
-                {discounts.map((d) => (
-                  <SelectItem key={d.id} value={d.id} className="text-xs">
-                    {d.name} (
-                    {d.type === "percentage"
-                      ? `${d.value}%`
-                      : formatIDR(d.value)}
-                    )
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        {/* Calculation Rows */}
-        <div className="flex flex-col gap-1.5 text-xs">
+      {/* 3. Summary & Checkout CTA */}
+      <div className="p-4 border-t bg-card flex flex-col gap-3 shrink-0">
+        <div className="space-y-1.5 text-xs">
           <div className="flex justify-between text-muted-foreground">
             <span>Subtotal</span>
-            <span>{formatIDR(subtotal)}</span>
+            <span className="tabular-nums text-foreground font-medium">
+              {formatIDR(subtotal)}
+            </span>
           </div>
 
-          {discountAmount > 0 && (
-            <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-medium">
-              <span>Potongan Diskon</span>
-              <span>-{formatIDR(discountAmount)}</span>
+          <div className="flex justify-between items-center text-muted-foreground">
+            <button
+              type="button"
+              onClick={() => setShowDiscountInput((prev) => !prev)}
+              className="hover:text-foreground underline-offset-2 hover:underline cursor-pointer"
+            >
+              Diskon {showDiscountInput ? "(tutup)" : "(atur)"}
+            </button>
+            <span
+              className={`tabular-nums font-medium ${
+                discountAmount > 0
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-foreground"
+              }`}
+            >
+              {discountAmount > 0
+                ? `-${formatIDR(discountAmount)}`
+                : formatIDR(0)}
+            </span>
+          </div>
+
+          {showDiscountInput && (
+            <div className="relative pt-1">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 pt-0.5 text-xs text-muted-foreground">
+                Rp
+              </span>
+              <Input
+                type="number"
+                min={0}
+                value={manualDiscount > 0 ? manualDiscount : ""}
+                onChange={(e) =>
+                  onManualDiscountChange(
+                    Math.max(0, Number.parseInt(e.target.value, 10) || 0)
+                  )
+                }
+                placeholder="Masukkan diskon (Rp)"
+                className="h-8 pl-9 text-xs"
+              />
             </div>
           )}
 
-          <div className="flex justify-between items-baseline pt-2 border-t text-sm font-bold">
-            <span className="text-foreground">Total Tagihan</span>
-            <span className="text-lg font-black text-primary">
+          <div className="flex justify-between items-center pt-2 border-t border-border/60 text-sm font-bold">
+            <span className="text-foreground">Total</span>
+            <span className="text-base tabular-nums text-foreground">
               {formatIDR(totalAmount)}
             </span>
           </div>
         </div>
 
-        {/* 5. Checkout CTA */}
         {!isShiftOpen && (
           <div className="flex items-center gap-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-300">
             <IconAlertCircle className="size-4 shrink-0" />
             <span>
-              Buka shift terlebih dahulu untuk memproses pembayaran kasir.
+              Buka shift terlebih dahulu di Ringkasan untuk memproses transaksi.
             </span>
           </div>
         )}
 
         <Button
-          size="lg"
+          type="button"
+          size="default"
           onClick={onCheckoutClick}
           disabled={!isShiftOpen || cart.length === 0}
-          className="w-full h-12 min-h-[48px] text-sm font-bold gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
+          className="w-full h-11 text-sm font-semibold gap-2 shadow-xs"
         >
-          <IconReceipt2 className="size-5" />
           <span>Bayar {formatIDR(totalAmount)}</span>
+          <IconArrowRight className="size-4" />
         </Button>
       </div>
     </div>

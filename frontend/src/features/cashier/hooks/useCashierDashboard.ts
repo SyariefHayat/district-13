@@ -541,10 +541,13 @@ export function useCashierDashboard() {
   const todaySchedule =
     schedules.find((s) => s.date === todayStr) || schedules[0] || null;
 
-  // Filter transactions for current shift or today
-  const shiftTransactions = currentShift
-    ? transactions.filter((t) => t.shiftId === currentShift.id)
-    : transactions.filter((t) => t.createdAt.startsWith(todayStr));
+  const isShiftOpen = Boolean(currentShift && !currentShift.closedAt);
+
+  // Only include transactions from the currently open shift
+  const shiftTransactions =
+    isShiftOpen && currentShift
+      ? transactions.filter((t) => t.shiftId === currentShift.id)
+      : [];
 
   const completedTransactions = shiftTransactions.filter(
     (t) => t.status === "COMPLETED"
@@ -559,18 +562,22 @@ export function useCashierDashboard() {
     .reduce((acc, t) => acc + t.totalAmount, 0);
   const nonCashSalesFromTx = totalSalesFromTx - cashSalesFromTx;
 
-  // Drawer cash calculation
-  const openingCashNum = Number(
-    shiftSummary?.openingCash ?? currentShift?.openingCash ?? 0
-  );
-  const cashSalesNum = Number(shiftSummary?.cashSales ?? cashSalesFromTx);
-  const cashInNum = Number(shiftSummary?.cashIn ?? 0);
-  const cashOutNum = Number(shiftSummary?.cashOut ?? 0);
+  // Drawer cash calculation (all 0 when no shift is open)
+  const openingCashNum = isShiftOpen
+    ? Number(shiftSummary?.openingCash ?? currentShift?.openingCash ?? 0)
+    : 0;
+  const cashSalesNum = isShiftOpen
+    ? Number(shiftSummary?.cashSales ?? cashSalesFromTx)
+    : 0;
+  const cashInNum = isShiftOpen ? Number(shiftSummary?.cashIn ?? 0) : 0;
+  const cashOutNum = isShiftOpen ? Number(shiftSummary?.cashOut ?? 0) : 0;
 
-  const calculatedDrawerCash = Number(
-    shiftSummary?.expectedCash ??
-      openingCashNum + cashSalesNum + cashInNum - cashOutNum
-  );
+  const calculatedDrawerCash = isShiftOpen
+    ? Number(
+        shiftSummary?.expectedCash ??
+          openingCashNum + cashSalesNum + cashInNum - cashOutNum
+      )
+    : 0;
 
   const avgTransactionAmount =
     completedTransactions.length > 0

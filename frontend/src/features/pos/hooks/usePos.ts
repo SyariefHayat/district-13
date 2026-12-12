@@ -59,6 +59,9 @@ export function usePos() {
   const [selectedDiscount, setSelectedDiscount] = useState<PosDiscount | null>(
     null
   );
+  const [manualDiscount, setManualDiscount] = useState<number>(0);
+  const [paymentMethod, setPaymentMethod] = useState<"CASH" | "QRIS">("CASH");
+  const [orderNotes, setOrderNotes] = useState<string>("");
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -427,19 +430,22 @@ export function usePos() {
   }, [subtotal, discounts, selectedDiscount]);
 
   const discountAmount = useMemo(() => {
-    if (!selectedDiscount) return 0;
-    if (subtotal < selectedDiscount.minPurchase) return 0;
+    let promoDiscount = 0;
+    if (selectedDiscount && subtotal >= selectedDiscount.minPurchase) {
+      let calc =
+        selectedDiscount.type === "percentage"
+          ? (subtotal * selectedDiscount.value) / 100
+          : selectedDiscount.value;
 
-    let calc =
-      selectedDiscount.type === "percentage"
-        ? (subtotal * selectedDiscount.value) / 100
-        : selectedDiscount.value;
-
-    if (selectedDiscount.maxDiscount && calc > selectedDiscount.maxDiscount) {
-      calc = selectedDiscount.maxDiscount;
+      if (selectedDiscount.maxDiscount && calc > selectedDiscount.maxDiscount) {
+        calc = selectedDiscount.maxDiscount;
+      }
+      promoDiscount = Math.round(calc);
     }
-    return Math.min(Math.round(calc), subtotal);
-  }, [selectedDiscount, subtotal]);
+
+    const manual = Math.max(0, Math.round(manualDiscount || 0));
+    return Math.min(promoDiscount + manual, subtotal);
+  }, [selectedDiscount, manualDiscount, subtotal]);
 
   const totalAmount = useMemo(() => {
     return Math.max(0, subtotal - discountAmount);
@@ -567,6 +573,8 @@ export function usePos() {
   const clearCart = useCallback(() => {
     setCart([]);
     setSelectedDiscount(null);
+    setManualDiscount(0);
+    setOrderNotes("");
     clearLocalActiveCart();
   }, []);
 
@@ -759,6 +767,12 @@ export function usePos() {
     discounts,
     selectedDiscount,
     setSelectedDiscount,
+    manualDiscount,
+    setManualDiscount,
+    paymentMethod,
+    setPaymentMethod,
+    orderNotes,
+    setOrderNotes,
     subtotal,
     discountAmount,
     totalAmount,
